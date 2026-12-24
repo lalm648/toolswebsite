@@ -120,10 +120,14 @@ export function buildToolMetadata(slug: string): Metadata {
 
   const title = slug === "sql-schema-visualizer"
     ? "SQL Schema Visualizer & Database Diagram Tool | Webutilia"
-    : `${tool.title} Online – Free Tool | Webutilia`;
+    : slug === "brahui-translator"
+      ? "Brahui Translator: English & Urdu to Brahui | Webutilia"
+      : `${tool.title} Online – Free Tool | Webutilia`;
   const description = slug === "sql-schema-visualizer"
     ? "Visualize SQL schemas as database diagrams. Explore free PostgreSQL, MySQL, and SQLite templates, table relationships, keys, Mermaid source, and SVG export."
-    : truncateAtWord(`${tool.description.replace(/\.$/, "")}. Use it free on Webutilia, review the result, and download or copy it without creating an account.`);
+    : slug === "brahui-translator"
+      ? "Free Brahui (Brahvi) translator. Translate English to Brahui, Urdu to Brahui, and Brahui to English, with pronunciation and real example sentences."
+      : truncateAtWord(`${tool.description.replace(/\.$/, "")}. Use it free on Webutilia, review the result, and download or copy it without creating an account.`);
 
   return buildMetadata(title, description, {
     path: tool.href,

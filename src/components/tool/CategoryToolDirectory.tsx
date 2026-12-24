@@ -24,7 +24,7 @@ const featuredSlugs: Record<CategoryDefinition["slug"], string[]> = {
   security: ["password-generator", "hash-calculator", "qr-code-generator"],
   network: ["ping-monitor", "broken-link-checker", "dns-inspector"],
   seo: ["meta-tag-generator"],
-  dictionary: ["brahui-dictionary"],
+  dictionary: ["brahui-dictionary", "brahui-translator"],
 };
 
 function categoryNoun(category: CategoryDefinition) {

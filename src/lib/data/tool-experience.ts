@@ -508,6 +508,14 @@ const experienceBySlug: Record<string, ExperienceSeed> = {
       "Spaced-repetition practice",
     ],
   },
+  "brahui-translator": {
+    intent: "Find the Brahui for an English or Urdu word, or read Brahui in both",
+    input: "Type English, Urdu, or Brahui",
+    controls: "Pick the direction, and another word where several fit",
+    preview: "Compare meanings and read published sentences",
+    output: "Hear the word and copy it in Latin or Urdu script",
+    capabilities: ["English and Urdu", "Two scripts", "Pronunciation", "Published examples"],
+  },
 };
 
 export function getToolExperience(tool: ToolDefinition): ToolExperience {

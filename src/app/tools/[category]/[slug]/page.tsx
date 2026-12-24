@@ -35,6 +35,7 @@ const dedicatedToolSlugs = new Set([
   "base64-encoder",
   "meta-tag-generator",
   "brahui-dictionary",
+  "brahui-translator",
 ]);
 
 export function generateStaticParams() {

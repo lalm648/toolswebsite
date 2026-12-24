@@ -727,6 +727,16 @@ export const tools: ToolDefinition[] = [
     meta: "Brahui language",
     icon: "dictionary",
   },
+  {
+    slug: "brahui-translator",
+    title: "Brahui Translator",
+    description:
+      "Translate English or Urdu words and short sentences to Brahui (Brahvi), or Brahui to English and Urdu, with pronunciation and real example sentences.",
+    href: "/tools/dictionary/brahui-translator",
+    category: "dictionary",
+    meta: "Brahui language",
+    icon: "dictionary",
+  },
 ];
 
 export function getCategoryBySlug(slug: ToolCategorySlug) {

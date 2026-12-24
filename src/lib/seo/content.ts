@@ -260,6 +260,50 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
     ],
     keywords: ["brahui dictionary", "brahui to english", "english to brahui", "brahui words", "brahui language", "براہوی", "brahui vocabulary", "learn brahui"],
   },
+  "brahui-translator": {
+    intro: [
+      "This Brahui translator turns English to Brahui, Urdu to Brahui, and Brahui to English and Urdu. Brahui is also spelled Brahvi, Brohi or Barahui, and in its own script it is براہوئی or براہوی. It is a Dravidian language spoken mainly in Balochistan, so it is not related to the Balochi, Pashto, Sindhi and Urdu around it, although it has borrowed many words from them.",
+      "Every Brahui word here comes from the same sources as our dictionary: a published glossary, plus a short list of everyday words. The Urdu meanings are our own addition to that glossary.",
+      "Single words are where it is strongest. A sentence is translated word by word, because no reliable automatic translator for Brahui grammar exists, and the page says so beside the result instead of presenting a guess as a finished sentence."
+    ],
+    highlights: [
+      "English to Brahui, Urdu to Brahui, and Brahui to English and Urdu in one place.",
+      "Results in Latin letters and in Urdu-style script, ready to copy.",
+      "Play a recording for most words. The current recordings use a computer voice.",
+      "Understands thousands of word forms found in Brahui texts, such as 'xanoŧ', not only dictionary headings.",
+      "Shows published Brahui sentences that use the same words, with their English translation.",
+      "Marks words the source lists as borrowed, and puts Brahui's own word first."
+    ],
+    useCases: [
+      "Find the Brahui word for something you know in English or Urdu.",
+      "Read a Brahui message or line of text word by word.",
+      "Check how a Brahui word is said and written before you use it.",
+      "Learn first words for family, food, time and travel."
+    ],
+    faq: [
+      {
+        question: "Can it translate full sentences into Brahui?",
+        answer: "It translates each word and keeps the order you typed. Brahui normally puts the verb last and adds endings to words, so treat a translated sentence as a guide and ask a speaker before using it for anything important."
+      },
+      {
+        question: "Can I translate Urdu to Brahui?",
+        answer: "Yes. Choose Urdu to Brahui, or simply type in Urdu. Several hundred common Urdu words are covered, and a word that Brahui shares with Urdu is recognised by its spelling. Those Urdu meanings were added by Webutilia and are not part of the published glossary."
+      },
+      {
+        question: "Is Brahvi the same as Brahui?",
+        answer: "Yes. Brahui, Brahvi, Brohi and Barahui are English spellings of the same language, written براہوئی or براہوی."
+      },
+      {
+        question: "Where do the words and sentences come from?",
+        answer: "From Ali, Liaquat & Masato Kobayashi (2024), Brahui Texts: Glossed and Translated Short Stories and Folktales, ILCAA, Tokyo University of Foreign Studies, published under CC BY 4.0, plus a small set of everyday words added by hand, some of them by a Brahui speaker."
+      },
+      {
+        question: "Is what I type sent anywhere?",
+        answer: "No. The word list is downloaded to your browser once and the translation happens there. Your text is not uploaded."
+      }
+    ],
+    keywords: ["brahui translator", "brahui language translator", "english to brahui translation", "urdu to brahui translation", "brahvi to urdu translation", "brahui to english"],
+  },
   "jpg-to-png": {
     intro: [
       "JPG to PNG is useful when you need a clean export for design handoff, layered editing, or workflows where a PNG file is easier to reuse. It is especially practical for screenshots, logos placed on simple backgrounds, and assets moving into design tools.",
