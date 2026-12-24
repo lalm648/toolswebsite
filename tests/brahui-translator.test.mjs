@@ -4,9 +4,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { parseBrahuiEntries } from "../src/lib/data/brahui-lexicon.ts";
-import { buildTranslatorData, readGloss } from "../src/lib/data/brahui-translator-data.ts";
+import { buildTranslatorData, loadBrahuiEngine, readGloss } from "../src/lib/data/brahui-translator-data.ts";
 import { parseUrduMeanings } from "../src/lib/data/brahui-urdu.ts";
-import { createTranslator, latinKey, scriptKey } from "../src/lib/tools/brahui-translate.ts";
+import { createTranslator, latinKey, possessiveOf, scriptKey } from "../src/lib/tools/brahui-translate.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const app = path.join(root, "public/brahui");
@@ -41,8 +41,6 @@ test("Brahui's own word is offered before a borrowed one", () => {
 });
 
 test("a sentence is read word by word and says what it could not find", () => {
-  assert.deepEqual(first("Where is your house?", "en"), ["aráŕe", "e", "ná", "urá"]);
-  assert.deepEqual(first("آپ کا نام کیا ہے", "ur"), ["ní", "pin", "ant", "e"]);
   const mixed = translate("the water spaceship", "en");
   assert.deepEqual(mixed.missing, ["spaceship"]);
   assert.deepEqual(mixed.words.map((word) => word.source), ["water", "spaceship"]);
@@ -56,6 +54,90 @@ test("English and Urdu word forms find the dictionary form", () => {
   assert.equal(first("کھاتا", "ur")[0], first("کھانا", "ur")[0]);
 });
 
+const said = (text, direction) => first(text, direction).join(" ");
+
+test("possession: ná is your, ní is only ever you", () => {
+  const cases = {
+    en: {
+      "what is your name": "ná pin ant e", "What's your name?": "ná pin ant e", "my name": "kaná pin", "his house": "oná urá", "her mother": "oná lumma",
+      "our house": "naná urá", "their house": "oftá urá", "whose house is this": "dá dinná urá e", "this is mine": "dá kaná e", "my own house": "tená urá",
+      "my brother's house": "kaná ílumná urá", "the king's daughter": "bádşáná masiŕ", "the name of my brother": "kaná ílumná pin",
+      "the children's mother": "zehzádátá lumma", "your father's name": "ná bávaná pin",
+    },
+    ur: {
+      "آپ کا نام کیا ہے": "ná pin ant e", "آپکا نام": "ná pin", "تمہارا نام کیا ہے؟": "ná pin ant e", "تیرا نام": "ná pin", "میرا نام": "kaná pin",
+      "اس کا نام": "oná pin", "اس کی ماں": "oná lumma", "ان کا گھر": "oftá urá", "ہمارا گھر": "naná urá", "اپنا گھر": "tená urá",
+      "تم لوگوں کا گھر": "numá urá", "یہ کس کا گھر ہے": "dá dinná urá e", "میرے بھائی کا گھر": "kaná ílumná urá", "بادشاہ کی بیٹی": "bádşáná masiŕ",
+    },
+  };
+  for (const [direction, list] of Object.entries(cases)) for (const [text, expected] of Object.entries(list)) assert.equal(said(text, direction), expected, text);
+  for (const owner of ["آپ کا", "آپ کی", "آپ کے", "تمہارا", "تمہاری", "تیرے"]) {
+    const [word] = translate(`${owner} گھر`, "ur").words;
+    assert.deepEqual([word.matches[0].latin, word.source], ["ná", owner]);
+  }
+});
+
+test("you, her and of are not turned into owners when nobody owns anything", () => {
+  assert.equal(first("آپ", "ur")[0], "ní");
+  assert.equal(first("you", "en")[0], "ní");
+  assert.equal(first("آپ کے لیے", "ur")[0], "ní");
+  assert.equal(said("I see her", "en"), "í xanińg ode");
+  assert.equal(said("some of the water", "en"), "mana dír");
+  assert.doesNotMatch(said("گھر کے اوپر کے کمرے", "ur"), /zí(a)?ná/);
+});
+
+test("possession reads back into English", () => {
+  const back = (text) => translate(text, "brh").words.map((word) => word.matches[0].english.split(/[;,]/)[0]).join(" ");
+  assert.equal(back("ná pin ant e"), "your name what is");
+  assert.equal(back("oná lumma"), "his or her mother");
+  assert.equal(back("bádşáná masiŕ"), "king's daughter");
+  assert.equal(back("dinná urá"), "whose home");
+});
+
+test("the owner's ending is written as the app's own engine writes it", () => {
+  const engine = loadBrahuiEngine(html);
+  for (const entry of data.entries.filter((item) => item[2].startsWith("n"))) {
+    for (const plural of [false, true]) {
+      const [latin, script] = possessiveOf(entry[0], entry[1], plural);
+      assert.equal(script, engine.line(latin, { sukun: false }), latin);
+    }
+  }
+});
+
+test("the rule for -ná and -aná agrees with the published texts", () => {
+  const nouns = new Set(Object.keys(data.possessives).filter((key) => key.endsWith("|sg")));
+  assert.ok(nouns.size < 60, `${nouns.size} exceptions carried`);
+  for (const [word, expected] of [["maş", "maşaná"], ["ílum", "ílumná"], ["urá", "uráná"], ["draxt", "draxtná"], ["huc", "huccaná"]]) {
+    assert.equal(data.possessives[`${word}|sg`]?.[0] ?? possessiveOf(word, "")[0], expected);
+  }
+});
+
+test("is comes last and agrees with who it is about", () => {
+  assert.equal(said("where is your house", "en"), "ná urá aráŕe e");
+  assert.equal(said("I am a shepherd", "en"), "í şohán uŧ");
+  assert.equal(said("you are my brother", "en"), "ní kaná ílum us");
+  assert.equal(said("we are happy", "en"), "nan cúr un");
+  assert.equal(said("who are you", "en"), "ní der us");
+});
+
+test("text is read a sentence at a time, and gaps are reported, never filled with Urdu", () => {
+  const { words, missing } = translate("What is your name? My name is Ahmed.", "en");
+  assert.deepEqual(words.filter((word) => word.stop).map((word) => word.stop), ["?", "."]);
+  assert.deepEqual(missing, []);
+  const urdu = translate("اوپر کے خانے میں اردو لفظ یا جملہ لکھیں اور براہوی لفظ لاطینی اور اردو رسم الخط میں دیکھیں۔ براہوی سے اردو ترجمہ بھی ممکن ہے۔", "ur");
+  assert.ok(urdu.missing.includes("جملہ"));
+  assert.ok(urdu.words.every((word) => word.matches.every((match) => !/[\u0600-\u06ff]/.test(match.latin))));
+  const tool = readFileSync(path.join(root, "src/components/tool/BrahuiTranslatorTool.tsx"), "utf8");
+  assert.match(tool, /const whole = words === known\.length/, "a sentence with a gap is not shown as a translation");
+});
+
+test("Urdu verbs are found from the forms people type", () => {
+  for (const [form, infinitive] of [["لکھیں", "لکھنا"], ["دیکھا", "دیکھنا"], ["کھاتے", "کھانا"], ["پڑھو", "پڑھنا"], ["گئے", "جانا"], ["بیٹھیے", "بیٹھنا"]]) {
+    assert.equal(first(form, "ur")[0], first(infinitive, "ur")[0], form);
+    assert.ok(first(form, "ur")[0], form);
+  }
+});
+
 test("a season is not mistaken for a water spring", () => {
   assert.deepEqual(translate("بہار", "ur").words[0].matches.map((match) => match.latin), ["hatam"]);
 });
@@ -65,9 +147,9 @@ test("Brahui is found from plain letters, from script, and in inflected forms", 
   assert.equal(first("mash", "brh")[0], "maş");
   assert.equal(first("خلق", "brh")[0], "xalk");
   assert.match(translate("xanoŧ", "brh").words[0].matches[0].note, /I, future/);
-  assert.equal(translate("kaná ílum", "brh").words.map((word) => word.matches[0].english).join(" "), "my brother");
+  assert.equal(translate("kaná ílum", "brh").words.map((word) => word.matches[0].english.split(";")[0]).join(" "), "my brother");
   assert.equal(translate("kána", "brh").words[0].matches[0].english, "go");
-  assert.equal(translate("kana", "brh").words[0].matches[0].english, "my", "without accents, the commoner word");
+  assert.equal(translate("kana", "brh").words[0].matches[0].english, "my; mine", "without accents, the commoner word");
   assert.equal(latinKey("tuus"), latinKey("tús"));
   assert.equal(scriptKey("خَلک"), scriptKey("خلق"));
 });

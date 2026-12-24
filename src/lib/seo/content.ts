@@ -264,7 +264,7 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
     intro: [
       "This Brahui translator turns English to Brahui, Urdu to Brahui, and Brahui to English and Urdu. Brahui is also spelled Brahvi, Brohi or Barahui, and in its own script it is براہوئی or براہوی. It is a Dravidian language spoken mainly in Balochistan, so it is not related to the Balochi, Pashto, Sindhi and Urdu around it, although it has borrowed many words from them.",
       "Every Brahui word here comes from the same sources as our dictionary: a published glossary, plus a short list of everyday words. The Urdu meanings are our own addition to that glossary.",
-      "Single words are where it is strongest. A sentence is translated word by word, because no reliable automatic translator for Brahui grammar exists, and the page says so beside the result instead of presenting a guess as a finished sentence."
+      "Single words are where it is strongest. In short sentences it also handles ownership, such as kaná pin (my name) and ílumná urá (brother's house), and puts \"is\" at the end as Brahui does. Other endings are not added, because no reliable automatic translator for Brahui grammar exists. When a word is missing, the page says so instead of showing a mixed sentence."
     ],
     highlights: [
       "English to Brahui, Urdu to Brahui, and Brahui to English and Urdu in one place.",
@@ -283,11 +283,15 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
     faq: [
       {
         question: "Can it translate full sentences into Brahui?",
-        answer: "It translates each word and keeps the order you typed. Brahui normally puts the verb last and adds endings to words, so treat a translated sentence as a guide and ask a speaker before using it for anything important."
+        answer: "Short, simple ones. It handles ownership and the place of \"is\", so \"what is your name\" gives ná pin ant e. It does not add other endings or change verbs, so ask a speaker before using a sentence for anything important. Long text is broken into sentences, and a sentence is only shown when every word in it is known."
       },
       {
         question: "Can I translate Urdu to Brahui?",
-        answer: "Yes. Choose Urdu to Brahui, or simply type in Urdu. Several hundred common Urdu words are covered, and a word that Brahui shares with Urdu is recognised by its spelling. Those Urdu meanings were added by Webutilia and are not part of the published glossary."
+        answer: "Yes. Choose Urdu to Brahui, or simply type in Urdu. About 1,000 common Urdu words are covered, and a word that Brahui shares with Urdu is recognised by its spelling. Those Urdu meanings were added by Webutilia and are not part of the published glossary."
+      },
+      {
+        question: "How do you say my, your, his and their in Brahui?",
+        answer: "My is kaná, your is ná for one person and numá for several, his and her are both oná, our is naná, and their is oftá. Ní means you, not your: your name is ná pin, never ní pin. For a person or thing, the owner takes an ending: ílumná urá is the brother's house."
       },
       {
         question: "Is Brahvi the same as Brahui?",

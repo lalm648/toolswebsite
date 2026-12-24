@@ -32,7 +32,6 @@ to see|دیکھنا
 to give|دینا
 to take|لینا
 to eat|کھانا
-drink|پینا
 to do|کرنا
 to make|بنانا
 to say|کہنا,بولنا
@@ -580,6 +579,281 @@ to help|مدد کرنا
 to remember|یاد کرنا
 to try|کوشش کرنا
 to travel|سفر کرنا
+to take up|اٹھانا
+just|بس
+future|مستقبل
+lady|خاتون,بی بی
+fairy|پری
+sound|آواز
+mind|ذہن
+next|اگلا,اگلی
+palace|محل
+cover|ڈھکن
+sir|جناب,صاحب
+okay|ٹھیک,ٹھیک ہے
+minister|وزیر
+dear|پیارا,پیاری
+to drop|گرانا
+to come out|نکلنا,باہر آنا
+kingdom|سلطنت,بادشاہت
+giant|دیو
+corner|کونا,کونہ
+gate|پھاٹک
+town|قصبہ,شہر
+condition|شرط
+piece|ٹکڑا,ٹکڑے
+to pass|گزرنا
+society|معاشرہ,سماج
+totally|بالکل
+whole|پورا,پوری,پورے
+log|لکڑی
+share|حصہ
+order|حکم
+young person|نوجوان
+look|نظر
+situation|حالت,صورتحال
+complete|مکمل
+such a|ایسا,ایسی
+forward|آگے
+later|بعد میں
+fight|لڑائی,جھگڑا
+to reach|پہنچنا
+meeting|ملاقات,اجلاس
+shout|چیخ
+grief|غم,دکھ
+that way|اس طرف
+spread|پھیلا ہوا
+footstep|قدم
+going|جا رہا
+self|خود
+instead of|کی جگہ,کے بجائے
+afterwards|بعد میں
+attention|توجہ,دھیان
+decision|فیصلہ
+so and so|فلاں
+safe|محفوظ
+advice|مشورہ,نصیحت
+consciousness|ہوش
+fast|تیز
+way|طریقہ,طرح
+merchant|تاجر,سوداگر
+total|کل
+former|سابق
+mounted|سوار
+finally|آخرکار
+flight|پرواز,اڑان
+kind|قسم
+exactly|عین
+faith|ایمان,عقیدہ
+parrot|طوطا
+in future|آئندہ
+load|بوجھ
+barber|حجام,نائی
+powerful|طاقتور,زورآور
+promise|وعدہ
+compelled|مجبور
+escape|فرار
+vehicle|گاڑی
+care|خیال,پروا
+tight|تنگ
+human|انسان,انسانی
+regret|افسوس
+heaven|جنت
+wrong|غلط
+bundle|گٹھڑی
+luck|قسمت,نصیب
+run|دوڑ
+step|قدم
+spirit|روح
+feeling|احساس
+tailor|درزی
+aged|بوڑھا,بوڑھے
+sacrifice|قربانی
+smell|بو,خوشبو
+hurry|جلدی
+affected|متاثر
+gathering|محفل,اجتماع
+beforehand|پہلے سے
+worried|پریشان,فکرمند
+viewpoint|نقطہ نظر
+extremely|انتہائی,بے حد
+sense|سمجھ
+eventually|آخر,بالآخر
+smile|مسکراہٹ
+clue|سراغ
+area|علاقہ
+around|آس پاس,ارد گرد
+once|ایک بار,ایک دفعہ
+several|کئی
+last|آخری
+permission|اجازت
+well done|شاباش
+poem|نظم,شعر
+birth|پیدائش
+unexpected|غیر متوقع
+change|تبدیلی
+greeting|سلام
+delay|دیر,تاخیر
+victim|شکار
+ruins|کھنڈر
+unhappy|ناخوش
+fierce|تیز
+protection|حفاظت,تحفظ
+absolutely|قطعی,قطعا
+beginning|آغاز,ابتدا
+holy|پاک,مقدس
+quiet|چپ,خاموش
+until now|اب تک
+handle|دستہ
+surprised|حیران
+state|حال
+account|حساب
+waiting|انتظار
+qur'an|قرآن
+desire|خواہش
+leave|چھٹی
+scene|منظر
+helplessness|بے بسی
+kiss|بوسہ
+kick|لات
+punishment|سزا
+push|دھکا
+to sow seeds|بونا
+clock|گھڑی,گھنٹہ
+labor|مزدوری
+otherwise|ورنہ
+dance|ناچ,رقص
+to guard|حفاظت کرنا
+wonderful|عجیب,کمال
+comfort|آرام,سکون
+instead|بجائے
+except|سوائے,علاوہ
+fun|مزہ
+to finish|ختم کرنا
+all day|سارا دن,دن بھر
+drum|ڈھول
+group|گروہ
+prophet|نبی,رسول,پیغمبر
+intention|ارادہ,نیت
+injured|زخمی
+innocent|معصوم,بے گناہ
+nature|قدرت,فطرت
+to obey|ماننا
+distance|فاصلہ,دوری
+good deed|نیکی
+business|کاروبار
+arrow|تیر
+equal|برابر
+distribute|تقسیم
+difficulty|مشکل
+hole|سوراخ
+stream|ندی
+minute|منٹ
+congratulation|مبارک,مبارکباد
+favorite|پسندیدہ
+plan|منصوبہ
+may peace be upon you|السلام علیکم
+hobby|شوق
+chief|سردار
+successful|کامیاب
+personality|شخصیت
+finished|ختم
+murder|قتل
+alive|زندہ
+immediately|فورا
+bicycle|سائیکل
+relative|رشتہ دار
+trick|چال
+season|موسم
+to hang|لٹکنا
+play|کھیل
+if only|کاش
+test|امتحان
+oath|قسم
+effort|کوشش
+goal|مقصد
+male|نر
+sign|نشانی,علامت
+damage|نقصان
+old-man|بوڑھا آدمی
+generation|نسل
+present|موجود,حاضر
+tune|دھن
+hard work|محنت
+hug|گلے
+abuse|گالی
+destruction|تباہی
+to shine|چمکنا
+fourteen|چودہ
+fountain|چشمہ
+to destroy|تباہ کرنا
+crooked|ٹیڑھا
+corpse|لاش
+choice|انتخاب
+so much|اتنا,اتنی,اتنے
+therefore|اس لیے,لہذا
+flame|شعلہ
+document|دستاویز
+support|سہارا
+property|جائیداد
+clear|واضح
+drama|ڈراما,ڈرامہ
+unlucky|بدنصیب
+trade|تجارت
+service|خدمت
+justice|انصاف
+fault|قصور,عیب
+action|عمل
+accepted|منظور,قبول
+hidden|چھپا ہوا
+busy|مصروف
+learned man|عالم
+tobacco|تمباکو
+line|لکیر,قطار
+medicine|دوا,دوائی
+honor|عزت
+loss|گھاٹا
+attempt|کوشش
+separate|الگ,جدا
+swing|جھولا
+size|ناپ,سائز
+importance|اہمیت
+destiny|تقدیر
+dirt|مٹی
+forever|ہمیشہ کے لیے
+all night|ساری رات,رات بھر
+midday|دوپہر
+prince|شہزادہ
+hunting|شکار
+so that|تاکہ
+asleep|سویا ہوا
+tomb|مقبرہ,قبر
+circle|دائرہ
+office|دفتر
+theft|چوری
+female|مادہ
+interest|دلچسپی
+really|واقعی,سچ مچ
+pocket|جیب
+value|قدر
+luggage|سامان
+festival|میلہ
+crowd|ہجوم,بھیڑ بھاڑ
+fist|مٹھی
+employment|نوکری,ملازمت
+leader|رہنما,لیڈر
+game|کھیل
+crown|تاج
+speech|تقریر
+tribe|قبیلہ
+trouble|تکلیف,مصیبت
+public|عوام
+children|بچے
+comfortable|آرام دہ
+to hate|نفرت کرنا
+to drink|پینا
+we|ہم
+Brahui|براہوی,براہوئی
 `;
 
 export type UrduMeaning = { sense: string; headword?: string; urdu: string[] };

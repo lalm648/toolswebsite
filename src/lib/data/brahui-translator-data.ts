@@ -7,7 +7,7 @@
   would drift and start naming recordings that do not exist.
 */
 import vm from "node:vm";
-import type { TranslatorData, TranslatorEntry } from "../tools/brahui-translate";
+import { possessiveOf, type TranslatorData, type TranslatorEntry } from "../tools/brahui-translate.ts";
 import type { UrduMeaning } from "./brahui-urdu";
 
 type Engine = {
@@ -54,19 +54,33 @@ const TENSE: Record<string, string> = { PST: "past", PRS: "present", FUT: "futur
 /* Everyday little words the glossary lists only as grammar. The Brahui for each
    is whatever the source texts themselves use under that gloss. */
 const LITTLE_WORDS: Record<string, string[]> = {
-  my: ["1SG-GEN"], me: ["1SG-D/A"], our: ["1PL-GEN"], us: ["1PL-D/A"], your: ["2SG.GEN"],
-  his: ["he-GEN", "that-GEN"], her: ["she-GEN", "that-GEN"], am: ["COP.PRS.1SG"], is: ["COP.PRS.3SG"],
-  are: ["COP.PRS.3PL"], was: ["COP.PST.3SG"],
+  my: ["1SG-GEN"], me: ["1SG-D/A"], our: ["1PL-GEN"], us: ["1PL-D/A"], your: ["2SG.GEN"], "your all": ["2PL-GEN"],
+  his: ["he-GEN"], "of this": ["this-GEN"], their: ["they-GEN"], "of these": ["these-GEN"], own: ["self-GEN"],
+  whose: ["who-GEN"], him: ["he-D/A"], am: ["COP.PRS.1SG"], is: ["COP.PRS.3SG"], "is not": ["COP.NEG.PRS.3SG"],
+  are: ["COP.PRS.3PL"], "are you": ["COP.PRS.2SG"], "are we": ["COP.PRS.1PL"], was: ["COP.PST.3SG"],
+  too: ["=too"],
 };
+
+/* What a genitive pronoun means to a reader. Without this "2SG.GEN" has no word in
+   it at all, and "that-GEN" came out as "that" when it means "his". */
+const POSSESSIVE: Array<[RegExp, string]> = [
+  [/^1SG/, "my"], [/^1PL/, "our"], [/^2SG/, "your"], [/^2PL/, "your (several people)"],
+  [/^(he|she|that)\b/, "his or her"], [/^this\b/, "of this one, his or her"], [/^(they|those|these)\b/, "their"],
+  [/^self\b/, "own"], [/^who\b/, "whose"],
+];
 
 /** `see-PRS.1SG` → ["see", "I, present"]. Null when the gloss carries no meaning. */
 export function readGloss(gloss: string): [meaning: string, note: string] | null {
+  const owner = /[-.]GEN$/.test(gloss);
+  const pronoun = owner && POSSESSIVE.find(([pattern]) => pattern.test(gloss));
+  if (pronoun) return [pronoun[1], ""];
   const [head, ...rest] = gloss.split("-");
   const parts = head.split(".");
   const meaning = parts.filter((part) => !/^=?[A-Z0-9/=]+$/.test(part) || part === "I").join(" ").trim();
   if (!meaning || /[0-9=]/.test(meaning)) return null;
   const tags = [...parts, ...rest.join(".").split(".")];
   const note = [tags.map((tag) => PERSON[tag]).find(Boolean), ...tags.map((tag) => TENSE[tag]).filter(Boolean)];
+  if (owner) return [`${meaning}'s`, tags.includes("PL") ? "more than one" : ""];
   return [meaning, note.filter(Boolean).join(", ")];
 }
 
@@ -120,9 +134,10 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
     if (words.length !== tags.length) continue;
     words.forEach((word, index) => {
       const token = trimToken(word).toLowerCase();
-      if (!token || token.startsWith("=")) return;
-      bump(counts, token, tags[index]);
+      if (!token) return;
       bump(byGloss, tags[index], token);
+      // =ham leans on the word before it; it is not a word form to look up alone.
+      if (!token.startsWith("=")) bump(counts, token, tags[index]);
     });
   }
   const commonest = (map?: Map<string, number>) =>
@@ -148,6 +163,29 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
     else if (!headwords.has(bare(token))) forms.unshift([bare(token), script(token), english, ""]);
   }
 
+  /* -ná or -aná follows a rule (see possessiveOf), but the texts overrule it: real
+     Brahui says draxtná and huccaná. Only the words that differ are carried. */
+  const genitives = new Map<string, Map<string, number>>();
+  for (const [token, glosses] of counts) {
+    const ending = token.match(/^(.+)-(?:ģátá|átá|tá|aná|ná)$/);
+    if (!ending) continue;
+    const single = ending[1].replace(/(.)\1$/, "$1");
+    const base = [ending[1], single].map(bare).find((word) => headwords.has(word));
+    if (!base) continue;
+    for (const [gloss, count] of glosses) {
+      if (!/^[a-z][^-]*-(PL\.)?GEN$/.test(gloss)) continue;
+      const key = `${base}|${gloss.includes("PL.") ? "pl" : "sg"}`;
+      const forms = genitives.get(key) ?? genitives.set(key, new Map()).get(key)!;
+      forms.set(token, (forms.get(token) ?? 0) + count);
+    }
+  }
+  const possessives: TranslatorData["possessives"] = {};
+  for (const [key, forms] of genitives) {
+    const [base, number] = key.split("|");
+    const token = commonest(forms)!;
+    if (bare(token) !== possessiveOf(base, "", number === "pl")[0]) possessives[key] = [bare(token), script(token)];
+  }
+
   const phrases: TranslatorData["phrases"] = [...examples.values()]
     .filter(([brahui, , english]) => english && english.length <= 60 && brahui.split(/\s+/).length > 1)
     // A pair cut mid-sentence on either side does not translate the other side.
@@ -157,7 +195,7 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
     ]);
 
   return {
-    entries, forms, little, phrases,
+    entries, forms, little, phrases, possessives,
     urdu: urdu.map(({ sense, headword, urdu: words }) => [sense, words, headword ? bare(headword) : ""]),
   };
 }

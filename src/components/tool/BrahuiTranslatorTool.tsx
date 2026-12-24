@@ -79,10 +79,31 @@ export default function BrahuiTranslatorTool() {
   const picks = result?.words.map((word, index) => word.matches[chosen[index] ?? 0]) ?? [];
   const found = picks.filter((pick): pick is Match => Boolean(pick));
   const toBrahui = direction !== "brh";
-  const line = picks.map((pick, index) =>
-    pick ? (toBrahui ? pick.latin : pick.english.split(/[;,]/)[0]) : result!.words[index].source).join(" ");
-  const scriptLine = toBrahui && found.length === picks.length ? found.map((pick) => pick.script).join(" ") : "";
   const several = (result?.words.length ?? 0) > 1;
+  const long = (result?.words.length ?? 0) > 12;
+
+  /* A sentence is shown only when every word in it was found. With gaps it would be
+     Urdu and Brahui mixed on one line, which reads like a translation and is not one. */
+  const sentences: Array<{ words: number; known: Match[]; mark: string }> = [];
+  result?.words.forEach((word, index) => {
+    if (index === 0 || result.words[index - 1].stop !== undefined) sentences.push({ words: 0, known: [], mark: "" });
+    const now = sentences[sentences.length - 1];
+    now.words++;
+    if (picks[index]) now.known.push(picks[index]!);
+    if (word.stop) now.mark = word.stop;
+  });
+  const lines = sentences.map(({ words, known, mark }) => {
+    const whole = words === known.length;
+    const script = whole && toBrahui && known.every((pick) => pick.script);
+    return {
+      words, known: known.length,
+      latin: whole ? known.map((pick) => (toBrahui ? pick.latin : pick.english.split(/[;,]/)[0])).join(" ") + mark : "",
+      script: script ? known.map((pick) => pick.script).join(" ") + (mark === "?" ? "؟" : mark ? "۔" : "") : "",
+    };
+  });
+  const complete = lines.filter((item) => item.latin);
+  const hasVerb = several && toBrahui && found.some((pick) => pick.pos.startsWith("v"));
+  const copy = complete.map((item) => [item.latin, item.script].filter(Boolean).join("\n")).join("\n");
 
   return (
     <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)] shadow-[var(--shadow-soft)]">
@@ -135,7 +156,7 @@ export default function BrahuiTranslatorTool() {
         <div className="border-t border-[var(--outline-soft)] bg-[var(--surface-panel)] p-4 sm:p-5 lg:border-l lg:border-t-0">
           <div className="flex min-h-10 items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-[var(--ink-900)]">{toBrahui ? "Brahui" : "English and Urdu"}</h2>
-            {found.length ? <CopyButton value={scriptLine ? `${line}\n${scriptLine}` : line} label="Copy" /> : null}
+            {copy ? <CopyButton value={copy} label="Copy" /> : null}
           </div>
           <div aria-live="polite">
             {load.state === "failed" ? (
@@ -149,22 +170,32 @@ export default function BrahuiTranslatorTool() {
               <p className="text-base text-[var(--muted-foreground)]">Loading the word list…</p>
             ) : (
               <>
-                {found.length ? (
-                  <>
-                    <p lang={toBrahui ? "brh" : "en"} className="break-words text-2xl font-semibold leading-9 text-[var(--ink-900)]">{line}</p>
-                    {scriptLine ? <p lang="brh" dir="rtl" className="mt-1 break-words text-2xl leading-10 text-[var(--ink-900)]">{scriptLine}</p> : null}
-                    {several ? (
-                      <p className="mt-2 text-sm leading-6 text-[var(--muted-foreground)]">
-                        This is word by word, in the order you typed. {toBrahui ? "Brahui usually puts the verb last, so a speaker would arrange it differently." : "Endings and word order are not translated."}
+                {!found.length ? (
+                  <p className="text-base leading-7 text-[var(--ink-900)]">No match yet. Try a simpler word, or its singular form.</p>
+                ) : (
+                  <div className="space-y-4">
+                    {lines.map((item, index) => item.latin ? (
+                      <div key={index}>
+                        <p lang={toBrahui ? "brh" : "en"} className="break-words text-2xl font-semibold leading-9 text-[var(--ink-900)]">{item.latin}</p>
+                        {item.script ? <p lang="brh" dir="rtl" className="mt-1 break-words text-2xl leading-10 text-[var(--ink-900)]">{item.script}</p> : null}
+                      </div>
+                    ) : (
+                      <p key={index} className="text-base leading-7 text-[var(--ink-900)]">
+                        {lines.length > 1 ? `Sentence ${index + 1}: ` : ""}no translation, because only {item.known} of {item.words} words are in the dictionary.
+                      </p>
+                    ))}
+                    {several && complete.length ? (
+                      <p className="text-sm leading-6 text-[var(--muted-foreground)]">
+                        {toBrahui
+                          ? `Ownership and “is” are placed as Brahui does it. Other endings are not added${hasVerb ? ", and verbs are in their dictionary form" : ""}, so ask a speaker before you rely on a sentence.`
+                          : "This is word by word. Word order is not changed."}
                       </p>
                     ) : null}
-                  </>
-                ) : (
-                  <p className="text-base leading-7 text-[var(--ink-900)]">No match yet. Try a simpler word, or its singular form.</p>
+                    {result.missing.length ? (
+                      <p className="text-sm leading-6 text-[var(--ink-900)]">Not in the dictionary: <span dir="auto">{result.missing.join(isArabicScript(result.missing.join("")) ? "، " : ", ")}</span></p>
+                    ) : null}
+                  </div>
                 )}
-                {found.length && result.missing.length ? (
-                  <p className="mt-2 text-sm text-[var(--ink-900)]">Not in the dictionary: <span dir="auto">{result.missing.join(", ")}</span></p>
-                ) : null}
               </>
             )}
             {soundError ? <p className="mt-2 text-sm text-[var(--ink-900)]">That recording did not play. Check your connection and try again.</p> : null}
@@ -179,7 +210,7 @@ export default function BrahuiTranslatorTool() {
               <li key={`${index}-${word.source}`}>
                 {several ? <p dir="auto" className="mb-2 text-sm font-semibold text-[var(--muted-foreground)]">{word.source}</p> : null}
                 <ul className="grid gap-2 sm:grid-cols-2">
-                  {word.matches.slice(0, several ? 4 : 6).map((match, option) => (
+                  {word.matches.slice(0, long ? 1 : several ? 4 : 6).map((match, option) => (
                     <li key={`${match.id}-${match.latin}-${option}`} className="flex items-start gap-3 rounded-[var(--radius-sm)] border border-[var(--outline-soft)] bg-[var(--surface-raised)] p-3">
                       <div className="min-w-0 flex-1">
                         <p lang="brh" className="flex flex-wrap items-baseline gap-x-3 text-lg font-semibold text-[var(--ink-900)]">
@@ -196,7 +227,7 @@ export default function BrahuiTranslatorTool() {
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-1.5">
                         {match.audio ? <Button type="button" size="sm" variant="secondary" onClick={() => play(match.audio)} aria-label={`Play ${match.latin}`}>Play</Button> : null}
-                        {several && word.matches.length > 1 ? (
+                        {several && !long && word.matches.length > 1 ? (
                           <Button type="button" size="sm" variant="ghost" aria-pressed={(chosen[index] ?? 0) === option} disabled={(chosen[index] ?? 0) === option} onClick={() => setChosen((now) => ({ ...now, [index]: option }))} aria-label={`Use ${match.latin} for ${word.source}`}>
                             {(chosen[index] ?? 0) === option ? "In use" : "Use"}
                           </Button>
