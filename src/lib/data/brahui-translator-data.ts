@@ -78,10 +78,7 @@ const trimToken = (value: string) => value.replace(/^[“‘(]+|[.,!?”’)…]
 export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: UrduMeaning[]): TranslatorData {
   const engine = loadBrahuiEngine(html);
   const recorded = new Set(engine.AUDIOKEYS);
-  /* ے only ever ends a word. The engine follows that inside a word (30abb32) but
-     not after an opening alif, where elo came out اےلو instead of ایلو. */
-  const script = (latin: string) =>
-    engine.line(latin, { sukun: false }).replace(/ے(?=[\u0621-\u065f\u0670-\u06d3])/g, "ی");
+  const script = (latin: string) => engine.line(latin, { sukun: false });
 
   const entries: TranslatorEntry[] = [];
   const seen = new Set<string>();

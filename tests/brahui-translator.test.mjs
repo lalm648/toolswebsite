@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { parseBrahuiEntries } from "../src/lib/data/brahui-lexicon.ts";
-import { buildTranslatorData, loadBrahuiEngine, readGloss } from "../src/lib/data/brahui-translator-data.ts";
+import { buildTranslatorData, readGloss } from "../src/lib/data/brahui-translator-data.ts";
 import { parseUrduMeanings } from "../src/lib/data/brahui-urdu.ts";
 import { createTranslator, latinKey, scriptKey } from "../src/lib/tools/brahui-translate.ts";
 
@@ -86,17 +86,10 @@ test("every Play button has a file behind it", () => {
   assert.ok(data.entries.filter((entry) => entry[6]).length > 3000);
 });
 
-/* The rows stored in the app still carry medial ں and ے, which the engine has since
-   learned to write joined (e8929fb, 30abb32). scriptKey folds exactly that
-   difference, so anything else that drifts apart still fails. */
-test("the translator spells words as the dictionary does, in the corrected script", () => {
-  const engine = loadBrahuiEngine(html);
-  assert.equal(typeof engine.line, "function");
+test("the translator spells words exactly as the dictionary does", () => {
   const own = new Map(data.entries.map((entry) => [entry[7], entry[1]]));
-  const different = parseBrahuiEntries(html).filter((entry) => own.has(entry.id) && scriptKey(own.get(entry.id)) !== scriptKey(entry.script));
-  // A speaker respelled these from hađ to hadd; the stored script still shows ڈ.
-  assert.deepEqual(different.map((entry) => entry.latin), ["hadd", "hor-hadd"]);
-  assert.deepEqual(data.entries.filter((entry) => /ں(?=[\u0620-\u06ff])|ے(?=[\u0620-\u06ff])/.test(entry[1])).map((entry) => entry[0]), []);
+  const different = parseBrahuiEntries(html).filter((entry) => own.has(entry.id) && own.get(entry.id) !== entry.script);
+  assert.deepEqual(different.map((entry) => entry.latin), []);
 });
 
 test("empty, odd and very long input is harmless", () => {
