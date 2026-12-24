@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brahui voice recorder</title><link rel="stylesheet" href="studio.css">
+<style>
+main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px}.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:0}
+#items{max-height:calc(100vh - 260px);overflow:auto;margin-top:8px}#items button{display:flex;width:100%;justify-content:space-between;gap:8px;text-align:left;border:0;border-radius:6px}#items button[aria-current=true]{background:var(--act-soft);color:var(--act);font-weight:600}
+#items .d{color:var(--act);flex:none}#en{font-size:34px;line-height:1.2;margin:0 0 4px}.br{font-size:24px;font-weight:600}
+#go{font-size:20px;padding:16px 28px;margin:16px 0 8px}#go.live{background:var(--no);border-color:var(--no)}#meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden;max-width:420px}#meter i{display:block;height:100%;width:0;background:var(--act)}
+.f{display:grid;gap:4px;margin-top:12px;max-width:420px}.rel{display:flex;gap:8px 20px;flex-wrap:wrap}.pick{margin:0 6px 6px 0}#say{min-height:26px;font-weight:600}canvas{width:100%;max-width:420px;height:56px;display:block}section{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+@media(max-width:820px){main{grid-template-columns:1fr}#items{max-height:220px}}
+</style></head><body>
+<header><h1>Brahui voice recorder</h1><nav><a href="review.html">Mark words</a></nav><span id="pt" class="small soft"></span><span class="status" id="st" role="status"></span></header>
+<main><div class="panel"><input type="search" id="q" placeholder="Search English or Brahui" aria-label="Search" style="width:100%"><div class="bar" style="margin:8px 0 0"><select id="set" aria-label="List"><option value="cards">Words</option><option value="phrases">Phrases</option></select><select id="show" aria-label="Show"><option value="todo">Not recorded</option><option value="done">Recorded</option><option value="">All</option></select></div><div id="items"></div><button id="own" style="margin-top:8px;width:100%">Add my own word</button></div>
+<div class="panel"><div id="card"></div>
+<button id="go" class="main">Record</button><div id="meter"><i></i></div><p id="say" role="status"></p>
+<div id="out" hidden><canvas id="wave" width="840" height="112" role="img" aria-label="Sound wave of the cleaned recording"></canvas><div class="bar" style="margin-top:8px"><button id="pc">Play cleaned</button><button id="pr">Play original</button><button id="nx" class="main">Next word</button></div><p id="q2" class="small soft"></p></div>
+<label class="small"><input type="checkbox" id="auto" style="min-height:0"> Go to the next word by itself after saving</label>
+<section><h2>What the computer heard</h2><p id="heard" class="soft">Record a word and its spelling appears here.</p></section><section id="rel"></section></div></main>
+<script src="data/studio-data.js"></script><script src="common.js"></script>
+<script type="module">
+import {clean,wav,resample,rms,db} from './dsp.js';
+if(!SERVED)$('#say').textContent='Open this page through “Start Brahui Studio.cmd” so recordings can be saved.';
+const D=window.STUDIO,BY=Object.fromEntries(D.words.map(w=>[w.id,w]));let R={},list=[],it=null,br='',busy=false,ctx,stream,take=null,seq=0,sc='',custom=false;
+const item=(x,ph)=>ph?{e:x.e,o:[{b:x.b,s:x.s}],ph}:{e:x.e,o:x.w.map(i=>BY[i]),rel:x.rel,root:x.root};
+const ALL={cards:D.cards.map(c=>item(c)),phrases:D.phrases.map(p=>item(p,true))};for(const l of Object.values(ALL))l.forEach(x=>x.f=fold(x.e+' '+x.o.map(o=>o.b).join(' ')));
+const recs=()=>{const m={};for(const k in R)(m[R[k].english]??=[]).push(R[k]);return m};let M={};
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+function own(){const have=new Set([...ALL.cards,...ALL.phrases].map(x=>x.e));return Object.values(R).filter(r=>!have.has(r.english)).map(r=>({e:r.english,o:[{b:r.brahui,s:r.script}],f:fold(r.english+' '+r.brahui),own:true}))}
+function draw(){M=recs();const q=fold($('#q').value.trim()),sh=$('#show').value,src=[...($('#set').value==='cards'?own():[]),...ALL[$('#set').value]];
+  list=src.filter(x=>(!q||x.f.includes(q))&&(!sh||(sh==='done')===!!M[x.e]));
+  $('#items').innerHTML=list.slice(0,300).map((x,i)=>`<button data-i="${i}" aria-current="${x===it}"><span>${esc(x.e)}</span>${M[x.e]?'<span class="d">Saved</span>':''}</button>`).join('')+(list.length>300?`<p class="small soft">Showing 300 of ${list.length.toLocaleString()}. Search to find others.</p>`:'')||'<p class="soft">Nothing in this list.</p>';
+  $('#pt').textContent=`${Object.keys(R).length.toLocaleString()} recordings saved`}
+function open(x,own){it=x;custom=!!own;take=null;seq++;$('#out').hidden=true;$('#say').textContent='';$('#heard').innerHTML='Record a word and its spelling appears here.';br=x.o[0]?.b||'';sc=x.o[0]?.s||'';card();draw()}
+function card(){const x=it;
+  $('#card').innerHTML=(custom?`<div class="f"><label for="ie">English word</label><input id="ie" value="${esc(x.e)}"></div>`:`<h2 id="en">${esc(x.e)}</h2>`)+
+   (x.o.length>1?`<div style="margin-top:8px">${x.o.map((o,i)=>`<button class="pick" data-p="${i}" aria-pressed="${o.b===br}">${esc(o.b)}${o.o?' <span class="soft small">borrowed</span>':''}</button>`).join('')}</div>`:'')+
+   `<div><span class="br" lang="brh" id="bb">${esc(br)}</span> <span class="ur" dir="rtl" lang="brh" id="bs">${esc(sc)}</span></div><div class="soft">Say it like: <span id="bz">${esc(easy(br))}</span></div>
+   <div class="f"><label for="ib">Brahui in Latin letters, change it if you say it differently</label><input id="ib" value="${esc(br)}" lang="brh"></div>`;
+  const re=x.rel||{},ro=x.root;
+  $('#rel').innerHTML=x.ph?'':`<h2>The same meaning in related languages</h2>${Object.keys(re).length?`<div class="rel">${Object.entries(re).map(([l,v])=>`<div><span class="small soft">${l}</span><br>${v.map(([a,b])=>a?`${esc(a)} <span class="soft small">${esc(b)}</span>`:esc(b)).join(', ')}</div>`).join('')}</div><p class="small soft">Matched through the English meaning. Not yet checked by speakers of those languages.</p>`:'<p class="soft">No reliable match found for this meaning.</p>'}${ro?`<p>The DravLex study groups Brahui <b lang="brh">${esc(ro.br)}</b> under the same old root as ${ro.in.map(([l,v])=>`${l} ${esc(v)}`).join(', ')}</p>`:''}`}
+function setBr(b,s){br=b.trim();const hit=D.words.find(w=>w.b===br);sc=s??hit?.s??'';$('#bb').textContent=br;$('#bs').textContent=sc;$('#bz').textContent=easy(br);document.querySelectorAll('.pick').forEach(p=>p.setAttribute('aria-pressed',it.o[p.dataset.p].b===br))}
+let st;$('#card').addEventListener('input',e=>{if(e.target.id==='ib'){setBr(e.target.value);clearTimeout(st);if(take?.saved)st=setTimeout(save,900)}if(e.target.id==='ie'){it.e=e.target.value.trim();clearTimeout(st);if(take&&it.e&&br)st=setTimeout(save,900)}});
+$('#card').addEventListener('click',e=>{const p=e.target.closest('.pick');if(!p||busy)return;const o=it.o[p.dataset.p];$('#ib').value=o.b;setBr(o.b,o.s);take=null;$('#out').hidden=true;$('#say').textContent=''});
+const ROOM=.55;
+async function mic(){if(ctx&&stream?.active){await ctx.resume();return}
+  /* The browser's own noise filter is switched off on purpose: it is tuned for calls and dulls the breathy ļ, x and ģ. */
+  stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});ctx=new AudioContext();
+  await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob(['registerProcessor("tap",class extends AudioWorkletProcessor{process(i){if(i[0][0])this.port.postMessage(i[0][0].slice());return true}})'],{type:'text/javascript'})))}
+async function record(){if(busy==='rec'){stopNow=true;return}if(busy||!it)return;busy='start';$('#go').disabled=true;$('#out').hidden=true;take=null;
+  try{await mic()}catch(e){busy=false;$('#go').disabled=false;$('#say').innerHTML='<span class="warn">'+(e.name==='NotAllowedError'?'The microphone is blocked. Allow it from the icon beside the address, then press Record.':e.name==='NotFoundError'?'No microphone found. Plug one in and press Record.':'The microphone did not start: '+esc(e.message))+'</span>';return}
+  busy='rec';stopNow=false;const src=ctx.createMediaStreamSource(stream),tap=new AudioWorkletNode(ctx,'tap'),bits=[];let n=0,room=0,loud=0,quiet=0,said=false;$('#go').disabled=false;$('#go').textContent='Stop';$('#go').classList.add('live');$('#say').textContent='Stay quiet for a moment…';
+  const max=it.ph?12:6;
+  await new Promise(done=>{tap.port.onmessage=({data})=>{const r=ctx.sampleRate,t=n/r;bits.push(data);n+=data.length;const v=rms(data);
+      if(t<.15)room=Math.max(room,0);else if(t<ROOM)room=Math.max(room,v);else{if(!said){said=true;$('#say').textContent='Speak now'}
+        if(v>Math.max(room*2.2,.006)){loud+=data.length/r;quiet=0}else if(loud>.08)quiet+=data.length/r}
+      $('#meter i').style.width=Math.max(0,Math.min(100,(db(v)+60)*1.8))+'%';
+      if(stopNow||quiet>(it.ph?1.1:.75)||t>max){tap.port.onmessage=null;done()}};src.connect(tap)});
+  src.disconnect();tap.disconnect();$('#meter i').style.width=0;$('#go').textContent='Record again';$('#go').classList.remove('live');busy='clean';$('#go').disabled=true;$('#say').textContent='Cleaning…';
+  const x=new Float32Array(n);let p=0;for(const b of bits){x.set(b,p);p+=b.length}
+  await finish(x,ctx.sampleRate)}
+let stopNow=false;
+/* Everything after the microphone. Also the entry the tests use, with a known sound in place of a voice. */
+async function finish(x,rate){try{const s=Math.round(rate*.12),y=x.subarray(s),c=clean(y,rate,Math.round(rate*(ROOM-.15)));
+    if(!c.ok){$('#say').innerHTML=`<span class="warn">${c.problem}</span>`;return}
+    take={rate,c,raw:x,for:it,id:++seq};wave(c.audio);$('#out').hidden=false;
+    $('#q2').innerHTML=`${c.seconds.toFixed(1)} seconds. Background noise ${Math.max(0,c.snrAfter-c.snrBefore).toFixed(0)} dB lower after cleaning.`+c.warn.map(w=>`<br><span class="warn">${w}</span>`).join('');
+    hear(take);await save()}
+  catch(e){$('#say').innerHTML=`<span class="warn">Not saved: ${esc(e.message)}</span>`}finally{busy=false;$('#go').disabled=false}}
+let ff;async function m4a(bytes){ff??=(async()=>{const{FFmpeg}=await import('/ffmpeg/index.js');const f=new FFmpeg();await f.load({coreURL:location.origin+'/ffcore/ffmpeg-core.js',wasmURL:location.origin+'/ffcore/ffmpeg-core.wasm'});return f})();
+  try{const f=await ff;await f.writeFile('a.wav',bytes.slice());if(await f.exec(['-y','-i','a.wav','-ac','1','-ar','44100','-c:a','aac','-b:a','96k','-movflags','+faststart','a.m4a']))throw new Error('encode failed');return await f.readFile('a.m4a')}catch(e){ff=undefined;console.error('m4a',e);return null}}
+let saving=Promise.resolve();
+function save(){const t=take;if(!t)return;if(!it.e||!br){$('#say').textContent='Recorded. Type the English word and the Brahui word to save it.';return}
+  const meta={english:it.e,brahui:br,script:sc,easy:easy(br),kind:it.ph?'phrase':'word',seconds:+t.c.seconds.toFixed(2),snr_before:Math.round(t.c.snrBefore),snr_after:Math.round(t.c.snrAfter),warnings:t.c.warn,heard:t.heard||''};
+  return saving=saving.catch(()=>{}).then(async()=>{const cw=wav(t.c.audio,t.rate);t.clip??=await m4a(cw);
+    const r=await fetch('/api/recording',{method:'POST',body:JSON.stringify({...meta,raw:b64(wav(t.raw,t.rate)),clean:b64(cw),clip:t.clip?b64(t.clip):null})}),j=await r.json();if(!r.ok)throw new Error(j.error);
+    R[j.key]=j.entry;t.saved=true;if(take===t){$('#say').textContent=`Saved for “${meta.english}”`+(t.clip?'':' as WAV only');draw();if($('#auto').checked&&!t.c.warn.length&&!custom&&!t.moved){t.moved=true;setTimeout(()=>{if(take===t)next()},900)}}})
+   .catch(e=>{$('#say').innerHTML=`<span class="warn">Not saved: ${esc(e.message)}. Keep this page open and press Record again once the studio is running.</span>`})}
+/* ---- speech to letters ---- */
+let W;const wait={};function worker(){if(!W){W=new Worker('asr-worker.js',{type:'module'});W.onmessage=({data})=>{if(data.ready)return;wait[data.id]?.(data);delete wait[data.id]};W.onerror=e=>{for(const k in wait){wait[k]({error:e.message||'could not start'});delete wait[k]}W=null}}return W}
+const IDX={};D.words.forEach(w=>{const k=scriptKey(w.s);(IDX[k]??=[]).push(w)});
+async function hear(t){$('#heard').textContent='Listening to your recording… The first time takes a little longer.';
+  const a=resample(t.c.audio,t.rate,16000),r=await new Promise(ok=>{wait[t.id]=ok;worker().postMessage({id:t.id,audio:a})});if(take!==t)return;
+  if(r.error){$('#heard').innerHTML=`<span class="warn">Speech reading is not available: ${esc(r.error)}</span> This does not affect the recording.`;return}
+  const s=(r.text||'').trim();t.heard=s;if(!s){$('#heard').textContent='It could not make out a word. This does not affect the recording.';return}
+  const k=scriptKey(s),near=(IDX[k]||[]).filter((w,i,a)=>a.findIndex(z=>z.b===w.b)===i).slice(0,4),mine=scriptKey(sc),close=mine&&lev(k,mine)<=Math.floor(mine.length*.34);
+  const opts=near.length?near.map(w=>[w.b,w.e,w.s]):[[rough(s),'rough spelling, short vowels are guesses',s]];
+  $('#heard').innerHTML=`<span class="ur" dir="rtl" lang="brh">${esc(s)}</span> ${mine?(close?'This matches the word on the card.':'This looks different from the word on the card. Play it back to check.'):''}<div style="margin-top:8px">${opts.map((o,i)=>`<button data-u="${i}">Use ${esc(o[0])} <span class="soft small">${esc(o[1])}</span></button>`).join(' ')}</div>`;
+  $('#heard').onclick=e=>{const b=e.target.closest('[data-u]');if(!b||take!==t)return;const o=opts[b.dataset.u];$('#ib').value=o[0];setBr(o[0],o[2]);save()};if(custom&&!br){$('#ib').value=opts[0][0];setBr(opts[0][0],opts[0][2])}}
+function wave(x){const c=$('#wave'),g=c.getContext('2d'),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--act');for(let i=0;i<w;i+=3){let m=0;for(let j=Math.floor(i/w*x.length);j<(i+3)/w*x.length;j++)m=Math.max(m,Math.abs(x[j]||0));g.fillRect(i,h/2-m*h/2,2,Math.max(1,m*h))}}
+const play=(x,r)=>{const u=URL.createObjectURL(new Blob([wav(x,r)],{type:'audio/wav'})),a=new Audio(u);a.onended=()=>URL.revokeObjectURL(u);a.play()};
+$('#pc').onclick=()=>take&&play(take.c.audio,take.rate);$('#pr').onclick=()=>take&&play(take.raw,take.rate);
+function next(){if(busy)return;const src=ALL[it?.ph?'phrases':'cards'],i=src.indexOf(it),n=src.slice(i+1).find(x=>!M[x.e])||src.find(x=>!M[x.e]);if(n)open(n)}
+$('#nx').onclick=next;$('#go').onclick=()=>record();$('#items').onclick=e=>{const b=e.target.closest('button');if(b&&!busy)open(list[b.dataset.i],list[b.dataset.i].own)};
+$('#own').onclick=()=>{if(!busy){open({e:'',o:[],f:''},true);$('#ie').focus()}};for(const i of['q','set','show'])$('#'+i).addEventListener('input',draw);
+addEventListener('keydown',e=>{if(e.target.matches('input,select,button'))return;if(e.code==='Space'){e.preventDefault();record()}if(e.key==='ArrowRight')next()});
+window.studioTest={finish,open,get take(){return take},items:ALL};
+(async()=>{if(SERVED){try{R=(await(await fetch('/api/state')).json()).recordings}catch{$('#st').textContent='Saved recordings could not be read.'}worker().postMessage({warm:true})}M=recs();draw();const w=new URLSearchParams(location.search).get('word');open(ALL.cards.find(x=>x.e===w)||ALL.cards.find(x=>!M[x.e])||ALL.cards[0])})();
+</script></body></html>

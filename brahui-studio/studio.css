@@ -1,0 +1,14 @@
+:root{--bg:#f5f7fb;--card:#fff;--ink:#14213a;--soft:#5a6780;--line:#dde3ee;--act:#0b6b4f;--act-soft:#e3f5ee;--no:#a8321f;--no-soft:#fdebe7;--mid:#7a5a00;--mid-soft:#fff4d6;--r:10px}
+@media(prefers-color-scheme:dark){:root{--bg:#10151f;--card:#19202d;--ink:#eaf0fb;--soft:#a3b0c7;--line:#2c3649;--act:#4fd3a5;--act-soft:#143a2e;--no:#ff9c8a;--no-soft:#43201a;--mid:#f0cd6a;--mid-soft:#3b300f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;gap:8px 24px;align-items:center;flex-wrap:wrap}
+h1{font-size:20px;margin:0}h2{font-size:18px;margin:0 0 8px}header nav{display:flex;gap:16px}a{color:var(--act)}
+main{max-width:1180px;margin:0 auto;padding:20px}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:8px 12px;min-height:40px}
+button{cursor:pointer}button:hover{border-color:var(--act)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.main{background:var(--act);color:var(--card);border-color:var(--act);font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar input[type=search]{flex:1 1 220px}
+.tabs button[aria-pressed=true],.pick[aria-pressed=true]{background:var(--act-soft);border-color:var(--act);color:var(--act);font-weight:600}
+.soft{color:var(--soft)}.small{font-size:14px}.ur{font:22px/1.6 "Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Segoe UI",serif}
+.status{margin-left:auto;font-size:14px;color:var(--soft)}.warn{color:var(--no)}
+progress{width:180px;accent-color:var(--act)}

@@ -83,3 +83,9 @@ android/gradlew
 android/gradlew.bat
 android/local.properties
 android/.gradle/
+
+# Brahui studio (local word review and voice recorder). The speech model and its
+# runtime are 480 MB of downloads, and the recordings are a person's voice.
+/brahui-studio/models/
+/brahui-studio/vendor/
+/brahui-studio/recordings/

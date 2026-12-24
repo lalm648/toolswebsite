@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brahui word check</title><link rel="stylesheet" href="studio.css">
+<style>
+.row{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:8px 20px;align-items:center}
+.row.on{border-color:var(--act);box-shadow:0 0 0 1px var(--act)}.row b{font-size:19px}.row .ur{margin-left:8px}
+.v{display:flex;gap:6px;flex-wrap:wrap}.v [data-v][aria-pressed=true]{font-weight:600}.v [data-v=brahui][aria-pressed=true],.v [data-v=add][aria-pressed=true]{background:var(--act-soft);border-color:var(--act);color:var(--act)}
+.v [data-v=not][aria-pressed=true],.v [data-v=skip][aria-pressed=true]{background:var(--no-soft);border-color:var(--no);color:var(--no)}.v [data-v=unsure][aria-pressed=true]{background:var(--mid-soft);border-color:var(--mid);color:var(--mid)}
+.fix{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.fix input{flex:1 1 180px;max-width:320px}.fix button{min-height:34px;padding:4px 10px}
+@media(max-width:760px){.row{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Brahui word check</h1><nav><a id="rec" href="http://localhost:4310/record.html">Record voices</a></nav><progress id="pg"></progress><span id="pt" class="small soft"></span><span class="status" id="st" role="status"></span></header>
+<main>
+<div class="bar tabs" id="tabs"></div>
+<p class="soft small" id="help"></p>
+<div class="bar"><input type="search" id="q" placeholder="Search Brahui or English" aria-label="Search"><select id="src" aria-label="Language it may come from"></select><select id="who" aria-label="Who flagged it"><option value="">Flagged by anyone</option><option value="book">Tagged as borrowed already</option><option value="mine">Flagged by Claude, unconfirmed</option></select><label class="small"><input type="checkbox" id="alt" style="min-height:0"> Has a Brahui word ready</label></div>
+<div id="list"></div>
+<div class="bar"><button id="prev">Previous</button><span id="pos" class="small soft"></span><button id="next">Next</button><button id="bulk" style="margin-left:auto"></button><button id="undo" hidden>Undo that</button><button id="exp">Save a copy of my answers</button><button id="imp">Open a saved copy</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+</main>
+<script src="data/studio-data.js"></script><script src="common.js"></script>
+<script>
+const D=window.STUDIO,W=D.words,BY=Object.fromEntries(W.map(w=>[w.id,w])),SIZE=50;let S={},tab='check',page=0,cur=0,shown=[],timer,last=null,dirty={};
+try{S=JSON.parse(localStorage.brahuiReview||'{}')}catch{}
+W.forEach(w=>w.f=fold(w.b+' '+w.e)+' '+easy(w.b));const FLAG=W.filter(w=>w.o&&!w.ok);
+const TABS={check:['May not be Brahui','Say whether each word is really Brahui. For a word that is not, pick or type the Brahui word that should replace it. If you leave that empty, the word stays but is labelled as borrowed.'],all:['All words','Every word in the dictionary, in case I missed one.'],fresh:['Words to add','Common words in real Brahui writing that your dictionary does not have. The meanings are computer guesses and often wrong, so correct them before you add a word.'],done:['My answers','Everything you have answered. Change any answer here.']};
+$('#tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-t="${k}">${v[0]}</button>`).join('');
+const langs={};FLAG.forEach(w=>w.o.split(/, |\//).forEach(l=>langs[l]=(langs[l]||0)+1));
+$('#src').innerHTML='<option value="">From any language</option>'+Object.entries(langs).sort((a,b)=>b[1]-a[1]).map(([l,n])=>`<option value="${l}">${l} (${n})</option>`).join('');
+function pool(){const q=fold($('#q').value.trim()),s=$('#src').value,who=$('#who').value,alt=$('#alt').checked;
+  if(tab==='fresh')return D.missing.filter(m=>(!S['+'+m.s]||shown.includes(m))&&(!q||m.s.includes($('#q').value.trim())||m.g.join(' ').includes(q))).map(m=>m);
+  let a=tab==='check'?FLAG.filter(w=>!S[w.id]?.v||shown.includes(w)):tab==='all'?W:[...W.filter(w=>S[w.id]?.v),...D.missing.filter(m=>S['+'+m.s]?.v)];
+  return a.filter(w=>w.id?(!q||w.f.includes(q))&&(!s||(w.o||'').includes(s))&&(!who||w.w===who)&&(!alt||w.r):!q&&!s&&!who&&!alt).sort((a,b)=>tab==='check'?b.n-a.n:0)}
+const key=w=>w.id||'+'+w.s;
+function origin(w){if(!w.o)return '<span class="soft small">Not flagged</span>';
+  return `<span class="small">${w.w==='book'?`Tagged as ${esc(w.o)}`:`Looks ${esc(w.o)} to Claude${w.c===3?'':w.c===2?', fairly likely':', weak guess'}`}${w.l?` <span class="soft">compare ${esc(w.l)}</span>`:''}${w.ok?' <span class="soft">You confirmed this one before.</span>':''}</span>`}
+function rowHtml(w,i){const s=S[key(w)]||{};
+  if(!w.id)return `<div class="row ${i===cur?'on':''}" data-i="${i}"><div><span class="ur" dir="rtl" lang="brh">${esc(w.s)}</span><div class="small soft">seen ${w.n} times${w.t==='arabic'?', Arabic spelling so probably borrowed':w.t==='name'?', probably a name or English word':''}</div></div><div class="small">${w.x.slice(0,1).map(x=>`<span dir="rtl" lang="brh">${esc(x[0].slice(0,150))}</span><br><span class="soft">Computer translation: ${esc(x[1].slice(0,150))}</span>`).join('')}</div><div class="v"><button data-v="add" aria-pressed="${s.v==='add'}">Add</button><button data-v="skip" aria-pressed="${s.v==='skip'}">Skip</button></div><div class="fix"><input data-f="b" aria-label="Brahui in Latin letters" value="${esc(s.b??rough(w.s))}"><input data-f="e" aria-label="English meaning" placeholder="English meaning" value="${esc(s.e??'')}">${w.g.length?`<span class="small soft">Guesses:</span>${w.g.map(g=>`<button data-g="${esc(g)}">${esc(g)}</button>`).join('')}`:''}</div></div>`;
+  return `<div class="row ${i===cur?'on':''}" data-i="${i}"><div><b lang="brh">${esc(w.b)}</b><span class="ur" dir="rtl" lang="brh">${esc(w.s)}</span><div>${esc(w.e)}</div></div><div>${origin(w)}<div class="small soft">${w.n?`used ${w.n} times in the source texts`:''}</div></div><div class="v"><button data-v="brahui" aria-pressed="${s.v==='brahui'}">Brahui</button><button data-v="not" aria-pressed="${s.v==='not'}">Not Brahui</button><button data-v="unsure" aria-pressed="${s.v==='unsure'}">Not sure</button></div>${s.v==='not'?`<div class="fix"><label class="small" for="r${i}">Replace with</label><input id="r${i}" data-f="r" value="${esc(s.r||'')}" placeholder="The Brahui word">${(w.r||[]).map(r=>`<button data-r="${esc(r[0])}" title="${esc(r[1])}">${esc(r[0])} <span class="soft small">${esc(r[1].slice(0,28))}</span></button>`).join('')}</div>`:''}</div>`}
+let P=[];
+function draw(keep){P=pool();const max=Math.max(0,Math.ceil(P.length/SIZE)-1);page=Math.min(page,max);if(!keep)shown=P.slice(page*SIZE,page*SIZE+SIZE);cur=Math.min(cur,Math.max(0,shown.length-1));
+  $('#list').innerHTML=shown.map(rowHtml).join('')||'<p>Nothing here. Clear the search or choose another list.</p>';
+  $('#help').textContent=TABS[tab][1]+(tab==='check'||tab==='all'?' Keys: B Brahui, N not Brahui, U not sure, arrows to move.':'');
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
+  for(const i of['src','who'])$('#'+i).hidden=tab==='fresh';$('#alt').parentElement.hidden=tab==='fresh';
+  $('#pos').textContent=P.length?`Page ${page+1} of ${max+1}, ${P.length.toLocaleString()} words`:'';$('#prev').disabled=!page;$('#next').disabled=page>=max&&tab!=='check';
+  $('#bulk').hidden=tab!=='check'||!shown.some(w=>!S[w.id]?.v);$('#bulk').textContent='Mark the unanswered words on this page as not Brahui';stats()}
+function stats(){const n=FLAG.filter(w=>S[w.id]?.v).length;$('#pg').max=FLAG.length;$('#pg').value=n;$('#pt').textContent=`${n.toLocaleString()} of ${FLAG.length.toLocaleString()} checked`}
+function put(w,o){S[key(w)]={...S[key(w)],...o,t:Date.now()};dirty[key(w)]=S[key(w)];store()}
+function store(){try{localStorage.brahuiReview=JSON.stringify(S)}catch{$('#st').textContent='This browser is not keeping answers. Use “Save a copy”.'}
+  clearTimeout(timer);timer=setTimeout(push,400);stats()}
+async function push(){if(!SERVED){$('#st').textContent='Kept in this browser. Use “Save a copy” to send them to Claude.';return}
+  const d=dirty;dirty={};if(!Object.keys(d).length)return;
+  try{const r=await fetch('/api/decisions',{method:'POST',body:JSON.stringify(d)});if(!r.ok)throw 0;$('#st').textContent='Saved'}
+  catch{dirty={...d,...dirty};$('#st').innerHTML='<span class="warn">Not saved to disk. Is the studio still running? Retrying.</span>';timer=setTimeout(push,4000)}}
+function answer(i,v){const w=shown[i];if(!w)return;put(w,{v:S[key(w)]?.v===v?'':v,...(w.id?{b:w.b}:{b:$(`[data-i="${i}"] [data-f=b]`).value,e:$(`[data-i="${i}"] [data-f=e]`).value})});
+  cur=v==='not'?i:Math.min(i+1,shown.length-1);draw(true);$('.row.on')?.scrollIntoView({block:'nearest'})}
+$('#list').onclick=e=>{const r=e.target.closest('.row');if(!r)return;const i=+r.dataset.i,b=e.target.closest('button');if(!b){if(!e.target.closest('input')){cur=i;document.querySelectorAll('.row').forEach((x,j)=>x.classList.toggle('on',j===i))}return}
+  if(b.dataset.v)answer(i,b.dataset.v);else if(b.dataset.r){put(shown[i],{r:b.dataset.r});cur=Math.min(i+1,shown.length-1);draw(true)}else if(b.dataset.g){const f=r.querySelector('[data-f=e]');f.value=b.dataset.g;f.dispatchEvent(new Event('input',{bubbles:true}))}};
+$('#list').oninput=e=>{const f=e.target.dataset.f;if(f)put(shown[+e.target.closest('.row').dataset.i],{[f]:e.target.value.trim()})};
+$('#tabs').onclick=e=>{if(e.target.dataset.t){tab=e.target.dataset.t;page=cur=0;shown=[];draw()}};
+for(const i of['q','src','who','alt'])$('#'+i).addEventListener('input',()=>{page=cur=0;shown=[];draw()});
+const go=d=>{shown=[];if(!(tab==='check'&&d>0&&P.slice(page*SIZE,page*SIZE+SIZE).some(w=>S[key(w)]?.v)))page+=d;page=Math.max(0,page);cur=0;draw();scrollTo(0,0)};
+$('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
+$('#bulk').onclick=()=>{last=shown.filter(w=>!S[w.id]?.v);last.forEach(w=>put(w,{v:'not',b:w.b}));$('#undo').hidden=false;draw(true)};
+$('#undo').onclick=()=>{last?.forEach(w=>put(w,{v:''}));last=null;$('#undo').hidden=true;draw(true)};
+$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='brahui-answers.json';a.click()};
+/* Newest answer wins, so opening an old copy can never undo later work. */
+$('#imp').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const a=JSON.parse(await f.text());let n=0;for(const[k,v]of Object.entries(a)){if(!v||typeof v!=='object'||!('v'in v))throw 0;if(!S[k]||(v.t||0)>(S[k].t||0)){S[k]=v;dirty[k]=v;n++}}store();shown=[];draw();$('#st').textContent=n?`${n} answers loaded`:'Nothing newer in that copy'}catch{$('#st').innerHTML='<span class="warn">That file is not a saved copy of your answers.</span>'}};
+addEventListener('keydown',e=>{if(e.target.matches('input,select')||e.ctrlKey||e.metaKey||e.altKey||tab==='fresh')return;const v={b:'brahui',n:'not',u:'unsure'}[e.key.toLowerCase()];
+  if(v){e.preventDefault();answer(cur,v)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cur=Math.max(0,Math.min(shown.length-1,cur+(e.key==='ArrowDown'?1:-1)));document.querySelectorAll('.row').forEach((x,j)=>x.classList.toggle('on',j===cur));$('.row.on')?.scrollIntoView({block:'nearest'})}});
+(async()=>{if(SERVED){$('#rec').href='record.html';try{const r=await(await fetch('/api/state')).json();for(const[k,v]of Object.entries(r.decisions))if(!S[k]||v.t>S[k].t)S[k]=v;for(const k in S)if(!r.decisions[k]||S[k].t>r.decisions[k].t)dirty[k]=S[k];push()}catch{}}draw()})();
+</script></body></html>

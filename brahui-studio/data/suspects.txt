@@ -1,0 +1,880 @@
+# headword[@start of gloss] | probable source | confidence 1-3 | resembles
+# My reading, NOT the source book's. Every line is for a speaker to confirm or reject.
+-válá|Urdu|3|-vālā
+=am|Farsi|3|ham
+=ham|Farsi|3|ham
+abá|Arabic/Urdu|1|abbā
+ađ|Sindhi|1|aḍḍo
+ađ kann-ińg|Sindhi|1|aḍḍo
+ádeńk|Balochi|3|ādēnk
+allá tuár|Arabic|3|allāh
+alláí|Arabic|3|allāh
+amanná|Balochi|2|mannag
+amanná kann-ińg|Balochi|2|mannag
+amannáí|Balochi|2|mannag
+aolíko|Arabic|3|avval
+avalmíko|Arabic|3|avval
+avlíko|Arabic|3|avval
+araŧ|Sindhi|3|arhaṭ / nāraṭ
+ásrát|Urdu|1|āsrā
+ásrátí|Urdu|2|āsrā
+asul|Arabic|3|aṣl
+au|Urdu|2|aur
+avár|Balochi|3|hawār
+avárí|Balochi|3|hawār
+aviŕda|Balochi|1|hawār
+bad bann-ińg|Farsi|3|bad
+bad dann-ińg|Farsi|3|bad
+bad o sust|Farsi|3|bad, sust
+badrad|Farsi|3|bad, radd
+ba xaeraŧ|Arabic|3|khair
+bađ|Balochi|3|baḍḍ
+bag|Balochi|3|bagg
+bahá|Farsi|3|bahā
+bahá kann-ińg|Farsi|3|bahā
+baxá|Farsi|3|bahā
+baxá kann-ińg|Farsi|3|bahā
+báhoŧ|Balochi|3|bāhōṭ
+bajjeńg-ing|Sindhi|1|bajhaṇ
+bál|Balochi|3|bāl
+bálád|Balochi|3|bālād
+báládí|Balochi|3|bālād
+bala|Arabic|3|balā
+balki|Farsi|3|balki
+balkin|Farsi|3|balki
+bámb|Balochi|2|bān / bām
+band kann-ińg|Farsi|3|band
+bandaģ|Farsi|3|banda
+bandaģí|Farsi|3|bandagī
+bandaģzát|Farsi|3|banda + zāt
+bandok|Balochi|2|band
+báńgo|Balochi|3|bāng, bāngō
+bánzil|Balochi|3|bānzul
+bár@like|Balochi|1|bār
+baránz|Balochi|1|barānz
+barbarí|Farsi|3|barbarī
+bárem|Balochi|3|bār
+barí@load|Balochi|2|bār
+barot|Balochi|3|barōt
+baŕzí|Balochi|3|barzī
+bas@enough|Farsi|3|bas
+bast o band|Farsi|3|bast-o-band
+başx hall-ińg|Farsi|3|bakhsh
+başx o bánŧ|Farsi|3|bakhsh; bānṭ
+başx-ińg|Farsi|3|bakhsh
+battí|Urdu|3|battī
+báva|Balochi|1|bāwā
+báz|Balochi|3|bāz
+bazģar|Farsi|3|bazgar
+be@without|Farsi|3|be
+be-|Farsi|3|be-
+be-lálic|Farsi|3|be- + lālac
+bebandaģí|Farsi|3|be- + bandagī
+bebaxtí|Farsi|3|badbakhtī
+beceŧí|Urdu|1|be- + cet
+becikár|Farsi|2|be- prefix
+beílumí|Farsi|1|be- prefix on native ílum
+beján|Farsi|3|be-jān
+belí|Balochi|3|belī
+bemilí|Farsi|1|be- prefix on milí
+bepál|Farsi|2|be- prefix
+bepaorá|Farsi|3|beparvā
+besamá|Farsi|2|be- prefix on samá
+besamáí|Farsi|2|be- prefix on samá
+beşaŕt|Arabic|3|be- + shart
+besebo|Farsi|2|be- prefix
+besob|Farsi|2|be- prefix
+besud|Sindhi|3|be-sudh
+besudd o samá|Sindhi|3|be-sudh
+betavár|Balochi|3|be- + tawār
+betuģ|Farsi|1|be- prefix on native tuģ
+beŧuńg|Farsi|1|be- prefix
+bevák|Balochi|2|bewāk
+bevas|Farsi|3|bebas
+bevassí|Farsi|3|bebasī
+bexuája|Farsi|3|be-khwāja
+bega|Balochi|3|bēgāh
+begá|Balochi|3|bēgāh
+benc|English|3|bench
+bʰabʰút|Urdu|3|bhabhūt
+bʰáf|Urdu|3|bhāp
+bʰall-á|Sindhi|1|bhalo
+bʰall-o|Sindhi|1|bhalo
+bʰallá|Sindhi|1|bhalo
+bʰallun|Sindhi|1|bhalo
+bʰaram|Urdu|3|bharam
+bʰarí|Urdu|3|bhārī
+bʰátí|Sindhi|2|bhātī
+bátí|Sindhi|2|bhātī
+bʰím|Urdu|2|bhīm
+bʰolú|Sindhi|3|bholū
+bʰolúí|Sindhi|3|bholū
+bʰunđ|Balochi|1|bunḍ
+bunđ|Balochi|1|bunḍ
+biná|Arabic/Urdu|3|bināʼ
+birińj|Farsi|3|birinj
+bop|Balochi|3|bōp
+bor|Balochi|3|bōr
+búc|Balochi|2|būch
+buđeńg-ing|Sindhi|3|buḍaṇ
+buŕz@high|Balochi|3|burz
+buŕz@sky|Balochi|3|burz
+buŕzá|Balochi|3|burzā
+buŕzí|Balochi|3|burzī
+buŕzko|Balochi|3|burz
+búz|Balochi|2|pūz
+cá o culum|Urdu|3|chāe; chilam
+cácá|Balochi|3|chāchā
+cádán|Farsi|3|chāydān
+cáindár|Farsi|1|-dār ending
+cáindárí|Farsi|1|-dārī ending
+cakkar|Urdu|3|chakkar
+callav|Sindhi|2|chhallo
+canđ-ińg|Balochi|3|chanḍag
+cańg|Balochi|3|chang
+caok|Urdu|3|chauk
+caokáŧ|Urdu|3|chaukhaṭ
+cap-coŧ|Balochi|3|chapp, chōṭ
+capánŧ|Urdu|2|chapat
+cappuŕeńg-ing|Sindhi|1|chipkaṇ
+cárik|Balochi|3|chārik
+cárma|Farsi|3|chār
+cárma-kunđ|Farsi|3|chār; kunḍ
+cármíko|Farsi|3|chār
+carref-ińg|Balochi|3|charrag
+carreńg-ing|Balochi|3|charrag
+cat|Urdu|3|chhat
+caŧ hall-ińg|Urdu|1|chaṭ
+caŧ kann-ińg|Urdu|3|chaṭ karnā
+caŧ@totally|Urdu|2|chaṭ
+caŧ mann-ińg|Urdu|2|chaṭ
+caŧŧ-ińg|Urdu|3|chāṭnā
+caŧŧí|Sindhi|3|chaṭṭī
+cavaŧ|Balochi|3|chawaṭ
+cʰanđ-ińg|Balochi|3|chanḍag
+cʰaŧŧ-ińg|Sindhi|2|chhaṭaṇ
+cʰikk-ińg|Sindhi|3|chhikaṇ
+cikk-ińg|Sindhi|3|chhikaṇ
+cikk o táŕ|Sindhi|2|chhikaṇ
+cil|Farsi|3|chihil
+cilla|Farsi|3|chilla
+cimikk-ińg|Urdu|3|chamaknā
+ciŕ-ińg|Urdu|2|chiṛānā
+cír-ińg|Urdu|3|chīrnā
+cirreńg-ing|Balochi|3|charrag
+cist|Balochi|3|chist
+cole|Urdu|3|chhole
+conđ-ińg|Sindhi|2|chūnḍaṇ
+corí|Balochi|3|chōrī
+coŧ|Balochi|3|chōṭ
+cunn-ińg|Urdu|1|chūmnā
+cuppí|Urdu|3|chuppī
+cúrí|Balochi|3|chūrī
+curt|Balochi|3|churt
+cuŧŧ-ińg|Sindhi|2|chhuṭaṇ
+cuŧŧef-ińg|Sindhi|2|chhuṭaṇ
+cuŧŧif-ińg|Sindhi|2|chhuṭaṇ
+da@ten|Farsi|3|dah
+dah|Farsi|3|dah
+đácí|Sindhi|3|ḍāchī
+đaģár|Balochi|3|ḍagār
+đákí|Sindhi|2|ḍākī
+đakk-ińg|Sindhi|3|ḍhakaṇ
+đhakk-ińg|Sindhi|3|ḍhakaṇ
+dam daref-ińg|Farsi|2|dam
+dam dareńg-ing|Farsi|2|dam
+dam tin-ińg|Farsi|3|dam
+damb|Balochi|3|damb
+damdarí|Farsi|2|dam
+danz|Balochi|3|danz
+dańz|Balochi|3|danz
+dhańgz|Balochi|3|danz
+đaol|Urdu|3|ḍaul
+daor|Arabic|3|daur
+darmán|Farsi|3|darmān
+đas o nişán|Farsi|3|ḍas; nishān
+dástán|Farsi|3|dāstān
+de xudá|Farsi|2|khudā
+de-drust|Farsi|3|durust
+de-durust|Farsi|3|durust
+nan-drust|Farsi|3|durust
+nan-durust|Farsi|3|durust
+nane nandurust|Farsi|3|durust
+đevál|Balochi|1|ḍēwāl
+dígar|Farsi|3|dīgar
+dedígar|Farsi|3|dīgar
+kazá-dígar|Arabic|3|qazā; dīgar
+đhaggí|Sindhi|3|ḍhagī
+đher|Urdu|3|ḍher
+đher kann-ińg|Urdu|3|ḍher
+dhikka|Urdu|3|dhakkā
+dikka|Urdu|3|dhakkā
+dhúnđ|Sindhi|3|ḍhūnḍh
+đhúnđ|Sindhi|3|ḍhūnḍh
+đíva|Urdu|3|dīvā
+đívá|Urdu|3|dīvā
+đoh-ińg|Urdu|3|ḍhonā
+drańj-ińg|Balochi|3|dranjag
+droá|Sindhi|1|droh
+drohí|Sindhi|2|drohī
+droģ taŕ-ińg|Balochi|3|drōg
+đukk o vael|Sindhi|3|ḍukh; wayl
+đukkiá|Sindhi|3|ḍukhyo
+dunyá-ná|Arabic|3|dunyā
+duráxjoŕ|Balochi|3|drāh, jōṛ
+durust kann-ińg|Farsi|3|durust
+duttuk|Balochi|3|dutuk
+duzzí-hinnám|Farsi|3|duzdī; hinā
+duzzí-muzzí|Farsi|3|duzdī
+eŕtir|Balochi|1|-tir comparative
+faenŧ o laģat|Urdu|3|phenṭ; lagat
+filána|Arabic|3|fulān
+filáná|Arabic|3|fulān
+filání|Arabic|3|fulān
+gađ|Balochi|3|gaḍ
+ģaerattí|Arabic|3|ghairat
+gal@joy|Balochi|3|gal
+gal o bál|Balochi|3|gal o bāl
+gal o bálí|Balochi|3|gal o bāl
+gal o galbál|Balochi|3|gal o bāl
+galán|Balochi|3|gal
+gal@stable|Balochi|2|gall
+galappán|Balochi|2|gall + -pān
+gálzeŧ|English|3|gaslight
+gásleŧ|English|3|gaslight
+gám|Farsi|3|gām
+ganđ|Balochi|3|ganḍ
+gánđ kann-ińg|Urdu|1|gānṭh
+gandaí|Farsi|3|ganda
+gańj|Farsi|3|ganj
+ganok|Balochi|3|ganōk
+ganokí|Balochi|3|ganōkī
+nem-ganok|Balochi|3|nēm; ganōk
+gaŕ|Balochi|1|gaṛ
+gaŕí|Urdu|3|ghaṛī
+ģaríb|Arabic|3|gharīb
+ģaríbí|Arabic|3|gharībī
+garrí|Balochi|3|garr
+gatta|Urdu|3|gattā
+gáŧ-válá|English|3|guard + vālā
+ģáv|Farsi|1|ghaughā
+geŕ|Urdu|3|gher
+gʰeŕ|Urdu|3|gher
+geđ|Urdu|1|gher
+geştirí|Balochi|3|gēshtir
+geştrí|Balochi|3|gēshtir
+gʰanđa|Urdu|2|gaṭṭhā
+gʰanŧ|Urdu|3|ghanṭā
+gʰorí|Sindhi|3|ghorī
+gorí|Sindhi|3|ghorī
+gidán|Balochi|3|gidān
+gidáref-ińg|Farsi|2|guzār-
+gidref-ińg|Farsi|2|guzar-
+gidreńg-ing|Farsi|2|guzar-
+gila kann-ińg|Farsi|3|gila
+girińg|Balochi|2|girinch
+godí|Balochi|3|gōdī
+gorbám|Balochi|3|gwarbām
+goríc|Balochi|3|gōrīch
+gorum|Balochi|3|gōram
+guácí|Balochi|2|gwāchī
+guáciní|Balochi|3|gwāchinī
+guaff-ińg|Balochi|3|gwapag
+guafta|Balochi|2|gwapta
+guan|Balochi|3|gwan
+guancuk|Balochi|3|gwanchuk
+guar@side|Balochi|3|gwar
+guar-á|Balochi|3|gwarā
+gurá|Balochi|3|gwarā
+guází|Balochi|3|gwāzī
+gudám|English|3|godown
+guđđ-ińg|Balochi|3|guḍḍag
+guđđińg-ing|Balochi|3|guḍḍag
+guđsará|Balochi|3|guḍḍsarā
+gulmex|Farsi|3|gulmēkh
+gummí|Farsi|3|gum
+guńgurú|Urdu|3|ghungrū
+guŕá|Balochi|3|guṛā
+guŧ|Balochi|3|guṭṭ
+guŧlú|Balochi|2|guṭṭ
+had|Arabic|3|ḥadd
+had kann-ińg|Arabic|1|ḥadd
+haerán@oh|Arabic|3|ḥairān
+haerán mann-ińg|Arabic|3|ḥairān
+haşt haerán|Arabic|3|ḥairān
+haftamíko|Farsi|3|haft
+haftmíko|Farsi|3|haft
+haştamíko|Farsi|3|hasht
+hajal|Arabic|3|ajal
+hajal hal-ińg|Arabic|3|ajal
+hakkal|Balochi|3|hakkal
+hál@state|Arabic|3|ḥāl
+hál-havál|Arabic|3|ḥāl aḥwāl
+hál-haválí|Arabic|3|ḥāl aḥwāl
+hálí-haválí|Arabic|3|ḥāl aḥwāl
+havál|Arabic|3|aḥwāl
+havála|Arabic|2|ḥawāla
+ham-kopa|Farsi|3|ham-; kōpag
+hamp o lađ|Balochi|3|laḍḍag
+hand|Balochi|3|hand
+hand sand|Balochi|3|hand
+handí|Balochi|3|hand
+haod|Arabic|3|ḥauż
+hapuŕs|Balochi|3|apurs
+har|Farsi|3|har
+haŕ|Farsi|3|har
+haŕ-de|Farsi|3|har
+har-jága|Farsi|3|har; jāgah
+har-jár|Farsi|3|har
+har-kas|Farsi|3|har kas
+har-vaxt|Farsi|3|har vaqt
+hará-vaxt|Arabic|3|vaqt
+hel|Balochi|3|hēl
+hel kann-ińg|Balochi|3|hēl
+hel tin-ińg|Balochi|3|hēl
+hel tinińg-ing|Balochi|3|hēl
+el|Balochi|3|hēl
+hic|Farsi|3|hēch
+hicc-o|Farsi|3|hēch
+ic|Farsi|3|hēch
+icco|Farsi|3|hēch
+hízak|Balochi|3|hīzak
+hork|Balochi|3|hōrk
+dú-hork|Balochi|2|hōrk
+xork|Balochi|3|hōrk
+iştáfí|Farsi|3|shitāb
+istpust|Farsi|3|aspast
+jága|Farsi|3|jāgah
+jága-ģá|Farsi|3|jāgah
+jágaí|Farsi|3|jāgah
+jallak|Balochi|3|jallak
+jan|Sindhi|3|janj
+ján@body|Farsi|3|jān
+áxta ján|Farsi|2|jān
+janozán|Balochi|3|janōzām
+janozání|Balochi|3|janōzām
+járo kann-ińg|Urdu|3|jhāṛū
+jatpat|Urdu|3|jhaṭpaṭ
+jʰall-ińg|Sindhi|3|jhalaṇ
+jʰapp-ińg|Urdu|3|jhapaṭnā
+jʰarakk-ińg|Urdu|3|jhalaknā
+jarak|Urdu|2|jhalak
+jarakk-ińg|Urdu|2|jhalaknā
+jarakká|Urdu|2|jhalak
+jʰaŧ|Urdu|2|jhaṭ
+jí o ján|Urdu|3|jī jān
+jíjá|Sindhi|3|jījā
+jind|Balochi|3|jind
+joŕ kann-ińg|Balochi|3|jōṛ
+joŕ mann-ińg|Balochi|3|jōṛ
+joŕ@well|Balochi|3|jōṛ
+joŕ o baŕ|Balochi|3|jōṛ
+joŕjáŕ|Balochi|3|jōṛ
+juán-đhear|Balochi|3|jwān
+juání-aŧ|Balochi|3|jwān
+juáníká|Balochi|3|jwān
+juftí|Farsi|3|juft
+jumb tin-ińg|Farsi|2|jumb
+juş-ińg|Farsi|2|jōsh
+kacárí|Sindhi|3|kachahrī
+kacra|Urdu|3|kachrā
+kambútí|Farsi|3|kambūdī
+kanŧín|English|3|canteen
+kaoş|Balochi|3|kawsh
+kappí|Balochi|1|kapp
+kap|Balochi|3|kapp
+kar@deaf|Farsi|3|kar
+karár|Arabic|3|qarār
+karárá|Arabic|3|qarār
+kárem|Balochi|3|kār
+kárem-í|Balochi|3|kār
+kas@anyone|Farsi|3|kas
+kas-as|Farsi|3|kas
+kass-as|Farsi|3|kas
+kas o vas|Farsi|3|kas; bas
+kaş kann-ińg|Farsi|3|kash
+kaş o kaşála|Farsi|3|kash-ā-kash
+kaş tin-ińg|Farsi|3|kash
+kaşş-ińg|Farsi|2|kashīdan
+kaşşif-ińg|Farsi|2|kashīdan
+í-kaşş-ińg|Farsi|2|kashīdan
+kaşída|Farsi|3|kashīda
+kattár|Urdu|3|kaṭār
+kaŧ|Balochi|3|kaṭṭ
+káŧ kann-ińg|Urdu|3|kāṭnā
+káŧ-ińg|Urdu|3|kāṭnā
+kaŧŧ-ińg|Balochi|3|kaṭṭag
+kaŧŧyá|Balochi|3|kaṭṭyā
+kazíyat|Arabic|3|qażīya
+kehí|Urdu|3|kaʼī
+kíhí|Urdu|3|kaʼī
+kʰađ|Urdu|3|khaḍḍā
+kʰađđ o kʰođ|Urdu|3|khaḍḍā
+kađ|Urdu|3|khaḍḍā
+kʰaŧ|Sindhi|3|khaṭaṇ
+kʰaŧŧ-ińg|Sindhi|3|khaṭaṇ
+kʰaŧŧiá|Sindhi|3|khaṭyo
+kʰaŧŧif-ińg|Sindhi|3|khaṭaṇ
+kʰuŧŧ-ińg|Sindhi|3|khuṭaṇ
+kʰuŧŧif-ińg|Sindhi|3|khuṭaṇ
+kođál|Urdu|3|kudāl
+kohŧí|Urdu|3|koṭhī
+koŧí|Urdu|3|koṭhī
+kʰoŧav|Urdu|2|koṭhā
+koŧav|Urdu|2|koṭhā
+kopa|Balochi|3|kōpag
+kor|Farsi|3|kōr
+kʰor|Farsi|3|kōr
+kotal kann-ińg|Farsi|3|kōtal
+kukuŕ|Sindhi|2|kukuṛ
+kúk|Sindhi|3|kūk
+kúk-páŕo|Sindhi|3|kūk
+kúkár|Sindhi|3|kūkār
+kulav|Balochi|3|kulaw
+kumb@pool|Balochi|3|kumb
+kunđ|Balochi|3|kunḍ
+kuńj|Farsi|3|kunj
+kuŕása|Balochi|2|kuṛāsag
+kurra|Farsi|3|kurra
+kurraí|Farsi|3|kurra
+kutrí|Urdu|2|kuttī
+kuŧŧ-ińg|Balochi|3|kuṭṭag
+kuŧŧif-ińg|Balochi|2|kuṭṭag
+láb|Balochi|3|lāb
+lae|Urdu|3|laʼe
+laģat|Balochi|3|lagat
+lagg-ińg|Balochi|3|laggag
+laggif-ińg|Balochi|3|laggag
+laģor|Balochi|3|lagōr
+lakk-á|Urdu|3|lākh
+láloyákút|Arabic|3|laʻl; yāqūt
+lályákút|Arabic|3|laʻl; yāqūt
+laŕz-ińg|Balochi|3|larzag
+laŕzef-ińg|Balochi|3|larzag
+lep|Balochi|3|lēp
+leŧ-ińg|Balochi|3|lēṭag
+leŧif-ińg|Balochi|3|lēṭag
+lev|Urdu|2|lep
+licc-ińg|Balochi|3|lichchag
+lík|Balochi|3|līk
+lohí|Sindhi|3|lohī
+lok|Balochi|3|lōk
+lolí|Balochi|3|lōlī
+lot|Balochi|1|lōṭ
+lúc|Balochi|3|lūch
+luđđ-ińg|Balochi|3|luḍḍag
+luŧŧ o pul|Balochi|3|luṭṭ; pull
+luŧŧ-ińg|Urdu|3|lūṭnā
+madán|Balochi|3|madān
+mađđí|Balochi|3|maḍḍī
+mál o mađđí|Arabic|3|māl; maḍḍī
+máf kann-ińg|Arabic|3|muʻāf
+mahár|Farsi|3|mahār
+mahárí|Balochi|3|mahrī
+máhárí|Balochi|3|mahrī
+mahmez|Farsi|3|mahmēz
+malanđ|Balochi|3|malanḍ
+malax|Farsi|3|malakh
+málikkí|Arabic|3|mālik
+man|Urdu|3|man
+mána|Arabic|3|maʻnā
+mann-ińg@to obey|Balochi|3|mannag
+mannişt|Balochi|3|mannisht
+máŕí|Sindhi|3|māṛī
+maŧ|Balochi|3|maṭṭ
+mehr o mábat|Farsi|3|mihr; maḥabbat
+mír|Arabic|3|mīr (amīr)
+mistáí|Balochi|3|mistāgī
+múńjá|Balochi|3|mōnjā
+múńjáí|Balochi|3|mōnjā
+múşk-ińg|Balochi|3|mushag
+múşkif-ińg|Balochi|3|mushag
+muŕdárí|Farsi|3|murdār
+nem-muŕda|Farsi|3|nīm; murda
+muŧ|Sindhi|3|muṭh
+nadára|Arabic|3|naẓāra
+nae|Farsi|3|na
+nágumán-á|Farsi|3|nāgumān
+náhimgán-ná|Farsi|3|nāgahān
+nahár|Sindhi|3|nāhar
+náhár@beast|Sindhi|3|nāhar
+náhár@dangerous|Sindhi|2|nāhar
+nál|Arabic|3|naʻl
+nápúraví|Farsi|2|nā- prefix
+ná-|Farsi|3|nā-
+narínaí|Farsi|3|narīna
+narínazát|Farsi|3|narīna zāt
+náz|Farsi|3|nāz
+náz o láđ|Farsi|3|nāz; lāḍ
+nek-duá|Farsi|3|nēk; duʻā
+nek-duáí|Farsi|3|nēk; duʻā
+nem|Balochi|1|nēmag
+nema-gaŕo|Farsi|3|nīm
+nemnan|Farsi|3|nīm + native nan
+nan-nema|Farsi|3|nīm + native nan
+nihárí|Arabic|3|nahārī
+nişán tin-ińg|Farsi|3|nishān
+xan nişán tin-ińg|Farsi|3|nishān
+nivişt o xuán|Farsi|3|navisht-o-khwān
+niyám|Balochi|3|nyām
+niyámíko|Balochi|3|nyām
+niyáŕí|Sindhi|1|niyāṇī
+nizorí|Balochi|3|nizōrī
+nod|Balochi|3|nōd
+nok|Balochi|3|nōk
+nuk|Balochi|3|nukk
+o@and|Farsi|3|-o-
+pad@after|Balochi|3|pad
+padá|Balochi|3|padā
+pad o rand|Balochi|3|pad, rand
+pad-aná|Balochi|3|pad
+pad e pad|Balochi|3|pad
+padí|Balochi|3|pad
+padí-dú|Balochi|3|pad
+páho|Sindhi|3|phāho
+pák o sáf|Farsi|3|pāk; ṣāf
+pál|Arabic|3|fāl
+pallav|Urdu|3|pallū
+pan|Sindhi|3|pan
+pʰan|Sindhi|3|pan
+pancmíko|Urdu|3|pānch
+pand|Balochi|3|pand
+pánád|Balochi|3|pahnād
+pant|Balochi|3|pant
+páńzdamíko|Farsi|3|pānzdah
+paŕáv|Urdu|3|paṛāo
+parvá|Farsi|3|parvā
+páş|Balochi|3|pāsh
+páş kann-ińg|Balochi|3|pāsh
+patan|Balochi|3|patan
+patan kann-ińg|Balochi|3|patan
+patanband|Balochi|3|patan + band
+paŧ@plain|Balochi|3|paṭṭ
+paŧpaŧońk|Urdu|3|phaṭphaṭī
+paŧŧ-ińg@to search|Balochi|3|paṭṭag
+paźdar|Farsi|2|pardadār
+perí|Urdu|2|pherī
+perí kann-ińg|Urdu|2|pherī
+perí tin-ińg|Urdu|2|pherī
+pʰerí|Urdu|3|pherī
+peşím|Farsi|3|pēshīn
+peş tamm-ińg|Farsi|2|pēsh
+bex peş tamm-ińg|Farsi|2|pēsh
+pʰađđáí|Urdu|3|phaḍḍā
+pʰálú|Urdu|3|pahlū
+pʰeŕ-ińg|Urdu|3|phernā
+peŕ-ińg|Urdu|2|phernā
+pʰul@flowery|Urdu|3|phūl
+pʰul@flower|Urdu|3|phūl
+pʰur|Farsi|3|pur
+pur|Farsi|3|pur
+pur-rańg|Farsi|3|pur-rang
+pur-zabád|Farsi|3|pur-; zabād
+pʰul-ińg|Balochi|3|pullag
+pul-ińg|Balochi|3|pullag
+pinđ-ińg|Sindhi|3|pinaṇ
+piŧŧ-ińg|Urdu|3|pīṭnā
+píxor|Balochi|2|-xor eater
+po kann-ińg|Balochi|3|pōh
+po mann-ińg|Balochi|3|pōh
+pol|Farsi|3|pul
+poriyá|Sindhi|3|porhyo
+poş|Farsi|3|pōsh
+puc|Balochi|3|puchch
+puŕí|Urdu|3|puṛī
+púrav|Urdu|3|pūrā
+rabaŕ-ińg|Balochi|1|rabaṛ
+rad|Balochi|3|radd
+rad kann-ińg|Balochi|3|radd
+radí|Balochi|3|radd
+radíńk|Balochi|3|radd
+ráda kann-ińg|Farsi|1|rāhī
+rág-válá|Urdu|3|rāg vālā
+ráhí|Farsi|3|rāhī
+ráhí kann-ińg|Farsi|3|rāhī
+ráí|Farsi|3|rāhī
+rak|Urdu|2|rakh
+rakʰ|Urdu|3|rakh
+raheńg-ing|Urdu|3|rahnā
+rand|Balochi|3|rand
+rasef-ińg|Farsi|3|rasīdan / rasag
+raseńg-ing|Farsi|3|rasīdan / rasag
+rástíko|Farsi|3|rāst
+rástokís|Farsi|3|rāst
+raxt|Farsi|3|rakht
+razáí|Arabic|3|rażā
+rob kann-ińg|Arabic|3|ruʻb
+romust|Balochi|3|rōmast
+rota|Balochi|3|rōtag
+rotíńk|Balochi|3|rōt
+rud-ińg|Balochi|3|rudag
+ríŕ|Balochi|1|rīṛ
+rúmál|Farsi|3|rūmāl
+rút-ińg|Balochi|3|runag / rutag
+şábá|Farsi|3|shābāsh
+sáda|Farsi|3|sāda
+sádaí|Farsi|3|sāda
+sádár|Balochi|3|sāhdār
+sáhdár|Balochi|3|sāhdār
+sáh|Balochi|3|sāh
+sah|Balochi|3|sāh
+sá|Balochi|2|sāh
+sael kann-ińg|Arabic|3|sair
+sael o savádí|Arabic|3|sair; sawād
+sael-savád|Arabic|3|sair; sawād
+sael-savát|Arabic|3|sair; sawād
+safá|Arabic|3|ṣafā
+sag|Balochi|3|sagg
+sagg-ińg|Balochi|3|saggag
+tag ton-ińg|Balochi|2|sagg
+sahí|Arabic|3|ṣaḥīḥ
+saí o samáí|Arabic|2|ṣaḥīḥ
+şáim|Farsi|1|shāhīn
+sajjí|Balochi|3|sajjī
+salá kann-ińg|Arabic|3|ṣalāḥ
+salá xall-ińg|Arabic|3|ṣalāḥ
+saláí|Arabic|3|ṣalāḥ
+sálí|Farsi|3|sāl
+sambál-ińg|Urdu|3|sambhālnā
+sambáref-ińg|Balochi|3|sambhar-
+sambref-ińg|Balochi|3|sambhar-
+samj-ińg|Urdu|3|samajhnā
+sáńg|Balochi|3|sāng
+sáńg o barám|Balochi|3|sāng
+sáńg-barám|Balochi|3|sāng
+sańgattí|Balochi|3|sangatī
+sańj|Balochi|3|sanj
+sańj kann-ińg|Balochi|3|sanj
+sańj o silá|Balochi|3|sanj; silāḥ
+şapád|Balochi|3|shapād
+nat-şapád|Balochi|3|shapād
+şakarí|Farsi|3|shakar
+şakkí|Arabic|1|shakk
+sár|Balochi|3|sār
+sár o sud|Balochi|3|sār; sudh
+sar hall-ińg|Farsi|3|sar
+sar kann-ińg|Farsi|3|sar
+sar mann-ińg|Farsi|3|sar
+sar tin-ińg|Farsi|3|sar
+sar xall-ińg|Farsi|3|sar
+sardrá|Balochi|3|sar
+sarcanđ|Balochi|3|sar; chanḍ
+saŕ-ińg|Urdu|3|saṛnā
+sarand|Balochi|3|sarand
+sáŕí|Balochi|3|sāṛī
+şaşmíko|Farsi|3|shash
+şaşşa|Farsi|3|shash
+şat|Balochi|3|shaṭ
+saŧŧ-ińg|Balochi|3|saṭṭ
+savabb-án|Arabic|3|sabab
+ser|Farsi|3|sēr
+ser kann-ińg|Farsi|3|sēr
+ser-aoliád|Farsi|3|sēr; aulād
+ser-iraģ|Farsi|2|sēr + native iraģ
+ser-piđ|Farsi|2|sēr + native piđ
+ser-tuģ|Farsi|2|sēr + native tuģ
+sexá|Balochi|3|sāhig / sāya
+şídár|Arabic|1|dīdār
+şikára|Farsi|3|shikār
+sikk-ińg|Sindhi|3|sikaṇ
+silá|Arabic|3|silāḥ
+sím|Balochi|3|sīm
+sindí|Sindhi|3|sindhī
+sipáí|Farsi|3|sipāhī
+sirikk-ińg|Urdu|2|saraknā
+siŧŧ-ińg|Balochi|3|siṭṭag
+síx|Farsi|3|sīkh
+siyál|Balochi|3|siyāl
+siyál o siyáldárí|Balochi|3|siyāl
+siyáńŕáí|Sindhi|3|siyāṇo
+sob|Arabic|3|ṣubḥ
+sobaná e|Arabic|3|ṣubḥ
+soc-ińg|Urdu|3|sochnā
+sogav|Balochi|3|sōgaw
+sohel|Arabic|3|suhail
+şohán|Balochi|2|shwān
+şohání|Balochi|2|shwān
+şuán|Balochi|3|shwān
+suár|Farsi|3|sawār
+sud@aware|Sindhi|3|sudh
+sud@attention|Sindhi|3|sudh
+şugul|Arabic|3|shughl
+sujj-ińg|Urdu|3|sūjhnā
+şúkár|Balochi|3|shūkār
+sulemání|Arabic|3|sulaimān
+sum|Balochi|3|sumb
+sumkárí|Balochi|3|sumb + -kārī
+suńg|Balochi|3|sung
+sur-ińg|Balochi|3|surag
+sur-sur|Balochi|3|surag
+suriff-ińg|Balochi|3|surag
+sere|Sindhi|1|sarya
+sire|Sindhi|1|sarya
+tá ki|Farsi|3|tā ki
+tába|Farsi|3|tā ba
+tán ki|Farsi|2|tā ki
+tán kin|Farsi|2|tā ki
+táb|Farsi|2|tāb
+tah|Balochi|3|tah
+tah tarín|Balochi|3|tah; -tarīn
+tahŧí|Balochi|3|tah
+teh|Balochi|3|tah
+tahárí|Balochi|3|tahārī
+tajallí|Arabic|3|tajallī
+tak|Urdu|1|taknā
+tálán|Balochi|3|tālān
+tálán kann-ińg|Balochi|3|tālān
+tálání|Balochi|3|tālān
+talár|Balochi|3|talār
+talvasí|Balochi|3|talwasag
+talval|Balochi|2|talwal
+taoş|Farsi|2|tābish
+táp|Balochi|1|tāp
+tár|Farsi|3|tār
+tárma|Balochi|2|tahār
+tármaí|Balochi|2|tahār
+taŕsí kann-ińg|Farsi|3|tars
+tarx|Balochi|3|trakag
+tarx-ińg|Balochi|3|trakag
+tarxas|Balochi|3|trakag
+ust-tarx|Balochi|2|trakag + native ust
+taráx|Balochi|2|trakag
+tassalla|Arabic|3|tasallī
+tavár|Balochi|3|tawār
+tel o carp|Urdu|3|tel; charbī
+ter kann-ińg|Balochi|3|tēr
+tevaí|Balochi|3|tēwag
+tikka|Urdu|1|ṭīkā
+túfak|Farsi|3|tufang
+tukma|Farsi|3|tukma
+tuŕ-ińg|Urdu|2|ṭūṭnā
+turońguŕ|Balochi|3|trōngal
+ŧák@exactly|Urdu|1|ṭhīk
+ŧakkarí|Sindhi|3|ṭakkarī
+ŧal-ińg|Urdu|3|ṭalnā
+ŧál|Sindhi|3|ṭāl
+ŧhál|Sindhi|3|ṭāl
+ŧańg-ing|Urdu|3|ṭangnā
+ŧappí|Balochi|3|ṭapp
+ŧekí|Balochi|3|ṭēkī
+ŧik|Urdu|3|ṭīkā
+ŧhappurí|Urdu|1|ṭhappā
+gulŧhap|Urdu|1|ṭhappā
+ŧukkar|Urdu|3|ṭukṛā
+ŧukkur|Urdu|3|ṭukṛā
+ŧunŧí|Urdu|2|ṭunṭā
+uđur-kaŧolí|Urdu|3|uṛan khaṭolā
+vádání|Farsi|3|ābādānī
+vadd o kam|Balochi|3|wadd; kam
+vad|Balochi|3|wadd
+vađđí|Balochi|3|waḍḍī
+vadí|Balochi|3|wadī
+vadí mann-ińg|Balochi|3|wadī
+vael|Balochi|3|wayl
+vág|Balochi|3|wāg
+vagr|Balochi|2|wagr
+váham|Farsi|2|va ham
+vah-ińg|Sindhi|3|vahaṇ
+vakk-ińg|Balochi|3|wakkag
+val@twist|Balochi|3|wal
+val@vine|Balochi|2|wal
+val kun-ińg|Balochi|3|wal
+vale|Farsi|3|vale
+vali|Farsi|3|vale
+va|Farsi|1|va
+vaŕ@kind|Balochi|3|waṛ
+vaŕ-as|Balochi|3|waṛ
+vaŕ-vaŕ-aná|Balochi|3|waṛ
+hamo-vaŕ|Balochi|2|waṛ
+handá-vaŕ|Balochi|2|waṛ
+dá-vaŕ|Balochi|2|waṛ
+pen-vaŕ|Balochi|2|waṛ
+vár xall-ińg|Balochi|3|wār
+vár-aton|Balochi|3|wār
+dá-vár|Balochi|2|wār
+asi-vár|Balochi|2|wār
+asi-vár-ton|Balochi|2|wār
+varná|Balochi|3|warnā
+varnáí|Balochi|3|warnā
+vas|Balochi|3|was / bas
+vas kann-ińg|Balochi|3|was / bas
+vasam|Balochi|2|wasm
+vasammí|Balochi|2|wasm
+vaŧŧ-ińg|Sindhi|3|vaṭaṇ
+vává|Farsi|3|vāh vāh
+vá@wow|Farsi|3|vāh
+vá@again|Farsi|2|vā
+vaxt-as|Arabic|3|vaqt
+vaxt-vaxt|Arabic|3|vaqt
+vaxtí|Arabic|3|vaqt
+civaxt|Arabic|3|vaqt
+xaer|Arabic|3|khair
+xaerát mann-ińg|Arabic|3|khairāt
+xalk o dar|Arabic|3|khalq; dar
+xalkat|Arabic|3|khalqat
+xána ti xaráb|Arabic|3|khāna kharāb
+xána xaráb|Arabic|3|khāna kharāb
+xásá|Arabic|3|khāṣṣa
+xat-barot|Arabic|3|khaṭṭ; barōt
+xátir-án|Arabic|3|khāṭir
+xáya|Farsi|3|khāya
+xuáya|Farsi|3|khāya
+xiyáldárí|Arabic|3|khayāl
+xoşk-ińg|Farsi|1|khushk
+xuá-ińg|Farsi|3|khwāstan
+xuáif-ińg|Farsi|3|khwāstan
+xuáindárí|Farsi|3|khwāstan
+ust-xuáí|Farsi|2|khwāstan + native ust
+xuán-ińg|Farsi|3|khwāndan
+xuánif-ińg|Farsi|3|khwāndan
+xuandí|Farsi|3|khwānd
+xuástdár|Farsi|3|khwāst + -dār
+xuáríkaşş|Farsi|3|khwārī-kash
+xúk|Farsi|1|khud-kushī
+xuŕjín|Farsi|3|khurjīn
+xuŕda|Farsi|2|khurd
+xúŕda|Farsi|2|khurd
+xúŕt|Farsi|3|khurd
+xúŕtí-aŧ|Farsi|3|khurd
+yak-paŧ|Farsi|3|yak
+yak-xan|Farsi|2|yak + native xan
+yaka|Farsi|3|yaka
+yakká|Farsi|3|yak
+yakxuşí|Farsi|3|yak
+ek|Urdu|3|ek
+yala|Balochi|3|yalah
+yala mann-ińg|Balochi|3|yalah
+yalaí|Balochi|3|yalah
+yát kann-ińg|Farsi|3|yād
+yát tin-ińg|Farsi|3|yād
+yax o guar|Farsi|3|yakh
+yaxxí|Farsi|3|yakh
+zabád|Arabic|3|zabād
+zabr|Balochi|3|zabr
+zádár|Arabic|3|ziyāda-tar
+zaģm|Balochi|3|zahm
+zahír|Balochi|3|zahīr
+zahírí|Balochi|3|zahīr
+záífa|Arabic|3|żaʻīfa
+zálimí|Arabic|3|ẓālim
+zálkár|Balochi|3|zāl
+zanú|Farsi|2|zanakh
+zar|Farsi|3|zar
+zar-báraví|Farsi|3|zar
+zár|Farsi|3|zahr
+zárí@poisonous|Farsi|3|zahrī
+zárí@entreaty|Farsi|3|zārī
+zara-as|Arabic|3|żarra
+zaror|Arabic|3|żarūr
+zarúr|Arabic|3|żarūr
+zarúrat|Arabic|3|żarūrat
+zebal|Farsi|3|zēb
+zebdár|Farsi|3|zēb
+zehzád|Farsi|3|zih-o-zād
+zehzádí|Farsi|3|zih-o-zād
+ziyán hin-ińg|Farsi|3|ziyān
+ziyán kann-ińg|Farsi|3|ziyān
+zorákí|Farsi|3|zōr
+zú|Balochi|3|zūt
+zú-as|Balochi|3|zūt
+zurrat|Arabic|3|żurrat

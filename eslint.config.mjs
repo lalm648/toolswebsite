@@ -25,6 +25,10 @@ const eslintConfig = defineConfig([
     "Brahui-to-EN-URDU-Dictionary/**",
     // That build output is a single 2.3 MB generated document.
     "public/brahui/**",
+    // Downloaded speech model runtime and generated data for the local studio.
+    "brahui-studio/vendor/**",
+    "brahui-studio/models/**",
+    "brahui-studio/data/**",
   ]),
 ]);
 
