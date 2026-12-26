@@ -10,6 +10,11 @@
 
   Pure and dependency-free: it runs in the browser and in the tests.
 */
+import { readUrduVerbs, type UrduSentence } from "./brahui-verbs-urdu.ts";
+import { pluralOf } from "./brahui-plural.ts";
+import { conjugate, type VerbParts } from "./brahui-conjugate.ts";
+import { expandContractions, readEnglishVerbs } from "./brahui-verbs.ts";
+
 export type TranslatorEntry = [
   latin: string, script: string, pos: string, gloss: string, uses: number, borrowedFrom: string, audio: string, id: string,
 ];
@@ -21,11 +26,47 @@ export type TranslatorData = {
   /** Genitives the texts write differently from the rule, keyed "word|sg" or "word|pl". */
   possessives: Record<string, [latin: string, script: string]>;
   urdu: Array<[sense: string, urdu: string[], headword: string]>;
+  /** Urdu the owner has checked for one entry, by its place in `entries`. It replaces the guess above. */
+  checked: Array<[entry: number, urdu: string[]]>;
+  /** Entries the owner accepts as Brahui although the source book calls them borrowed.
+      Never labelled as borrowed, but they do not displace the word that was first. */
+  accepted: number[];
+  /** The owner's choice of a better word: the second entry is offered before the first. */
+  instead: Array<[entry: number, by: number]>;
+  /** "entry|to go" → "PRS.1SG" → the form, only where the source texts have it. */
+  verbs: Record<string, Record<string, [latin: string, script: string]>>;
+  /** The regular rest of a verb: its parts, and the script of each form in the order
+      conjugate() gives them. The number is how many forms are on record. */
+  ruled: Array<[entry: number, parts: VerbParts, scripts: string, known: number]>;
+  /** More than one, as the texts write it: "ílum" → ílumk. */
+  plurals: Record<string, [latin: string, script: string]>;
+  /** Entries only Bray's grammar of 1909 has. */
+  older: number[];
+  /** English word → the Brahui the owner wants offered first. */
+  preferred: Record<string, [latin: string, script: string]>;
+  /** Verb forms the owner wants before any other verb's. */
+  firstForms: string[];
+  /** Everyday phrases said as a whole: how they are asked for, their meaning, and the Brahui. */
+  sayings: Array<[keys: string[], english: string, urdu: string, brahui: Array<[latin: string, script: string]>]>;
+  /** Nouns whose ending the texts write differently from caseOf(): "word|in|sg". */
+  cases: Record<string, [latin: string, script: string]>;
+  /** Words that double their last letter before an ending: puc, pucce. */
+  doubles: string[];
+  /** Describing words as they stand beside "a something": bʰallun → bʰallo. */
+  describing: Record<string, [latin: string, script: string]>;
+  /** Describing words before a certain thing: bʰallun → bʰallá. */
+  definite: Record<string, [latin: string, script: string]>;
+  /** "me|with" → kanto. Only what the texts have. */
+  pronounCases: Record<string, [latin: string, script: string]>;
 };
 export type Direction = "en" | "ur" | "brh";
 export type Match = {
   latin: string; script: string; english: string; urdu: string; note: string;
   borrowedFrom: string; audio: string; id: string; pos: string;
+  /** The English meaning that was searched for, when it is known which one it was. */
+  sense?: string;
+  /** For a verb in a sentence: a form from the texts, or the dictionary form for want of one. */
+  verb?: "attested" | "rule" | "dictionary";
 };
 /** `stop` is the mark that ends the sentence this word closes. */
 export type WordResult = { source: string; matches: Match[]; stop?: string };
@@ -52,15 +93,26 @@ export function urduKey(value: string): string {
   return value.normalize("NFC").replace(/[\u064b-\u065f\u0670\u0640\u200c-\u200f]/g, "")
     .replace(/ك/g, "ک").replace(/[يى]/g, "ی").replace(/ه/g, "ہ").trim();
 }
+/** A word as people type it: bádşá is badsha, kucak is kuchak. */
+export const plainLetters = (value: string) =>
+  value.normalize("NFC").toLowerCase().replace(/ʰ/g, "h")
+    .replace(/ş/g, "sh").replace(/ź/g, "zh").replace(/ģ/g, "gh").replace(/x/g, "kh").replace(/ļ/g, "lh").replace(/c(?!h)/g, "ch")
+    .replace(/ŧ/g, "t").replace(/đ/g, "d")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
 /* Lets "khal", "xal", "maash" and "mash" find what the dictionary writes with
    letters nobody has on a keyboard. */
 export function latinKey(value: string): string {
-  return value.normalize("NFC").toLowerCase().replace(/ʰ/g, "h").replace(/[-=.']/g, "")
-    .replace(/ş/g, "sh").replace(/ź/g, "zh").replace(/ģ/g, "gh").replace(/x/g, "kh").replace(/ļ/g, "lh").replace(/c(?!h)/g, "ch")
-    .replace(/ŧ/g, "t").replace(/đ/g, "d").replace(/w/g, "v")
-    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  return plainLetters(value.replace(/[-=.']/g, "")).replace(/w/g, "v")
     .replace(/ee/g, "i").replace(/oo/g, "u").replace(/(.)\1+/g, "$1").trim();
 }
+
+/** The last letter of a word changes shape once something follows it. */
+const joinable = (last: string, script: string) => last === "a" ? script.replace(/ہ$/, "\u064e")
+  : last === "e" ? script.replace(/ے$/, "ی")
+    : last === "i" ? script.replace(/ی$/, "\u0650")
+      : last === "u" ? script.replace(/و$/, "\u064f")
+        : script.replace(/ں$/, "ن");
 
 /*
   "Whose" in Brahui is an ending on the owner: ílum, ílumná urá, "brother's house".
@@ -75,16 +127,79 @@ export function possessiveOf(latin: string, script: string, plural = false): [la
   const vowel = /[aeiouáíú]/.test(last);
   const syllables = latin.split(" ").pop()!.match(/ae|ao|ai|au|[aeiouáíú]/g)?.length ?? 0;
   const ending = plural ? (last === "a" ? "ģátá" : vowel ? "tá" : "átá") : vowel || syllables > 1 ? "ná" : "aná";
-  /* The last letter changes shape once something follows it. */
-  const stem = last === "a" ? script.replace(/ہ$/, "\u064e")
-    : last === "e" ? script.replace(/ے$/, "ی")
-      : last === "i" ? script.replace(/ی$/, "\u0650")
-        : last === "u" ? script.replace(/و$/, "\u064f")
-          : script.replace(/ں$/, "ن");
+  const stem = joinable(last, script);
   const tail: Record<string, string> = { ná: "ن\u064eا", aná: "\u064eن\u064eا", tá: "ت\u064eا", átá: "\u064eات\u064eا", ģátá: "غ\u064eات\u064eا" };
   const doubled = (ending === "ná" && last === "n") || (ending === "tá" && last === "t");
   return [latin + ending, stem + (doubled ? "\u0651\u064eا" : tail[ending])];
 }
+
+/** One spelling for a phrase, however it was typed: "Don't cry!" and "do not cry". */
+export function sayingKey(text: string, direction: "en" | "ur"): string {
+  const plain = text.replace(/[.,!?;:"“”()،؛؟۔]/g, " ").replace(/\s+/g, " ").trim();
+  return direction === "ur" ? urduKey(plain) : expandContractions(plain.toLowerCase().replace(/[’`]/g, "'")).replace(/^please | please$/g, "");
+}
+
+export type Case = "in" | "to" | "from" | "with" | "for" | "give";
+/*
+  In, to, from, with and for are endings in Brahui. Counted over the glossed texts:
+  "in" is -aŧí after a consonant (257 of 278) and -ŧí after a vowel (120 of 124); "to" is
+  -á, but -ģá after a or á (83 of 86); "from" is -án, and -ģán where "to" has -ģá; "with"
+  and "for" are -ton and -kin, with an a before them when the word is one syllable ending
+  in a consonant. "Give" marks the one something is given or told to: -e throughout.
+
+  Some words double their last letter before a vowel: puc, pucce, puccaŧí. Which ones is
+  a fact about the word, so it is carried in the data. Several things add -te
+  after a vowel or a light consonant, -ģáte after a, and -áte otherwise.
+*/
+const CASE_TAILS: Record<string, string> = {
+  aŧí: "\u064eٹ\u0650ی", ŧí: "ٹ\u0650ی", á: "\u064eا", ģá: "غ\u064eا", án: "\u064eان", ģán: "غ\u064eان",
+  ton: "تون", aton: "\u064eتون", kin: "ک\u0650ن", akin: "\u064eک\u0650ن", e: "ے",
+};
+export function caseOf(latin: string, script: string, kind: Case, plural = false, doubles = false): [latin: string, script: string] {
+  const last = latin.slice(-1);
+  const vowel = /[aeiouáíú]/.test(last);
+  const open = last === "a" || last === "á";
+  const short = !vowel && (latin.split(" ").pop()!.match(/ae|ao|ai|au|[aeiouáíú]/g)?.length ?? 0) < 2;
+  const twice = doubles && !vowel;
+  const base = twice ? latin + last : latin;
+  const stem = joinable(last, script) + (twice ? "\u0651" : "");
+  if (plural) {
+    /* xolumte, tavárte, xante; but only in short words xalte, maşte, tuģte. */
+    const light = vowel || /[mnr]/.test(last) || (short && /[lļŕşģfxs]/.test(last));
+    const many = last === "a" ? ["ģát", "غ\u064eات"] : twice || !light ? ["át", "\u064eات"] : ["t", "ت"];
+    const tail = { in: ["eŧí", "یٹ\u0650ی"], to: ["iá", "\u0650\u064eا"], from: ["ián", "\u0650\u064eان"], with: ["iton", "\u0650تون"], for: ["ekin", "یک\u0650ن"], give: ["e", "ے"] }[kind];
+    const doubled = many[0] === "t" && last === "t";
+    return [base + many[0] + tail[0], stem + (doubled ? "\u0651" : many[1]) + tail[1]];
+  }
+  const ending = kind === "in" ? (vowel ? "ŧí" : "aŧí") : kind === "to" ? (open ? "ģá" : "á") : kind === "from" ? (open ? "ģán" : "án")
+    : kind === "with" ? (short ? "aton" : "ton") : kind === "for" ? (short ? "akin" : "kin") : "e";
+  /* Two of the same letter meeting are written once, with the doubling mark. */
+  const doubled = (ending === "ton" && last === "t") || (ending === "kin" && last === "k");
+  return [(/^[aáe]/.test(ending) ? base : latin) + ending, (/^[aáe]/.test(ending) ? stem : joinable(last, script)) + (doubled ? `\u0651${CASE_TAILS[ending].slice(1)}` : CASE_TAILS[ending])];
+}
+
+/*
+  "A something" ends in -as: şohánas. After á it is -s (48 of 51). Any other ending comes
+  after it, on -ase-: uráseŧí "in a house", bádşásená "a king's". In the texts it stands
+  about 620 times, 88 of them after asi "one".
+*/
+const SOME_TAILS: Record<Case | "whose", [string, string]> = {
+  in: ["eŧí", "یٹ\u0650ی"], to: ["eá", "ی\u064eا"], from: ["eán", "ی\u064eان"], with: ["eton", "یتون"], for: ["ekin", "یک\u0650ن"], give: ["e", "ے"], whose: ["ená", "ین\u064eا"],
+};
+export function someOf(latin: string, script: string, kind?: Case | "whose", doubles = false): [latin: string, script: string] {
+  const last = latin.slice(-1);
+  const twice = doubles && !/[aeiouáíú]/.test(last);
+  const [tail, tailScript] = kind ? SOME_TAILS[kind] : ["", ""];
+  const stem = joinable(last, script) + (twice ? "\u0651" : "");
+  if (last === "á") return [`${latin}s${tail}`, `${stem}س${tailScript}`];
+  // a and a meet as one long letter.
+  return [`${latin}${twice ? last : ""}as${tail}`, last === "a" ? `${stem}اس${tailScript}` : `${stem}\u064eس${tailScript}`];
+}
+
+/** The Urdu to show for one meaning of a word. A word such as de is both "sun" and
+    "day", so an accepted guess keeps its own row; otherwise the owner's first word. */
+export const urduForMeaning = (guess: string, checked?: string[]) =>
+  !checked ? guess : checked.includes(guess) ? guess : checked[0];
 
 const senses = (gloss: string) =>
   gloss.split(/[;,]/).map((sense) => sense.replace(/\(.*?\)/g, "").replace(/[.!?]/g, "").trim().toLowerCase()).filter(Boolean);
@@ -107,18 +222,39 @@ function englishForms(word: string): string[] {
   const out = [word];
   if (IRREGULAR[word]) out.push(IRREGULAR[word]);
   if (/ies$/.test(word)) out.push(word.replace(/ies$/, "y"));
-  if (/es$/.test(word)) out.push(word.slice(0, -2));
+  if (/(s|x|z|ch|sh|o)es$/.test(word)) out.push(word.slice(0, -2));
   if (/[^s]s$/.test(word)) out.push(word.slice(0, -1));
   for (const end of ["ing", "ed"]) {
     if (!word.endsWith(end) || word.length < end.length + 3) continue;
     const stem = word.slice(0, -end.length);
-    out.push(stem, `${stem}e`, stem.replace(/(.)\1$/, "$1"), stem.replace(/i$/, "y"));
+    // "Hoping" is hope; hop makes "hopping".
+    out.push(...(/(^|[^aeiou])[aeiou][^aeiouwxy]$/.test(stem) ? [`${stem}e`, stem] : [stem, `${stem}e`]), stem.replace(/(.)\1$/, "$1"), stem.replace(/i$/, "y"));
   }
   return out;
 }
 const ENGLISH_SKIP = new Set(["a", "an", "the", "to", "do", "does", "did", "please"]);
 const IRREGULAR_PLURAL = new Set(["children", "men", "women", "wives", "feet", "teeth", "mice", "lice", "leaves", "knives"]);
 /* "Some of the water" is not the water's anything. */
+/* English words that are an ending in Brahui. "On" and "at" take the ending of "to". */
+const PREPOSITION: Record<string, Case> = { in: "in", inside: "in", into: "in", to: "to", towards: "to", toward: "to", on: "to", onto: "to", at: "to", from: "from", with: "with", for: "for", "#than": "from" };
+/* The texts say these to someone with -e (87 times against 4 for "give"). */
+const GIVING = new Set(["give", "say", "speak", "tell", "show", "دینا", "کہنا", "بولنا", "بتانا", "دکھانا"]);
+const GOING = new Set(["go", "come", "return", "arrive", "reach", "run", "جانا", "آنا", "پہنچنا", "لوٹنا", "واپس آنا", "بھاگنا"]);
+/* Places people go to without a word for "to": "I go home", شہر جاتا ہوں. */
+const PLACE = /^(home|house|city|town|village|market|jungle|forest|shop|school|field|mountain|palace|hospital)$/;
+const WHOM: Record<string, string> = {
+  me: "me", you: "you", him: "him", her: "him", it: "him", us: "us", them: "them", who: "who", whom: "who", this: "this", that: "him",
+  مجھ: "me", تم: "you", آپ: "you", تجھ: "you", اس: "him", ان: "them", ہم: "us", کس: "who", تملوگ: "you (several people)", وہ: "him",
+};
+const URDU_POST: Record<string, Case> = Object.fromEntries(([["میں", "in"], ["پر", "to"], ["پہ", "to"], ["سے", "from"], ["کو", "give"], ["ساتھ_", "with"], ["پاس_", "with"], ["لیے_", "for"]] as Array<[string, Case]>).map(([word, kind]) => [urduKey(word), kind]));
+/* کے ساتھ and کے لیے are one ending each, and میرے ساتھ is "with me". */
+const URDU_WITH_FOR: Array<[RegExp, string]> = ([["(?:کے|کی) ساتھ", "ساتھ_"], ["(?:کے|کی) (?:لیے|لئے)", "لیے_"], ["میرے ساتھ", "مجھ ساتھ_"], ["میرے (?:لیے|لئے)", "مجھ لیے_"], ["(?:تمہارے|تیرے) ساتھ", "تم ساتھ_"], ["(?:تمہارے|تیرے) (?:لیے|لئے)", "تم لیے_"],
+  ["ہمارے ساتھ", "ہم ساتھ_"], ["ہمارے (?:لیے|لئے)", "ہم لیے_"]] as Array<[string, string]>).map(([pattern, word]) => [new RegExp(`(?<=^| )${urduKey(pattern)}(?= |$)`, "g"), urduKey(word)]);
+const URDU_HAVE: Array<[RegExp, string]> = ([["میرے پاس", "مجھ پاس_"], ["(?:تمہارے|تیرے) پاس", "تم پاس_"], ["ہمارے پاس", "ہم پاس_"], ["کے پاس", "پاس_"]] as Array<[string, string]>)
+  .map(([pattern, word]) => [new RegExp(`(?<=^| )${urduKey(pattern)}(?= |$)`, "g"), urduKey(word)]);
+/* Words that open a clause, and words that can only be the one who acts. */
+const LINK = new Set(["and", "or", "but", "because", "if", "when", "that", "so", "then"]);
+const SUBJECT = new Set(["I", "he", "she", "we", "they", "you"]);
 const PART_OF = new Set(["some", "all", "both", "one", "two", "three", "many", "most", "each", "none", "any", "cup", "glass", "piece", "kind", "half"]);
 
 /* Every way of saying who owns something, reduced to one key the texts have a word for. */
@@ -137,16 +273,52 @@ const OWNER_LABEL: Record<string, [english: string, note: string]> = {
   my: ["my, mine", ""], your: ["your, yours", "One person"], "your all": ["your, yours", "Several people"], his: ["his, her, its", ""],
   "of this": ["his, her, of this one", "Someone or something close by"], our: ["our, ours", ""], their: ["their, theirs", ""],
   "of these": ["their, of these", "Close by"], own: ["own", "The owner is the one doing the action"], whose: ["whose", ""],
+  "to you": ["you, to you", "The one it is done to"], "that (joins two sentences)": ["that", "Joins two sentences"],
+  "you (several people)": ["you all", "Several people"], "then (after if)": ["then", "After if"],
+  "i was": ["was", "I"], "you were": ["were", "you"], "we were": ["were", "we"], "are you all": ["are", "you all"], "you are not": ["are not", "you"], "there is": ["is", "There is, has"], "there was": ["was", "There was, had"], "there was not": ["was not", "There was not, had not"],
 };
-const COPULA = new Set(["is", "am", "are", "was", "is not", "are you", "are we"]);
+const WHO: Record<string, string> = { "1SG": "I", "2SG": "you", "3SG": "he, she or it", "1PL": "we", "2PL": "you all", "3PL": "they" };
+const WHEN: Record<string, string> = { SBJV: "should", PRS: "present", PST: "past", FUT: "future", IPF: "was doing or used to do", PRF: "has done", PLPF: "had done", PCOND: "would have" };
+/** `NEG.PRS.1SG` → "I, present, not". */
+export function verbLabel(tag: string): string {
+  const parts = tag.split(".");
+  const not = parts[0] === "NEG" ? parts.shift() : "";
+  if (parts[0] === "GRDV") return "must";
+  if (parts[0] === "DOER") return "the one who does it";
+  return [parts[0] === "IMP" ? `command to ${parts[1] ? "several people" : "one person"}` : `${WHO[parts[1]]}, ${WHEN[parts[0]]}`, not && "not"].filter(Boolean).join(", ");
+}
+/* Every form of "is" and "was" the texts have, by when, whether it is denied, and who. */
+const COPULA_FORMS: Record<string, string> = {
+  "PRS 1SG": "am", "PRS 2SG": "are you", "PRS 3SG": "is", "PRS 1PL": "are we", "PRS 2PL": "are you all", "PRS 3PL": "are",
+  "PST 1SG": "i was", "PST 2SG": "you were", "PST 3SG": "was", "PST 1PL": "we were", "PST 3PL": "were",
+  "PRS not 1SG": "am not", "PRS not 2SG": "you are not", "PRS not 3SG": "is not", "PRS not 3PL": "are not", "PST not 3SG": "was not", "PST not 3PL": "were not",
+};
+const COPULA = new Set(Object.values(COPULA_FORMS));
+const SUBJECT_PERSON: Record<string, string> = { I: "1SG", you: "2SG", we: "1PL", they: "3PL", he: "3SG", she: "3SG", it: "3SG", میں: "1SG", تم: "2SG", آپ: "2SG", تو: "2SG", ہم: "1PL", تملوگ: "2PL" };
+/*
+  "Have" is are. The texts have a thing with one (kanto uđurkaŧolías are, neton dír are),
+  and a person or work to one (kane sańgat sátí are, kane kárem are). The owner says are is
+  the normal word for having. Only the body stays "mine is".
+*/
+const TO_ONE = new Set(("brother sister son daughter child children wife husband mother father friend uncle aunt grandmother grandfather family relative servant enemy guest companion " +
+  "work job hope sorrow right idea problem trouble fear pain need").split(" "));
+const BODY = new Set("name head hand eye heart face ear nose mouth foot leg hair".split(" "));
 const SUBJECT_COPULA = /^(?:(?:i|you|he|she|it|we|they) (?:am|are|is|was|were)|are (?:you|we))(?: not)?$/;
+/* A sentence that opens with one of these is a question. */
+const ASKS = new Set(["do", "does", "did", "will", "shall", "have", "has", "had", "am", "is", "are", "was", "were"]);
 const QUESTION = new Set(["what", "who", "whose", "where", "when", "why", "how", "which"]);
 /* Words that cannot be inside the thing owned, so "of" does not reach across them. */
 const BREAK = new Set(["and", "or", "but", "if", "because", "in", "on", "at", "with", "from", "for", "by", "I", "you", "he", "she", "we", "they", "it", "not"]);
 
 const URDU_LITTLE: Record<string, string> = {
-  مجھے: "me", ہمیں: "us", اسے: "him", ہوں: "am", ہے: "is", ہیں: "are", ہو: "are you", تھا: "was", تھی: "was", "نہیں ہے": "is not", بھی: "too",
+  مجھے: "me", ہمیں: "us", اسے: "him", ہوں: "am", ہے: "is", ہیں: "are", ہو: "are you", تھا: "was", تھی: "was", تھے: "were", تھیں: "were", "نہیں ہے": "is not", بھی: "too",
 };
+/* Words with an English twin that already has the right Brahui. */
+const URDU_AS_ENGLISH: Record<string, string> = { انہیں: "them", انہوں: "they", تمہیں: "to you", تجھے: "to you", کہ: "that (joins two sentences)", جب: "when", کہاں_سے: "from where", تملوگ: "you (several people)" };
+/* اس کو and اسے are one word in Brahui, and so are the rest. */
+const URDU_TO_WHOM: Array<[RegExp, string]> = ([["مجھ کو", "مجھے"], ["ہم کو", "ہمیں"], ["اس کو", "اسے"], ["ان کو", "انہیں"], ["(?:آپ|تم|تجھ) کو", "تمہیں"], ["اس نے", "وہ نے"], ["کس نے", "کون نے"],
+  ["(?:تم|آپ) (?:لوگ|سب)", "تملوگ"], ["کہاں سے", "کہاں_سے"], ["وہ لوگ", "انہوں"], ["چل[ایے](?= گ)", ""]] as Array<[string, string]>)
+  .map(([pattern, word]) => [new RegExp(`(?<=^| )${urduKey(pattern)}(?= |$)`, "g"), urduKey(word)]);
 /* کا، کی، کے agree with the thing owned, not the owner, so all three mean the same here. */
 const URDU_OWNER: Array<[RegExp, string]> = ([
   ["(?:آپ|تم) ?(?:لوگوں|سب) ?(?:کا|کی|کے)", "@your-all"], ["ہم ?(?:لوگوں|سب) ?(?:کا|کی|کے)", "@our"],
@@ -185,7 +357,7 @@ function urduInfinitives(word: string): string[] {
 }
 
 export function createTranslator(data: TranslatorData) {
-  type Hit = { entry: TranslatorEntry; place: number };
+  type Hit = { entry: TranslatorEntry; place: number; sense?: string };
   const byEnglish = new Map<string, Hit[]>();
   const byLatin = new Map<string, TranslatorEntry[]>();
   const byScript = new Map<string, TranslatorEntry[]>();
@@ -196,9 +368,9 @@ export function createTranslator(data: TranslatorData) {
   };
   for (const entry of data.entries) {
     senses(entry[3]).forEach((sense, place) => {
-      push(byEnglish, sense, { entry, place });
+      push(byEnglish, sense, { entry, place, sense });
       // "open" the adjective outranks "to open" when only "open" was typed.
-      if (withoutTo(sense) !== sense) push(byEnglish, withoutTo(sense), { entry, place: place + 0.5 });
+      if (withoutTo(sense) !== sense) push(byEnglish, withoutTo(sense), { entry, place: place + 0.5, sense });
     });
     push(byLatin, latinKey(entry[0]), entry);
     push(byScript, scriptKey(entry[1]), entry);
@@ -215,22 +387,53 @@ export function createTranslator(data: TranslatorData) {
     for (const word of words) push(byUrdu, urduKey(word), { sense: sense.toLowerCase(), headword });
     push(urduOf, sense.toLowerCase(), { urdu: words[0], headword });
   }
+  const accepted = new Set(data.accepted.map((at) => data.entries[at]));
+  const shared = (entry: TranslatorEntry) => Boolean(entry[5]) || accepted.has(entry);
+  const insteadOf = new Map(data.instead.map(([at, by]) => [data.entries[at], data.entries[by]]));
+  const checkedOf = new Map(data.checked.map(([at, words]) => [data.entries[at], words]));
+  const byChecked = new Map<string, Hit[]>();
+  /* Half a place ahead, so a checked word comes before a guess of the same standing. */
+  for (const [entry, words] of checkedOf) words.forEach((word, place) => push(byChecked, urduKey(word), { entry, place: place - 0.5 }));
 
-  const urduFor = (entry: TranslatorEntry) => [
+  const urduFor = (entry: TranslatorEntry) => checkedOf.get(entry)?.slice(0, 3).join("، ") ?? [
     ...new Set(senses(entry[3]).flatMap((sense) =>
       (urduOf.get(sense) ?? []).filter((item) => !item.headword || item.headword === entry[0]).map((item) => item.urdu))),
   ].slice(0, 3).join("، ");
-  const toMatch = (entry: TranslatorEntry, note = ""): Match => ({
-    latin: entry[0], script: entry[1], english: entry[3], urdu: urduFor(entry), note,
-    borrowedFrom: entry[5], audio: entry[6], id: entry[7], pos: entry[2],
+  const older = new Set(data.older.map((at) => data.entries[at]));
+  const toMatch = (entry: TranslatorEntry, note = "", sense = ""): Match => ({
+    latin: entry[0], script: entry[1], english: entry[3], urdu: urduFor(entry),
+    note: older.has(entry) ? [note, "From Bray’s grammar of 1909; it may be old, or said only in some places"].filter(Boolean).join(". ") : note,
+    borrowedFrom: entry[5], audio: entry[6], id: entry[7], pos: entry[2], sense,
   });
   /* Brahui's own word first, then the entry whose main meaning this is, then the
      one the source texts use most. */
   const rank = (hits: Hit[]) => {
-    const best = new Map<TranslatorEntry, number>();
-    for (const { entry, place } of hits) best.set(entry, Math.min(place, best.get(entry) ?? 99));
-    return [...best].sort(([a, x], [b, y]) => Number(!!a[5]) - Number(!!b[5]) || x - y || b[4] - a[4])
-      .slice(0, 6).map(([entry]) => toMatch(entry));
+    const best = new Map<TranslatorEntry, Hit>();
+    for (const hit of hits) if (hit.place < (best.get(hit.entry)?.place ?? 99)) best.set(hit.entry, hit);
+    const sorted = [...best].sort(([a, x], [b, y]) => Number(older.has(a)) - Number(older.has(b)) || Number(shared(a)) - Number(shared(b)) || x.place - y.place || b[4] - a[4]);
+    /* The owner's word goes first even when its own English gloss is another one. */
+    for (const [entry, hit] of [...sorted]) {
+      const better = insteadOf.get(entry);
+      if (!better) continue;
+      const at = sorted.findIndex(([other]) => other === better);
+      sorted.unshift(at === -1 ? [better, hit] : sorted.splice(at, 1)[0]);
+    }
+    const matches = sorted.map(([entry, hit]) => toMatch(entry, "", hit.sense));
+    const asked = new Set(hits.map((hit) => hit.sense ?? ""));
+    // The noun last, so it ends up first: "work" is kárem before it is kárem kannińg.
+    for (const sense of [...asked].sort((a, b) => Number(b.startsWith("to ")) - Number(a.startsWith("to ")))) {
+      const choice = Object.hasOwn(data.preferred, sense) ? data.preferred[sense] : undefined;
+      if (!choice) continue;
+      const at = matches.findIndex((match) => match.latin === choice[0] && senses(match.english).includes(sense));
+      if (at !== -1) matches.unshift(...matches.splice(at, 1));
+      /* ofk is a form of o and has no entry of its own. وہ also means "he", so it is
+         offered only where nothing but "they" was asked for. */
+      else if (asked.size === 1 && byName.has(choice[0])) {
+        const entry = byName.get(choice[0])!;
+        matches.unshift(toMatch(entry, "", senses(entry[3])[0]));
+      } else if (asked.size === 1) matches.unshift({ latin: choice[0], script: choice[1], english: sense, urdu: "", note: "", borrowedFrom: "", audio: "", id: "", pos: "pron.", sense });
+    }
+    return matches.slice(0, 6);
   };
   const byName = new Map(data.entries.map((entry) => [entry[0], entry]));
   const little = (word: string): Match[] => {
@@ -246,7 +449,15 @@ export function createTranslator(data: TranslatorData) {
     ];
   };
 
-  type Item = WordResult & { key: string; plural?: boolean; owner?: boolean; of?: boolean };
+  // Masiŕ is "daughter" first and "girl" second, and heŧ "she goat" before "goat".
+  const isNoun = (word: string) => (byEnglish.get(word) ?? []).some(({ entry, place }) => (place < 1 || /^(girl|boy|goat)$/.test(word)) && entry[2].startsWith("n"));
+
+  const doubles = new Set(data.doubles);
+  const sayingOf = new Map(data.sayings.flatMap(([keys, english, urdu, brahui]) => keys.map((key) => [key, brahui.map(([latin, script]): Match => ({
+    latin, script, english, urdu, note: "An everyday phrase, said as a whole", borrowedFrom: "", audio: "", id: "", pos: "phr.",
+  }))] as const)));
+
+  type Item = WordResult & { key: string; than?: boolean; plural?: boolean; owner?: boolean; of?: boolean; finite?: boolean; infinitive?: boolean; prep?: Case; cased?: boolean; certain?: boolean; doer?: boolean; joins?: boolean; some?: boolean; must?: boolean; have?: { past: boolean; not: boolean } };
   /** The same word as an owner: brother → brother's, ílum → ílumná. */
   function owned(item: Item, mark: string): Item {
     if (item.owner) return item;
@@ -256,13 +467,241 @@ export function createTranslator(data: TranslatorData) {
     return {
       ...item, source, owner: true,
       matches: item.matches.filter((match) => !match.pos.startsWith("v")).map((match) => {
-        const [latin, script] = data.possessives[`${match.latin}|${item.plural ? "pl" : "sg"}`] ?? possessiveOf(match.latin, match.script, item.plural);
+        const [latin, script] = item.some ? someOf(match.latin, match.script, "whose", doubles.has(match.latin)) : data.possessives[`${match.latin}|${item.plural ? "pl" : "sg"}`] ?? possessiveOf(match.latin, match.script, item.plural);
         const main = match.english.split(/[;,]/)[0];
         return { ...match, latin, script, english: `${main}'s`, note: `${match.latin} (${main}) with the ending for an owner`, audio: "" };
       }),
     };
   }
 
+  const doing = data.entries.findIndex((entry) => entry[0] === "kannińg" && senses(entry[3])[0] === "to do");
+  const able = data.verbs[`${doing}|to do`] ?? {};
+  const placeOf = new Map(data.entries.map((entry, at) => [entry, at]));
+  /* A form nobody has written down yet, but with endings every verb takes. "Cʰul kannińg"
+     is cʰul and then kannińg. */
+  const regular = new Map<string, Record<string, [string, string]>>();
+  const ruledAt = new Map(data.ruled.map((item) => [item[0], item]));
+  const ruledWord = new Map([...data.ruled].reverse().map((item) => [data.entries[item[0]][0], item]));
+  function regularForms(at: number): Record<string, [string, string]> {
+    const [latin, script] = data.entries[at];
+    const done = regular.get(String(at));
+    if (done) return done;
+    const cut = latin.lastIndexOf(" ");
+    const item = cut === -1 ? ruledAt.get(at) : ruledWord.get(latin.slice(cut + 1));
+    const [before, beforeScript] = cut === -1 ? ["", ""] : [latin.slice(0, cut + 1), script.slice(0, script.lastIndexOf(" ") + 1)];
+    const scripts = item?.[2].split("|") ?? [];
+    const forms = Object.fromEntries(Object.entries(item ? conjugate(item[1]) : {}).map(([tag, form], place) => [tag, [before + form, beforeScript + scripts[place]] as [string, string]]));
+    regular.set(String(at), forms);
+    return forms;
+  }
+  /* Two verbs in one. "Started to read" is "climbed into reading", xuánińgaŧí laggá; "let
+     me read" is "left me for reading", kane xuánińgkin illá; "keeps reading" is "goes
+     reading", xuánisá káik. What is done to someone has -ińg and then its own endings:
+     xanińgá "was seen". Ahmadzai, pp. 110–111 and 136–147; Bray, §§275, 299, 300. */
+  const verbAt = (latin: string) => data.entries.findIndex((entry) => entry[0] === latin && entry[2].startsWith("v"));
+  type Aspect = "start" | "let" | "keep" | "passive" | "cause" | "ought";
+  /* "Make someone do it": -if- on the base, and then the endings every verb in -f has.
+     Bray §§280–289: "from practically every verb in the language". Kunińg, kunifińg;
+     kannińg, karifińg; dudeńging, dudefińg. */
+  const LIKE = verbAt("tafińg");
+  function causing(match: Match, tags: string[]): Match | undefined {
+    const at = data.entries.findIndex((entry) => entry[0] === match.latin && entry[3] === match.english);
+    const will = data.verbs[`${at}|to ${withoutTo(match.sense || senses(match.english)[0])}`]?.["FUT.1SG"] ?? regularForms(at)["FUT.1SG"];
+    const form = tags.map((tag) => regularForms(LIKE)[tag]).find(Boolean);
+    const [from, fromScript] = regularForms(LIKE).IMP ?? ["", ""];
+    if (!will?.[0].endsWith("oŧ") || !form?.[0].startsWith(from) || !form[1].startsWith(fromScript)) return undefined;
+    const base = /tinińg$/.test(match.latin) ? [match.latin.replace(/tinińg$/, "tir"), match.script.replace(/\S+$/, "ت\u0650ر")] : [will[0].slice(0, -2), will[1].replace(/وٹ$/, "")];
+    const neuter = /eńg$/.test(base[0]);
+    const stem = neuter ? [base[0].slice(0, -2), base[1].replace(/نگ$/, "")] : [`${base[0]}i`, `${base[1]}\u0650`];
+    return { ...match, pos: "vt.", latin: `${stem[0]}f${form[0].slice(from.length)}`, script: `${stem[1]}ف${form[1].slice(fromScript.length)}`, audio: "", verb: "rule", note: `${verbLabel(tags[0])}, making someone do it: ${match.latin} with -f-, as Brahui does with nearly every verb (Bray’s grammar, 1909)` };
+  }
+  const HELPERS = { start: [verbAt("laggińg"), "to start"], let: [verbAt("illińg"), "to leave"], keep: [verbAt("hinińg"), "to go"] } as const;
+  const PASSIVE = verbAt("raseńging");
+  function joined(aspect: Exclude<Aspect, "ought">, match: Match, tags: string[], doing?: [string, string]): Match | undefined {
+    if (aspect === "cause") return causing(match, tags);
+    if (aspect === "passive") {
+      const like = regularForms(PASSIVE);
+      const form = tags.map((tag) => like[tag]).find(Boolean);
+      const cut = data.entries[PASSIVE][1].lastIndexOf("گ", data.entries[PASSIVE][1].length - 2) + 1;
+      if (!form || !/ńg$/.test(match.latin)) return undefined;
+      return { ...match, latin: match.latin + form[0].slice("raseńg".length), script: match.script + form[1].slice(cut), audio: "", verb: "rule", note: `${verbLabel(tags[0])}, done to them: ${match.latin} with its own endings` };
+    }
+    const [helper, sense] = HELPERS[aspect];
+    const forms = data.verbs[`${helper}|${sense}`] ?? {};
+    const tag = tags.find((item) => forms[item] ?? regularForms(helper)[item]);
+    const second = tag && (forms[tag] ?? regularForms(helper)[tag]);
+    const first = aspect === "keep" ? doing : caseOf(match.latin, match.script, aspect === "start" ? "in" : "for");
+    if (!second || !first) return undefined;
+    const how = { start: "start to", let: "let", keep: "keep on" }[aspect];
+    // Letting is done to someone, whatever they are let do.
+    return { ...match, ...(aspect === "let" ? { pos: "vt." } : {}), latin: `${first[0]} ${second[0]}`, script: `${first[1]} ${second[1]}`, audio: "", verb: "attested", note: `${verbLabel(tag!)}, ${how}: ${match.latin} with a form of ${data.entries[helper][0]}` };
+  }
+  const verbHits = (base: string) => (byEnglish.get(base) ?? []).filter(({ entry, sense }) => sense === `to ${base}` || (sense === base && entry[2].startsWith("v")));
+  /** The verb in the person and time asked for, or plainly in its dictionary form. */
+  function conjugated(hits: Hit[], tags: string[], { can, must, now, was, aspect }: { can?: boolean; must?: string; now?: boolean; was?: boolean; aspect?: Aspect } = {}): Match[] {
+    const extra: Match[] = [];
+    /* hallińg is "to take; buy". Nothing else means "buy", so all its forms serve. But
+       "see" has verbs of its own, and kannińg "to do; make; see" must not stand in. */
+    const only = !hits.some(({ place }) => place < 1);
+    const found = rank(hits).flatMap((match): Match[] => {
+      const entry = data.entries.find((item) => item[7] === match.id && item[0] === match.latin && item[3] === match.english)!;
+      const key = (sense: string) => `${placeOf.get(entry)}|to ${withoutTo(sense)}`;
+      const forms = { ...(only ? data.verbs[key(senses(entry[3])[0])] : {}), ...data.verbs[key(match.sense || senses(entry[3])[0])] };
+      // "To make someone read; teach" is one verb with one set of forms.
+      if (match.sense?.startsWith("to make someone")) for (const sense of senses(entry[3])) for (const [tag, form] of Object.entries(data.verbs[key(sense)] ?? {})) forms[tag] ??= form;
+      if (can) {
+        const helper = tags.find((item) => able[item]);
+        if (!helper) return [{ ...match, verb: "dictionary", note: `Dictionary form. “${verbLabel(tags[0])}, can” is not known yet` }];
+        return [{ ...match, latin: `${match.latin} ${able[helper][0]}`, script: `${match.script} ${able[helper][1]}`, audio: "", verb: "attested", note: `${verbLabel(helper)}, can: ${match.latin} with a form of kannińg` }];
+      }
+      const doing = forms.CVB ?? regularForms(placeOf.get(entry)!).CVB;
+      if (aspect === "cause") { const made = causing(match, tags); return made ? [made] : []; }
+      const said = aspect && aspect !== "ought" && joined(aspect, match, tags, doing);
+      if (said) return [said];
+      if (aspect === "ought") {
+        const before = data.little["should have"];
+        const form = tags.map((tag) => forms[tag] ?? regularForms(placeOf.get(entry)!)[tag]).find(Boolean);
+        return form ? [{ ...match, latin: `${before[0]} ${form[0]}`, script: `${before[1]} ${form[1]}`, audio: "", verb: "attested", note: `${WHO[tags[0].replace("NEG.", "").split(".")[1]]}, should ${tags[0].startsWith("NEG") ? "not " : ""}have: báyad with a form of ${match.latin}` }] : [];
+      }
+      const close = must ? data.little[must] : undefined;
+      /* Only for what the verb mainly means, or is on record as meaning: kannińg is listed
+         as "do; make; see", and nobody says keva for "I see". */
+      const mine = data.verbs[key(match.sense || senses(entry[3])[0])];
+      const rest = !match.sense || withoutTo(match.sense) === withoutTo(senses(entry[3])[0]) || match.sense.startsWith("to make someone") || (mine && entry[0] !== "kannińg") ? regularForms(placeOf.get(entry)!) : {};
+      const BUILT = "This form is not in a text we have; it is made with the regular endings (Bray’s grammar, 1909)";
+      if (close && forms.GRDV) return [{ ...match, latin: `${forms.GRDV[0]} ${close[0]}`, script: `${forms.GRDV[1]} ${close[1]}`, audio: "", verb: "attested", note: `must, from ${match.latin}` }];
+      if (close && rest.GRDV) return [{ ...match, latin: `${rest.GRDV[0]} ${close[0]}`, script: `${rest.GRDV[1]} ${close[1]}`, audio: "", verb: "rule", note: `must, from ${match.latin}. ${BUILT}` }];
+      const known = tags.filter((item) => forms[item]);
+      // A command has a form for several people, and Jhalawan says "will not" its own way.
+      const several = /IMP$/.test(tags[0]) ? forms[`${tags[0]}.PL`] ?? rest[`${tags[0]}.PL`] : undefined;
+      if (several) extra.push({ ...match, latin: several[0], script: several[1], audio: "", verb: "rule", note: `Said to several people. To one: ${(forms[tags[0]] ?? rest[tags[0]] ?? [match.latin])[0]}` });
+      const never = tags.find((tag) => tag.startsWith("NEG.FUT."));
+      const will = never && (forms["FUT.1SG"] ?? rest["FUT.1SG"]);
+      if (will?.[0].endsWith("oŧ")) {
+        const end = { "1SG": ["aŧ", "\u064eٹ"], "2SG": ["es", "یس"], "3SG": ["", ""], "1PL": ["an", "\u064eن"], "2PL": ["ere", "یرے"], "3PL": ["as", "\u064eس"] }[never!.slice(8)]!;
+        extra.push({ ...match, latin: `${will[0].slice(0, -1)}f${end[0]}`, script: `${will[1].slice(0, -1)}ف${end[1]}`, audio: "", verb: "rule", note: `${verbLabel(never!)}, as Jhalawan says it (Bray’s grammar, 1909)` });
+      }
+      /* "In the act of": xuánińgaŧí e. Bray and Ahmadzai both give this for what is
+         happening now. The owner: -sá is the present continuous, and this is the answer when
+         somebody asks "what is he doing?". So it stands beside -sá, after it. */
+      const act = (now || was) && data.little[COPULA_FORMS[tags[0].replace(/^IPF/, "PST").replace(".", " ")]];
+      const inAct: Match[] = [];
+      if (act) {
+        const [latin, script] = caseOf(match.latin, match.script, "in");
+        inAct.push({ ...match, latin: `${latin} ${act[0]}`, script: `${script} ${act[1]}`, audio: "", verb: "attested", note: `${WHO[tags[0].split(".")[1]]}, ${now ? "happening now" : "was happening"}, another way to say it, ${now ? "as the answer to “what is he doing?”" : "as the answer to “what was he doing?”"}` });
+      }
+      const doingNow = forms.CVB ?? rest.CVB;
+      const is = now && doingNow ? data.little[COPULA_FORMS[tags[0].replace(".", " ")]] : undefined;
+      const happening: Match[] = is ? [{ ...match, latin: `${doingNow[0]} ${is[0]}`, script: `${doingNow[1]} ${is[1]}`, audio: "", verb: forms.CVB ? "attested" : "rule", note: `${WHO[tags[0].split(".")[1]]}, happening now, from ${match.latin}${forms.CVB ? "" : `. ${BUILT}`}` }] : [];
+      const made = known.length ? undefined : tags.find((item) => rest[item]);
+      if (made) return [...happening, ...inAct, { ...match, latin: rest[made][0], script: rest[made][1], audio: "", verb: "rule", note: `${verbLabel(made)}, from ${match.latin}. ${BUILT}` }];
+      if (!known.length && !is) return [{ ...match, verb: "dictionary", note: `Dictionary form. “${verbLabel(tags[0])}” is not known yet for this verb` }];
+      return [...happening, ...(now ? inAct : []), ...known.map((tag): Match => ({
+        ...match, latin: forms[tag][0], script: forms[tag][1], audio: "", verb: "attested",
+        note: `${verbLabel(tag)}${tags.length > 1 && /PRS/.test(tag) ? " (the texts use it for “will” too)" : ""}, from ${match.latin}`,
+      })), ...(was ? inAct : [])];
+    });
+    /* A verb with the form goes before one without, but a borrowed verb never overtakes
+       Brahui's own because of it. */
+    const first = (match: Match) => Number(data.firstForms.includes(match.latin));
+    // etińg and tinińg both give; only one has the form for giving right now.
+    const current = (match: Match) => Number(Boolean(now) && match.note.includes("happening now"));
+    const sure = (match: Match) => ({ attested: 2, rule: 1, dictionary: 0 })[match.verb ?? "dictionary"];
+    found.push(...extra);
+    const beside = (match: Match) => Number(extra.includes(match)) * 2 + Number(match.note.includes("another way to say it"));
+    return found.sort((a, b) => beside(a) - beside(b) || first(b) - first(a) || Number(!!a.borrowedFrom) - Number(!!b.borrowedFrom) || current(b) - current(a) || sure(b) - sure(a));
+  }
+
+  /* "Better than me" is kaneán báz juán, "very good from me", and "the best" is kullán
+     juán, "good from all". Ahmadzai, pp. 89–91; the texts have the second, and the first
+     without its báz. In English and Urdu the two are often one word, so they are taken
+     apart before anything is looked up. */
+  const COMPARED: Record<string, [string, string]> = { better: ["#more", "good"], best: ["#most", "good"], worse: ["#more", "bad"], worst: ["#most", "bad"], older: ["#more", "#older"], oldest: ["#most", "#older"] };
+  const MINE: Record<string, string> = { mine: "my", yours: "your", hers: "her", his: "his", ours: "our", theirs: "their" };
+  const isAdjective = (hits: Hit[] = []) => hits.some(({ entry }) => entry[2] === "a.");
+  function compareEnglish(tokens: string[], isName: (word: string) => boolean): string[] {
+    const out: string[] = [];
+    let done = false;
+    tokens.forEach((word, at) => {
+      if (done) return;
+      const next = tokens[at + 1] ?? "";
+      const end = word.match(/^(.{2,})(er|est)$/);
+      const base = end && !byEnglish.has(word) && !isName(word)
+        ? [end[1], `${end[1]}e`, end[1].replace(/(.)\1$/, "$1"), end[1].replace(/i$/, "y")].find((form) => isAdjective(byEnglish.get(form))) : undefined;
+      if (Object.hasOwn(COMPARED, word)) out.push(...COMPARED[word]);
+      else if (base) out.push(end![2] === "er" ? "#more" : "#most", base);
+      else if ((word === "more" || word === "most") && isAdjective(byEnglish.get(next))) out.push(`#${word}`);
+      else if (word === "than" && out.includes("#more")) {
+        out.push("#than");
+        /* "Bigger than mine": the thing is said again, kaná uráģán. */
+        const is = tokens.findIndex((token) => token === "is" || token === "are");
+        const thing = tokens[is - 1] ?? "";
+        if (Object.hasOwn(MINE, next) && at + 2 === tokens.length && (isNoun(thing) || englishForms(thing).some(isNoun))) { out.push(MINE[next], thing); done = true; }
+      }
+      else out.push(word);
+    });
+    return out;
+  }
+  function compareUrdu(tokens: string[]): string[] {
+    const [all, from, more, better, best, good] = ["سب", "سے", "زیادہ", "بہتر", "بہترین", "اچھا"].map(urduKey);
+    const describes = (word?: string) => Boolean(word) && urdu(word!)[0]?.pos === "a.";
+    const out: string[] = [];
+    for (let at = 0; at < tokens.length; at++) {
+      const word = tokens[at];
+      if (word === all && tokens[at + 1] === from) {
+        const skip = tokens[at + 2] === more ? 3 : 2;
+        if (tokens[at + skip] === better) { out.push("#most", good); at += skip; continue; }
+        if (describes(tokens[at + skip])) { out.push("#most"); at += skip - 1; continue; }
+      }
+      if (word === best) out.push("#most", good);
+      else if (word === better) out.push("#more", good);
+      else if (word === more && describes(tokens[at + 1])) out.push("#more");
+      else out.push(word);
+    }
+    return out;
+  }
+  const compared = (chunk: string): Match[] | undefined => {
+    if (chunk === "#most") return little("#most").map((match) => ({ ...match, english: "most of all", note: "“from all”: it goes before the word", pos: "a." }));
+    // An older brother is bʰallun, "big". Mutkun is for things that are old.
+    if (chunk === "#older") return [...english("elder").filter((match) => match.latin === "bʰallun").map((match) => ({ ...match, note: "older, of people; for things it is mutkun" })), ...english("old")];
+    const entry = chunk === "#more" ? data.entries.find((item) => item[0] === "báz" && item[2] === "a.") : undefined;
+    return entry && [toMatch(entry, "“more”: what it is compared with comes before it, with -án")];
+  };
+  /** What it is compared with goes before báz, and "the best horse" has its -á. */
+  function placeThan(items: Item[]): Item[] {
+    const out = items.filter((item) => !item.than);
+    const more = out.findIndex((item) => item.key === "#more");
+    if (more !== -1) out.splice(more, 0, ...items.filter((item) => item.than));
+    return out;
+  }
+  /*
+    A describing word before its thing: bʰallun, but bʰallá urá "the big house". The owner:
+    in ordinary talk it takes -á; -ińgá picks one out, in answer to "which one?", and a
+    colour does that by itself: xísunińgá kús. Where the texts have only one of the two
+    (juánińgá, yaxińgá) theirs is used. Beside "a something" it is bʰallo, see finishSome.
+  */
+  const COLOUR = /^(red|white|black|green|yellow|blue|brown|grey|gray|pink|orange)$/;
+  const COUNTING = /\b(all|every|each|much|many|more|most|some|any|no|other|another|enough|few|several|whole|total|same|such|only|thousand|hundred|lakh|half|both|like|equal)\b/;
+  function beforeThing(match: Match): Match {
+    if (match.pos !== "a." || !match.script || COUNTING.test(match.english)) return match;
+    const known = data.definite[match.latin];
+    const colour = COLOUR.test(match.sense || senses(match.english)[0]);
+    const [latin, script] = colour ? (known?.[0].endsWith("ińgá") ? known : [`${match.latin}ińgá`, `${joinable(match.latin.slice(-1), match.script)}\u0650نگ\u064eا`])
+      : known ?? caseOf(match.latin, match.script, "to", false, doubles.has(match.latin));
+    return { ...match, latin, script, audio: "", note: colour ? `${match.latin} before a thing: -ińgá, because a colour picks one out` : `${match.latin} before a thing` };
+  }
+  function placeDescribing(items: Item[]): Item[] {
+    const isOne = (item?: Item) => Boolean(item && ["one", urduKey("والا"), urduKey("والی"), urduKey("والے")].includes(item.key));
+    const describes = (item?: Item) => Boolean(item && item.matches[0]?.pos === "a." && !item.some && !item.owner && !item.cased && !item.key.startsWith("#") && !COUNTING.test(item.key));
+    return items.filter((item, at) => !(isOne(item) && describes(items[at - 1]) && at === items.length - 1)).map((item, at, all) => {
+      if (!describes(item)) return item;
+      let next = at + 1;
+      while (describes(all[next])) next++;
+      const thing = all[next];
+      const before = thing ? !thing.some && !thing.finite && !thing.owner && thing.matches[0]?.pos.startsWith("n.") : isOne(items[items.length - 1]) && at === all.length - 1;
+      return before ? { ...item, matches: item.matches.map(beforeThing) } : item;
+    });
+  }
   function english(chunk: string): Match[] {
     if (Object.hasOwn(ENGLISH_OWNER, chunk)) return little(ENGLISH_OWNER[chunk]);
     if (chunk === "also") return little("too");
@@ -272,25 +711,42 @@ export function createTranslator(data: TranslatorData) {
       const hits = byEnglish.get(form);
       if (hits) return rank(hits);
     }
+    /* "Reader", "sleeper": -ok on the verb is the one who does it. Ahmadzai, pp. 46–47. */
+    for (const base of /(er|or)$/.test(chunk) ? [chunk.slice(0, -2), chunk.slice(0, -1), chunk.slice(0, -2).replace(/(.)\1$/, "$1")] : []) {
+      const doers = conjugated(verbHits(base), ["DOER"]).filter((match) => match.verb === "rule");
+      if (doers.length) return doers.map((match) => ({ ...match, pos: "n.", verb: undefined }));
+    }
     return [];
   }
+  /** The Brahui verbs an Urdu infinitive stands for. */
+  const urduVerbHits = (infinitive: string): Hit[] => {
+    const isVerb = ({ entry }: Hit) => entry[2].startsWith("v") || / kar$/.test(entry[0]);
+    return [
+      ...(byChecked.get(infinitive) ?? []).filter(isVerb),
+      ...(byUrdu.get(infinitive) ?? []).flatMap(({ sense, headword }) =>
+        verbHits(withoutTo(sense)).filter((hit) => isVerb(hit) && !checkedOf.has(hit.entry) && (!headword || hit.entry[0] === headword))),
+    ];
+  };
+  const isUrduNoun = (word: string) => (byUrdu.get(word) ?? []).some(({ sense }) => isNoun(sense));
+
   function urdu(chunk: string): Match[] {
+    if (Object.hasOwn(URDU_AS_ENGLISH, chunk)) return english(URDU_AS_ENGLISH[chunk]);
     if (chunk.includes("@")) return chunk.includes(" ") ? [] : little(chunk.slice(1).split("|")[0].replace("-", " "));
     if (Object.hasOwn(URDU_LITTLE, chunk)) return little(URDU_LITTLE[chunk]);
     const forms = chunk.includes(" ") ? [chunk] : [...urduForms(chunk), ...urduInfinitives(chunk)];
     for (const form of forms) {
-      const found = byUrdu.get(form);
-      if (!found) continue;
-      const hits = found.flatMap(({ sense, headword }) =>
-        (byEnglish.get(sense) ?? []).filter(({ entry }) => !headword || entry[0] === headword));
+      const guesses = (byUrdu.get(form) ?? []).flatMap(({ sense, headword }) =>
+        (byEnglish.get(sense) ?? []).filter(({ entry }) => !checkedOf.has(entry) && (!headword || entry[0] === headword)));
+      const hits = [...(byChecked.get(form) ?? []), ...guesses];
       if (hits.length) return rank(hits);
     }
     /* No Urdu meaning on file, but Brahui may simply use the same word. Only
        entries the source marks as borrowed count; anything else is a lookalike. */
     const key = scriptKey(chunk);
-    return key.length < 3 ? [] : (byScript.get(key) ?? []).filter((entry) => entry[5])
+    return key.length < 3 ? [] : (byScript.get(key) ?? []).filter(shared)
       .slice(0, 3).map((entry) => toMatch(entry, "Same word as in Urdu"));
   }
+  const strip = (script: string) => script.normalize("NFC").replace(/[\u064b-\u0655\u0670]/g, "");
   function brahui(chunk: string): Match[] {
     const arabic = isArabicScript(chunk);
     const key = arabic ? scriptKey(chunk) : latinKey(chunk);
@@ -311,14 +767,203 @@ export function createTranslator(data: TranslatorData) {
     }
     /* Length is meaning in Brahui: kaná is "my", kána is "we go". So whatever is
        spelled exactly as typed comes first, headword or not. */
+    // Xalk is خلق, the village, and خلک, struck: what was typed says which.
+    const typed = arabic ? strip(chunk) : "";
     return [...matches, ...forms]
-      .sort((a, b) => Number(b.latin.toLowerCase() === exact) - Number(a.latin.toLowerCase() === exact)).slice(0, 6);
+      .sort((a, b) => (arabic ? Number(strip(b.script) === typed) - Number(strip(a.script) === typed) : 0) || Number(b.latin.toLowerCase() === exact) - Number(a.latin.toLowerCase() === exact)).slice(0, 6);
+  }
+
+  const CASE_WORD: Record<Case, string> = { in: "in", to: "to", from: "from", with: "with", for: "for", give: "to" };
+  const isThing = (match?: Match) => Boolean(match && match.latin && match.script && (match.pos.startsWith("n.") || (!match.pos && !match.verb)));
+  /** The same noun with the ending for in, to, from, with or for. Null when there is none to give. */
+  function cased(item: Item, kind: Case, words: string, object = false): Item | null {
+    if (item.cased || item.finite || item.infinitive) return null;
+    /* "Brothers" has a word of its own in the list; the ending goes on "brother". */
+    const several = item.plural || (/[^s]s$/.test(item.key) && !item.matches[0]?.pos);
+    const single = several ? englishForms(item.key).slice(1).find(isNoun) : undefined;
+    const plural = item.plural || Boolean(single);
+    const matches = (single ? english(single) : item.matches).filter(isThing).map((match) => {
+      const [latin, script] = item.some ? someOf(match.latin, match.script, kind, doubles.has(match.latin)) : data.cases[`${match.latin}|${kind}|${plural ? "pl" : "sg"}`] ?? caseOf(match.latin, match.script, kind, plural, doubles.has(match.latin));
+      const main = match.english.split(/[;,]/)[0];
+      return {
+        ...match, latin, script, audio: "", sense: "", english: object ? match.english : `${CASE_WORD[kind]} ${main}`,
+        note: `${match.latin} (${main}) with the ending for ${object ? "what something is done to" : `“${CASE_WORD[kind]}”`}`,
+      };
+    });
+    return matches.length ? { ...item, matches, source: words, cased: true, owner: false } : null;
+  }
+  function casedPronoun(word: string, kind: Case, words: string): Item | null {
+    if (!Object.hasOwn(WHOM, word)) return null;
+    // ne has no hyphen in the texts, so it is not among the counted endings.
+    const form = data.pronounCases[`${WHOM[word]}|${kind}`] ?? (WHOM[word] === "you" && kind === "give" ? data.little["to you"] : undefined);
+    if (!form) return null;
+    return { source: words, key: word, cased: true, matches: [{ latin: form[0], script: form[1], english: `${CASE_WORD[kind]} ${WHOM[word]}`, urdu: "", note: "", borrowedFrom: "", audio: "", id: "", pos: "pron." }] };
+  }
+  /** "In my brother's house" → kaná ílumná uráŧí: the ending goes on the last word. */
+  function placeCases(items: Item[]): Item[] {
+    const out: Item[] = [];
+    const verbOf = (at: number) => (items.slice(0, at).reverse().find((item) => item.finite || item.infinitive || item.matches[0]?.verb) ?? items.slice(at).find((item) => item.finite))?.key.replace(/^to /, "") ?? "";
+    for (let at = 0; at < items.length; at++) {
+      const item = items[at];
+      if (!item.prep) {
+        const going = item.key === "home" && GOING.has(verbOf(at)) ? cased(item, "to", item.source) : null;
+        out.push(going ?? item);
+        continue;
+      }
+      const kind: Case = item.prep === "to" && item.key === "to" && GIVING.has(verbOf(at)) ? "give" : item.prep;
+      const next = items[at + 1];
+      const after = items[at + 2];
+      /* "With her" is a person; "with her brother" is a brother. */
+      const alone = next && Object.hasOwn(WHOM, next.key) && !(after && !after.prep && (next.owner || next.key === "this" || next.key === "that") && isThing(after.matches[0]) && !after.finite);
+      let end = at + 1;
+      let done: Item | null = null;
+      if (alone) done = casedPronoun(next.key, kind, `${item.source} ${next.source}`);
+      else {
+        while (end < items.length && !items[end].prep && !items[end].finite && !COPULA.has(items[end].key) && (items[end].owner || !isThing(items[end].matches[0])) && items[end].matches.length && !items[end].matches[0].pos.startsWith("v")) end++;
+        // Someone is uráŧí, "at home", but goes uráģá, "home". The texts keep the two apart.
+        const still = item.key === "at" && /^(home|house)$/.test(items[end]?.key ?? "");
+        if (items[end]) done = cased(items[end], still ? "in" : kind, `${item.source} ${items[end].source}`);
+      }
+      // "Than yesterday": the texts have daroán.
+      const when = item.key === "#than" && !done ? items[at + 1] : undefined;
+      if (when?.matches[0]?.pos === "adv.") {
+        const [latin, script] = caseOf(when.matches[0].latin, when.matches[0].script, "from");
+        done = { ...when, cased: true, matches: [{ ...when.matches[0], latin, script, audio: "", note: `from ${when.matches[0].latin}` }] };
+        end = at + 1;
+      }
+      if (done) { out.push(...[...items.slice(at + 1, end), done].map((one) => (item.key === "#than" ? { ...one, than: true } : one))); at = end; }
+      else if (item.key === "from" && out.some((earlier) => earlier.key === "where")) {
+        const where = out.findIndex((earlier) => earlier.key === "where");
+        out[where] = { ...out[where], source: "where from", matches: english("from where") };
+      }
+      // "To" before a name or a word with no ending on record was never shown, and is not now.
+      else if (item.key !== "to") out.push({ ...item, prep: undefined });
+    }
+    return out;
+  }
+
+  const isDone = (item?: Item) => Boolean(item && (item.matches[0]?.verb || item.infinitive) && item.matches.some((match) => match.pos === "vt."));
+  const POINTING = new Set(["this", "that", "these", "those", "یہ", "وہ", "اس", "ان"].map(urduKey));
+  /**
+   * Where a noun phrase that starts here has its noun, or -1. Owners, "this" and
+   * describing words come before it.
+   */
+  function headAt(items: Item[], from: number): number {
+    for (let at = from; at < items.length; at++) {
+      const item = items[at];
+      if (item.cased || item.finite || item.infinitive || item.matches[0]?.verb || item.prep || (LINK.has(item.key) && (item.key !== "that" || item.joins)) || COPULA.has(item.key)) return -1;
+      if (isThing(item.matches[0]) && !item.owner && !POINTING.has(item.key) && !Object.hasOwn(WHOM, item.key)) return at;
+      if (!item.owner && !POINTING.has(item.key) && !/^(a\.|num\.)/.test(item.matches[0]?.pos ?? "")) return -1;
+    }
+    return -1;
+  }
+  const isCertain = (items: Item[], from: number, head: number) => items.slice(from, head + 1).some((item) => item.certain || item.owner || POINTING.has(item.key));
+  /** "A big man" → bʰallo bandaģas. The word "a" was heard on whatever came right after it. */
+  function placeSome(items: Item[]): Item[] {
+    const out = [...items];
+    items.forEach((item, from) => {
+      const head = item.some && !item.owner ? headAt(items, from) : -1;
+      if (head === -1) return;
+      for (let at = from; at < head; at++) out[at] = { ...items[at], some: true };
+      out[head] = { ...items[head], some: true };
+    });
+    return out;
+  }
+  /** After every other ending has found its noun, "a something" with none gets a plain -as. */
+  const finishSome = (items: Item[]) => items.map((item) => !item.some || item.key.startsWith("#") || item.cased || item.owner ? item : {
+    ...item,
+    matches: item.matches.map((match) => {
+      if (match.pos === "a." && Object.hasOwn(data.describing, match.latin)) {
+        const [latin, script] = data.describing[match.latin];
+        return { ...match, latin, script, audio: "", note: `${match.latin} beside “a something”` };
+      }
+      if (!isThing(match) || item.matches[0].pos === "a.") return match;
+      const [latin, script] = someOf(match.latin, match.script, undefined, doubles.has(match.latin));
+      return { ...match, latin, script, audio: "", note: `${match.latin} with the ending for “a”` };
+    }),
+  });
+  /** The owner's correction, and what the texts have: "where is" is aráŕek e. */
+  const placeWhere = (items: Item[]) => items.some((item) => item.key === "is" || item.source === "is") && !items.some((item) => item.finite)
+    ? items.map((item) => item.key === "where" || item.key === "کہاں" ? { ...item, matches: [...item.matches].sort((a, b) => Number(b.latin === "aráŕek") - Number(a.latin === "aráŕek")) } : item)
+    : items;
+  /**
+   * What something is done to takes -e when it is a certain one: "the bucket" caŕahe, "his
+   * hand" oná dúe, but "drank water" dír kuńg. That is how the texts have it, and of two
+   * joined by "and" only the last takes it (22 against 2).
+   */
+  /** "The horses came" is hullík bassur. After a number the thing stays single, and an
+      ending of its own ("in the houses") already says that there are several. */
+  function placePlurals(items: Item[]): Item[] {
+    return items.map((item, at) => {
+      const top = item.matches[0];
+      /* "Goats" has a word of its own, buzgal, a herd of them. Two goats are irá heŧ. */
+      const one = items[at - 1]?.matches[0]?.pos === "num." && /[^s]s$/.test(item.key) && !item.cased && !item.owner ? englishForms(item.key).slice(1).find(isNoun) : undefined;
+      if (one && byEnglish.has(item.key)) return { ...item, matches: english(one) };
+      if (!item.plural || item.cased || item.owner || item.of || item.some || item.finite || !top?.pos.startsWith("n.")) return item;
+      let before = at - 1;
+      while (before >= 0 && items[before].matches[0]?.pos === "a.") before--;
+      if (before >= 0 && (items[before].matches[0]?.pos === "num." || /many$/.test(items[before].key))) return item;
+      return { ...item, matches: item.matches.map((match) => {
+        // Zehzád is "children" already.
+        if (!match.pos.startsWith("n.") || !match.script || match.sense === item.key) return match;
+        const doubled = doubles.has(match.latin);
+        const latin = data.plurals[match.latin]?.[0] ?? pluralOf(match.latin, doubled);
+        const tail = latin.endsWith("ģák") ? "غَاک" : latin.endsWith("ák") && !match.latin.endsWith("á") ? `${latin.length > match.latin.length + 2 ? "\u0651" : ""}\u064eاک` : "ک";
+        const stem = latin.startsWith(match.latin) ? joinable(match.latin.slice(-1), match.script) : match.script.slice(0, -1) + (latin.endsWith("nk") ? "ن" : "");
+        return { ...match, latin, script: data.plurals[match.latin]?.[1] ?? stem + tail, audio: "", note: `more than one: from ${match.latin}` };
+      }) };
+    });
+  }
+  function placeObjects(items: Item[]): Item[] {
+    const out = [...items];
+    const mark = (at: number) => { out[at] = cased(out[at], "give", out[at].source, true) ?? out[at]; };
+    items.forEach((verb, index) => {
+      // "Love" is said with the one loved: neton mehr.
+      if (verb.key === "love" && verb.matches[0]?.verb) {
+        const one = items[index + 1];
+        const head = headAt(items, index + 1);
+        if (one && Object.hasOwn(WHOM, one.key) && !one.owner) out[index + 1] = casedPronoun(one.key, "with", one.source) ?? one;
+        else if (head !== -1) out[head] = cased(out[head], "with", out[head].source) ?? out[head];
+        return;
+      }
+      if (!isDone(verb)) return;
+      let from = index + 1;
+      // "Gave me the bread": me has its own form already.
+      if (items[from] && (Object.hasOwn(WHOM, items[from].key) && !items[from].owner && headAt(items, from + 1) !== -1 && items[from].key !== "this" && items[from].key !== "that")) from++;
+      const first = headAt(items, from);
+      const pointed = items[index + 1];
+      if (first === -1 && pointed && ["this", "that", "it"].includes(pointed.key) && !pointed.joins) {
+        out[index + 1] = casedPronoun(pointed.key, "give", pointed.source) ?? pointed;
+        const [match] = out[index + 1].matches;
+        out[index + 1].matches = [{ ...match, english: pointed.key }];
+      }
+      // "I know the king came": he is the doer of the next verb.
+      if (first === -1 || items[first + 1]?.finite || COPULA.has(items[first + 1]?.key ?? "")) return;
+      const second = headAt(items, first + 1);
+      // "Gave the king water": the first is the one it is given to.
+      if (second !== -1 && GIVING.has(verb.key.replace(/^to /, ""))) {
+        mark(first);
+        if (isCertain(items, first + 1, second)) mark(second);
+        return;
+      }
+      let last = first;
+      let certain = isCertain(items, from, first);
+      while (items[last + 1]?.key === "and") {
+        const next = headAt(items, last + 2);
+        // "Took the horse and the king came" has a verb after the second: another sentence.
+        if (next === -1 || items[next + 1]?.finite || COPULA.has(items[next + 1]?.key ?? "")) break;
+        certain = isCertain(items, last + 2, next);
+        last = next;
+      }
+      if (certain) mark(last);
+    });
+    return out;
   }
 
   /** "The name of my brother" → my brother's name: the owner goes first. */
   function resolveOf(items: Item[]): Item[] {
     const out = [...items];
-    const stops = (item: Item) => Boolean(item.of) || COPULA.has(item.key) || BREAK.has(item.key) || QUESTION.has(item.key) || Boolean(item.matches[0]?.pos.startsWith("v"));
+    const stops = (item: Item) => Boolean(item.of || item.prep) || COPULA.has(item.key) || BREAK.has(item.key) || QUESTION.has(item.key) || Boolean(item.matches[0]?.pos.startsWith("v"));
     for (let at = out.length - 1; at >= 0; at--) {
       if (!out[at].of) continue;
       let end = at + 1;
@@ -341,46 +986,226 @@ export function createTranslator(data: TranslatorData) {
     const [left, right] = [items.slice(0, at), items.slice(at + 1)];
     return left.some((item) => QUESTION.has(item.key)) ? [...right, ...left, items[at]] : [...left, ...right, items[at]];
   }
+  /** "Where are you going" → ní aráŕe kása: who it is about comes before what is asked. */
+  function askInPlace(items: Item[]): Item[] {
+    const verb = items.findIndex((item) => item.finite);
+    if (verb < 2 || !QUESTION.has(items[0].key) || items[0].key === "who") return items;
+    const doer = items.findIndex((item, at) => at > 0 && at < verb && Object.hasOwn(SUBJECT_PERSON, item.key) && !item.owner && !item.cased);
+    const from = doer !== -1 ? doer : items.findIndex((item, at) => at > 0 && at < verb && (item.owner || isThing(item.matches[0])));
+    const to = doer !== -1 ? doer : from === -1 ? -1 : headAt(items, from);
+    return to === -1 ? items : [...items.slice(from, to + 1), ...items.slice(0, from), ...items.slice(to + 1)];
+  }
+  /**
+   * The verb goes last in a statement: ní ode xanissa. The owner's rule, and what the
+   * texts do 256 times against 40. "To go" stands before the verb it hangs on: hinińg xuáva.
+   *
+   * Each clause keeps its own verb. When a sentence has a verb whose part in it is not
+   * understood, nothing is moved: a wrong order would be worse than the English one.
+   */
+  function verbLast(items: Item[]): Item[] {
+    const unread = (item: Item) => !item.finite && !item.infinitive && Boolean(item.matches[0]?.pos.startsWith("v"));
+    if (!items.some((item) => item.finite) || items.some((item, at) => unread(item) || (item.key === "who" && at > 0))) return items;
+    const heads = items.flatMap((item, at) => item.finite || COPULA.has(item.key) ? [at] : []);
+    const cuts = heads.slice(1).map((next, index) => {
+      for (let at = next - 1; at > heads[index]; at--) if (LINK.has(items[at].key) || SUBJECT.has(items[at].key)) {
+        // "And I came": the clause starts at the link, not at the subject after it.
+        return LINK.has(items[at - 1]?.key) && at - 1 > heads[index] ? at - 1 : at;
+      }
+      return -1;
+    });
+    if (cuts.includes(-1)) return items;
+    return [0, ...cuts].flatMap((from, index) => {
+      const clause = items.slice(from, cuts[index] ?? items.length);
+      const verb = clause.find((item) => item.finite);
+      // "Because he was sick": here it is "was" that goes last.
+      if (!verb) return LINK.has(clause[0]?.key) ? [clause[0], ...placeCopula(clause.slice(1))] : placeCopula(clause);
+      const rest = clause.filter((item) => item !== verb);
+      const to = rest.findIndex((item) => item.infinitive);
+      return to === -1 ? [...rest, verb] : [...rest.slice(0, to), ...rest.slice(to + 1), rest[to], verb];
+    });
+  }
+  const DOER_AS_WHOM: Record<string, string> = { I: "me", he: "him", she: "him", it: "it", we: "us", they: "them", you: "you", who: "who" };
+  /** The words from the start of a clause up to `at` that name the one it is about. */
+  function doerOf(items: Item[], at: number): { from: number; head: number } | null {
+    let from = at;
+    while (from > 0 && !LINK.has(items[from - 1].key) && !QUESTION.has(items[from - 1].key) && !items[from - 1].finite) from--;
+    for (let index = from; index < at; index++) if (Object.hasOwn(DOER_AS_WHOM, items[index].key) && !items[index].owner) return { from: index, head: index };
+    const head = headAt(items, from);
+    return head === -1 || head >= at ? null : { from, head };
+  }
+  /** "I must go" is said of me: kane hinoí e. */
+  function placeMust(items: Item[]): Item[] {
+    const out = [...items];
+    items.forEach((item, at) => {
+      const doer = item.must ? doerOf(items, at) : null;
+      if (!doer) return;
+      const who = items[doer.head];
+      out[doer.head] = (Object.hasOwn(DOER_AS_WHOM, who.key) ? casedPronoun(DOER_AS_WHOM[who.key], "give", who.source) : cased(who, "give", who.source, true)) ?? who;
+    });
+    return out;
+  }
+  /** "Have": kanto urás are, kane ílumas are. */
+  function placeHave(items: Item[]): Item[] {
+    const at = items.findIndex((item) => item.have);
+    if (at === -1) return items;
+    const { past, not } = items[at].have!;
+    const doer = doerOf(items, at);
+    /* "What do you have": what stands in front, and is the thing. */
+    const what = items.findIndex((item, index) => index < at && item.key === "what");
+    const thing = headAt(items, at + 1) === -1 ? what : headAt(items, at + 1);
+    if (!doer || thing === -1) return items;
+    const who = items[doer.head];
+    const single = [items[thing].key, ...englishForms(items[thing].key)];
+    const several = items[thing].plural || items.slice(at + 1, thing).some((item) => item.matches[0]?.pos === "num." && item.key !== "one");
+    const mine = single.some((word) => BODY.has(word));
+    const way: Case = single.some((word) => TO_ONE.has(word)) ? "give" : "with";
+    const pronoun = DOER_AS_WHOM[who.key];
+    const holder = mine
+      ? (Object.hasOwn(OWNER_OF, who.key) && little(OWNER_OF[who.key]).length ? { ...who, owner: true, matches: little(OWNER_OF[who.key]) } : owned(who, "'s"))
+      : pronoun ? casedPronoun(pronoun, way, who.source) : cased(who, way, who.source, way === "give");
+    const is = mine ? (not ? (past ? "was not" : "is not") : past ? (several ? "were" : "was") : several ? "are" : "is")
+      : not ? (past ? "there was not" : "is not") : past ? "there was" : "there is";
+    if (!holder) return items;
+    let end = Math.max(thing, at) + 1;
+    // "A horse and a camel" is one thing had; "and he came" is another sentence.
+    while (end < items.length && !(LINK.has(items[end].key) && items.slice(end).some((item) => item.finite || COPULA.has(item.key)))) end++;
+    const close: Item = { source: items[at].source, key: "has", matches: little(is).map((match) => ({ ...match, note: "Brahui says “I have” as “with me is” or “to me is”" })) };
+    const before = items.slice(0, doer.head).filter((_, index) => index !== thing);
+    const things = thing === what ? [items[what], ...items.slice(at + 1, end)] : items.slice(at + 1, end);
+    return [...before, { ...holder, cased: true }, ...things, close, ...items.slice(end)];
+  }
+
   /** "You are" is us and "we are" is un, not the o of "they are". */
   function agree(items: Item[]): Item[] {
-    const subject = items.find((item) => ["you", "we", "آپ", "تم", "تو", "ہم"].includes(item.key));
-    return items.map((item) => item.key !== "are" || !subject ? item
-      : { ...item, matches: little(["we", "ہم"].includes(subject.key) ? "are we" : "are you") });
+    const out: Item[] = [];
+    items.forEach((item, index) => {
+      // "Not" beside "is" is part of it: affuŧ, "I am not".
+      const beside = items[index - 1] && COPULA.has(items[index - 1].key) ? items[index - 1] : items[index + 1] && COPULA.has(items[index + 1].key) ? items[index + 1] : undefined;
+      if ((item.key === "not" || item.key === "نہیں") && beside) return;
+      if (!COPULA.has(item.key)) { out.push(item); return; }
+      const form = COPULA_FORMS[copulaName(items, item)];
+      const found = form ? little(form) : [];
+      /* The texts have no "I was not". Better a gap than "he was not" in its place. */
+      out.push(found.length ? { ...item, matches: found } : denied(items, item) ? { ...item, source: / not$/.test(item.source) ? item.source : `${item.source} not`, matches: [] } : item);
+    });
+    return out;
+  }
+  const denied = (items: Item[], item: Item) => / not$/.test(item.key) || [items[items.indexOf(item) - 1], items[items.indexOf(item) + 1]].some((other) => other?.key === "not" || other?.key === "نہیں");
+  function copulaName(items: Item[], item: Item): string {
+    const at = items.indexOf(item);
+    const past = /was|were|تھا|تھی|تھے|تھیں/.test(item.source);
+    const near = [...items.slice(0, at).reverse(), ...items.slice(at + 1)].find((other) => Object.hasOwn(SUBJECT_PERSON, other.key) && !other.owner && !other.cased);
+    const many = item.key === "are" || item.key === "were" || item.key === "are not" || item.key === "were not" || /تھے|تھیں/.test(item.source);
+    const who = near && !(SUBJECT_PERSON[near.key] === "3SG" && many) ? SUBJECT_PERSON[near.key] : item.key === "am" ? "1SG" : item.key === "are you" ? "2SG" : many ? "3PL" : "3SG";
+    return `${past ? "PST" : "PRS"}${denied(items, item) ? " not" : ""} ${who}`;
   }
 
   function translate(text: string, direction: Direction): Translation {
     const words: WordResult[] = [];
     /* One sentence at a time: where "is" goes and who owns what stop at a full stop. */
     for (const [, body, mark] of text.slice(0, 2000).matchAll(/([^.!?۔؟\n]+)([.!?۔؟]*)/g)) {
-      const part = sentence(body, direction);
+      const part = sentence(body, direction, /[?؟]/.test(mark));
       if (part.length) part[part.length - 1].stop = /[?؟]/.test(mark) ? "?" : mark ? "." : "";
       words.push(...part);
     }
     return { words, missing: [...new Set(words.filter((word) => !word.matches.length).map((word) => word.source))], phrases: similar(direction, text, words) };
   }
 
-  function sentence(text: string, direction: Direction): WordResult[] {
+  function sentence(text: string, direction: Direction, asked = false): WordResult[] {
     const clean = text.replace(/[,;:"“”()،؛]/g, " ").replace(/\s+/g, " ").trim();
     if (!clean) return [];
+    const saying = direction === "brh" ? undefined : sayingOf.get(sayingKey(clean, direction));
+    if (saying) {
+      // A single word, "goodbye", also shows what the dictionary has for it.
+      const more = clean.includes(" ") ? [] : (direction === "en" ? english(clean.toLowerCase()) : urdu(urduKey(clean))).filter((match) => !saying.some((first) => first.latin === match.latin));
+      return [{ source: clean, matches: [...saying, ...more].slice(0, 6) }];
+    }
     let normal = clean;
     const names = new Map(direction === "en" ? (clean.match(/(?<=\s)[A-Z][a-z]+/g) ?? []).map((name) => [name.toLowerCase(), name]) : []);
     if (direction === "en") {
-      normal = clean.toLowerCase().replace(/[’`]/g, "'")
+      normal = expandContractions(clean.toLowerCase().replace(/[’`]/g, "'"))
         .replace(/\b(what|who|where|how|when|why|it|that|this|he|she|there|here)'s\b/g, "$1 is")
         .replace(/\bi'm\b/g, "i am").replace(/\b(you|we|they)'re\b/g, "$1 are").replace(/\bisn't\b/g, "is not")
         .replace(/\b(?:my|your|his|her|its|our|their) own\b/g, "own")
         .replace(/s'(?= |$)/g, "s 's").replace(/(\w)'s\b/g, "$1 's");
     } else if (direction === "ur") {
       normal = urduKey(clean);
+      for (const [pattern, word] of URDU_TO_WHOM) normal = normal.replace(pattern, word);
+      for (const [pattern, word] of URDU_WITH_FOR) normal = normal.replace(pattern, word);
+      /* میرے پاس گھر ہے: "with me a house is". Without ہے at the end, پاس is only "near". */
+      if (/(ہے|ہیں|تھا|تھی|تھے|تھیں)$/.test(normal)) for (const [pattern, word] of URDU_HAVE) normal = normal.replace(pattern, word);
+      normal = normal.replace(/ +/g, " ").trim();
       for (const [pattern, key] of URDU_OWNER) {
         normal = normal.replace(pattern, (whole, offset: number, all: string) =>
           URDU_NOT_OWNED.has(all.slice(offset + whole.length).trim().split(" ")[0]) ? whole : `${key}|${whole.replace(/ /g, "_")}`);
       }
     }
-    const tokens = normal.split(" ").slice(0, 60);
-    const look = direction === "en" ? english : direction === "ur" ? urdu : brahui;
+    const plain = normal.split(" ").slice(0, 60);
+    const tokens = direction === "en" ? compareEnglish(plain, (word) => names.has(word)) : direction === "ur" ? compareUrdu(plain) : plain;
+    const known = direction === "en" ? english : direction === "ur" ? urdu : brahui;
+    const look = (chunk: string) => compared(chunk) ?? (/#.* | #/.test(chunk) ? [] : known(chunk));
     let items: Item[] = [];
+    let certain = false;
+    let some = false;
+    if (direction === "en" && tokens[0] === "please") tokens.shift();
+    const isPlural = (word: string) => word === "people" || IRREGULAR_PLURAL.has(word) || (/[^s]s$/.test(word) && englishForms(word).slice(1).some(isNoun));
+    const verbs = direction !== "en" ? [] : readEnglishVerbs(tokens, { isVerb: (base) => verbHits(base).length > 0, isNoun: (word) => names.has(word) || isNoun(word), isPlural,
+      isDoneTo: (base) => verbHits(base).some(({ entry }) => entry[2] === "vt."), isKnown: (word) => byEnglish.has(word),
+      isDescribing: (word) => (byEnglish.get(word) ?? []).some(({ entry }) => entry[2] === "a.") });
+    const read: UrduSentence = direction !== "ur" ? { verbs: [], subjects: [], they: [], should: [], silent: [] }
+      : readUrduVerbs(tokens, { isVerb: (infinitive) => urduVerbHits(infinitive).length > 0, isNoun: isUrduNoun });
     for (let at = 0; at < tokens.length;) {
+      const done = read.verbs.find((item) => item.at === at);
+      if (done) {
+        /* شہر جاتا ہوں: the place needs its ending, unless it is what does the going. */
+        const place = items[items.length - 1];
+        if (place && GOING.has(done.infinitive) && items.length > 1 && place.matches[0]?.english.split(/[;,]/).some((sense) => PLACE.test(sense.trim()))) items[items.length - 1] = cased(place, "to", place.source) ?? place;
+        /* میری کتاب پڑھی، یہ کتاب پڑھی: a certain thing, just before the verb. Urdu marks the
+           others itself, with کو. It has to be clear that somebody else is the doer. */
+        const heads = items.length - 1;
+        const command = done.tags[0].endsWith("IMP");
+        const doers = items.map((item) => Boolean(item.doer)).lastIndexOf(true);
+        if (heads > doers && (doers !== -1 || command) && conjugated(urduVerbHits(done.infinitive), done.tags).some((match) => match.pos === "vt.")
+          && headAt(items, heads) === heads && heads > 0 && heads - 1 > doers && (items[heads - 1].owner || POINTING.has(items[heads - 1].key))) items[heads] = cased(items[heads], "give", items[heads].source, true) ?? items[heads];
+        items.push({ source: tokens.slice(at, at + done.size).join(" "), key: done.infinitive, matches: conjugated(urduVerbHits(done.infinitive), done.tags, done) });
+        at += done.size;
+        continue;
+      }
+      if (read.silent.includes(at)) { at++; continue; }
+      if (read.should.includes(at)) {
+        // مجھے جانا چاہیے: í káv. After a noun it is only کو that goes.
+        const who = { مجھے: "I", تمہیں: "you", تجھے: "you", اسے: "he", ہمیں: "we", انہیں: "they" }[tokens[at]];
+        if (who) items.push({ source: tokens[at], key: who, matches: english(who === "I" ? "i" : who), doer: true });
+        at++; continue;
+      }
+      /* کل is yesterday or tomorrow, and only the verb says which. "کھانا کھاتا ہوں" is food. */
+      const next = read.verbs.find((item) => item.at > at);
+      const twin = tokens[at] === "کل" && next && /(PST|PRF|IPF|PLPF)/.test(next.tags[0]) ? "yesterday"
+        : tokens[at] === "کھانا" && next?.at === at + 1 && next.infinitive === "کھانا" ? "food"
+          : tokens[at] === "تو" && at > 0 && read.verbs.length ? "then (after if)" : "";
+      if (twin) { items.push({ source: tokens[at], key: twin, matches: english(twin) }); at++; continue; }
+      if (read.they.includes(at)) { items.push({ source: tokens[at], key: "they", matches: english("they") }); at++; continue; }
+      /* "I have a house", "I don't have a house". "Has gone" and "have to go" were read already. */
+      if (direction === "en") {
+        const helped = /^(do|does|did)$/.test(tokens[at]) ? (tokens[at + 1] === "not" ? 2 : 1) : 0;
+        const has = at + helped;
+        const free = !verbs.some((item) => has >= item.at && has < item.at + item.size);
+        const asks = helped === 1 && !tokens.slice(0, at).some((word) => !QUESTION.has(word)) ? tokens.findIndex((word, index) => index > at + 1 && word === "have") : -1;
+        if (free && /^(have|has|had)$/.test(tokens[has] ?? "") && (tokens[has + 1] || tokens.includes("what")) && (items.length || helped)) {
+          const none = tokens[has + 1] === "no";
+          items.push({ source: tokens.slice(at, has + 1).join(" "), key: "have", matches: [], have: { past: tokens[at] === "did" || tokens[has] === "had" || tokens[0] === "did", not: helped === 2 || none } });
+          at = has + 1 + Number(none);
+          continue;
+        }
+        if (asks > 0 && !verbs.length) { at++; continue; }
+      }
+      const verb = verbs.find((item) => item.at === at);
+      if (verb) {
+        const source = tokens.slice(at, at + verb.size).join(" ");
+        if (verb.base) items.push({ source, key: verb.base, matches: conjugated(verbHits(verb.base), verb.tags, verb), must: Boolean(verb.must), finite: true });
+        at += verb.size;
+        continue;
+      }
       const token = tokens[at];
       const before = items[items.length - 1];
       if (direction === "en" && token === "'s") { if (before) items[items.length - 1] = owned(before, "'s"); at++; continue; }
@@ -388,7 +1213,9 @@ export function createTranslator(data: TranslatorData) {
         if (before && !URDU_NOT_OWNED.has(tokens[at + 1]) && !URDU_PLACE.has(before.key)) items[items.length - 1] = owned(before, ` ${token}`);
         at++; continue;
       }
-      let size = Math.min(5, tokens.length - at);
+      // A phrase may not swallow the verb that follows it.
+      const upTo = direction === "en" && token === "to" && Object.hasOwn(WHOM, tokens[at + 1] ?? "") ? 1 : 5;
+      let size = Math.min(upTo, tokens.length - at, ...[...verbs, ...read.verbs].filter((item) => item.at > at).map((item) => item.at - at));
       let matches: Match[] = [];
       for (; size > 0; size--) {
         /* "I am", "you are" and "are you" are single words in the dictionary (uŧ, us),
@@ -397,12 +1224,26 @@ export function createTranslator(data: TranslatorData) {
         matches = look(tokens.slice(at, at + size).join(" "));
         /* میں is "I" at the start of a sentence and "in" after a noun. */
         const filler = size === 1 && tokens.length > 1 &&
-          (direction === "en" ? ENGLISH_SKIP.has(token) || token === "of" : direction === "ur" && URDU_SKIP.has(token) && !(token === "میں" && at === 0));
+          (direction === "en" ? ENGLISH_SKIP.has(token) || token === "of" : direction === "ur" && URDU_SKIP.has(token) && !(token === "میں" && (at === 0 || read.subjects.includes(at))));
         if (filler) { size = -1; break; }
         if (matches.length) break;
       }
+      const kind = direction === "en" && Object.hasOwn(PREPOSITION, token) && size < 2 && (at + 1 < tokens.length || (token === "from" && tokens.includes("where"))) ? PREPOSITION[token]
+        : direction === "ur" && Object.hasOwn(URDU_POST, token) && size < 2 && !read.subjects.includes(at) ? URDU_POST[token] : undefined;
+      if (kind && direction === "en") { items.push({ source: token.replace(/^#/, ""), key: token, matches, prep: kind }); at++; continue; }
+      if (kind && before && !["پہلے", "زیادہ", "کم", "بعد"].includes(tokens[at + 1])) {
+        const later = read.verbs.find((item) => item.at > at);
+        /* مجھ سے کہو is "tell me", with the ending for the one who is told. */
+        const ending = token === "سے" && later && GIVING.has(later.infinitive) ? "give" : kind;
+        const words = `${before.source} ${token.replace(/^(ساتھ|لیے|پاس)_$/, "کے $1")}`;
+        const done = Object.hasOwn(WHOM, before.key) ? casedPronoun(before.key, ending, words) : cased(before, ending, words);
+        if (done) { items[items.length - 1] = done; at++; continue; }
+      }
       if (size === -1) {
         if (direction === "en" && token === "of") items.push({ source: "of", key: "of", matches: [], of: true });
+        if (direction === "en" && token === "the") certain = true;
+        if (direction === "en" && (token === "a" || token === "an")) some = true;
+        if (direction === "ur" && token === "نے" && before) before.doer = true;
         at++; continue;
       }
       const step = Math.max(1, size);
@@ -413,13 +1254,17 @@ export function createTranslator(data: TranslatorData) {
       }
       const source = direction === "en" && chunk === "i" ? "I" : direction === "ur" && chunk.startsWith("@") ? chunk.split("|")[1].replace(/_/g, " ") : chunk;
       items.push({
-        source, matches,
+        source: source.replace(/^#/, ""), matches, certain, some, doer: read.subjects.includes(at),
+        infinitive: direction === "en" && (tokens[at - 1] === "to" || token === "to") && Boolean(matches[0]?.pos.startsWith("v")),
         key: direction === "ur" ? URDU_LITTLE[chunk] ?? chunk : source === "were" ? "are" : source,
         owner: direction === "en" ? Object.hasOwn(ENGLISH_OWNER, chunk) : chunk.startsWith("@"),
         plural: direction === "en"
           ? IRREGULAR_PLURAL.has(chunk) || (/[^s]s$/.test(chunk) && !byEnglish.has(chunk))
-          : direction === "ur" && /(وں|یاں|یں)$/.test(chunk) && !byUrdu.has(chunk),
+          : direction === "ur" && /(وں|یاں|یں)$/.test(chunk) && !byUrdu.has(chunk) && !byChecked.has(chunk),
       });
+      certain = false;
+      // ایک is asi, "one", and the thing after it is "a something" too.
+      some = direction === "ur" && (token === "ایک" || (some && matches[0]?.pos === "a."));
       at += step;
     }
     if (direction === "en") {
@@ -429,8 +1274,26 @@ export function createTranslator(data: TranslatorData) {
         const alone = item.key === "her" && index > 0 && !COPULA.has(items[index - 1].key) && (!after || BREAK.has(after.key) || after.of);
         return alone ? { ...item, owner: false, key: "him", matches: little("him").map((match) => ({ ...match, english: "her" })) } : item;
       });
-      items = placeCopula(agree(resolveOf(items)));
-    } else if (direction === "ur") items = agree(items);
+      const acts = (item?: Item) => Boolean(item && (item.finite || item.infinitive || item.matches[0]?.verb));
+      items = items.map((item, index) => {
+        // "I saw you": ne. The texts never have ní for the one something is done to.
+        if (item.key === "you" && acts(items[index - 1]) && !items[index + 1]?.finite) return { ...item, matches: little("to you") };
+        // "I know that he came": ki. "I saw that king" has no second verb, and keeps its that.
+        const joins = item.key === "that" && items[index - 1]?.finite && items.slice(index + 2).some((later) => later.finite || COPULA.has(later.key));
+        return joins ? { ...item, joins: true, matches: little("that (joins two sentences)") } : item;
+      });
+      items = placeWhere(placeCopula(agree(finishSome(placeHave(placeMust(placePlurals(placeObjects(placeDescribing(placeThan(placeCases(resolveOf(placeSome(items))))))))))))); 
+      /* "When he came I slept" asks nothing; "when did he come" has its helper next. */
+      const question = asked || ASKS.has(tokens[0]) || (QUESTION.has(tokens[0]) && (tokens[0] !== "when" || ASKS.has(tokens[1])));
+      /* The owner put the verb last in questions and commands too, and the texts agree: the
+         question word stands after the doer or right before the verb 17 times, first twice. */
+      items = verbLast(question ? askInPlace(items) : items);
+    } else if (direction === "ur") {
+      items = placeWhere(agree(finishSome(placePlurals(placeDescribing(placeThan(items))))));
+      // What one has "is there": kanto urás are.
+      if (tokens.includes("پاس_")) items = items.map((item) => !COPULA.has(item.key) || (denied(items, item) && !/تھ/.test(item.source)) ? item
+        : { ...item, matches: little(/تھ/.test(item.source) ? (denied(items, item) ? "there was not" : "there was") : "there is") });
+    }
     else if (items.length > 1) {
       /* e is "and" between words and "is" at the end of a sentence; o, as likewise. */
       const last = items[items.length - 1];

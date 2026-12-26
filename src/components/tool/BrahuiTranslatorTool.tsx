@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import BrahuiOtherLanguages from "@/components/tool/BrahuiOtherLanguages";
 import CopyButton from "@/components/tool/CopyButton";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -102,7 +103,9 @@ export default function BrahuiTranslatorTool() {
     };
   });
   const complete = lines.filter((item) => item.latin);
-  const hasVerb = several && toBrahui && found.some((pick) => pick.pos.startsWith("v"));
+  const hasForm = several && found.some((pick) => pick.verb === "attested");
+  const hasRule = several && toBrahui && found.some((pick) => pick.verb === "rule");
+  const plainVerbs = several && toBrahui ? [...new Set(found.filter((pick) => pick.verb === "dictionary").map((pick) => pick.latin))] : [];
   const copy = complete.map((item) => [item.latin, item.script].filter(Boolean).join("\n")).join("\n");
 
   return (
@@ -187,7 +190,7 @@ export default function BrahuiTranslatorTool() {
                     {several && complete.length ? (
                       <p className="text-sm leading-6 text-[var(--muted-foreground)]">
                         {toBrahui
-                          ? `Ownership and “is” are placed as Brahui does it. Other endings are not added${hasVerb ? ", and verbs are in their dictionary form" : ""}, so ask a speaker before you rely on a sentence.`
+                          ? `Ownership and “is” are placed as Brahui does it. ${hasForm ? "Verb forms come from Brahui texts and a Brahui speaker. " : ""}${hasRule ? "Some verb forms are made with Brahui’s regular endings, because we have not found them in a text yet; open the word to see which. " : ""}${plainVerbs.length ? `${plainVerbs.join(" and ")} ${plainVerbs.length > 1 ? "are" : "is"} in the dictionary form, because the form needed here is not known yet. ` : ""}${direction === "ur" ? "Words keep their Urdu order" : "The verb goes last, and other words mostly keep their English order"}, so ask a speaker before you rely on a sentence.`
                           : "This is word by word. Word order is not changed."}
                       </p>
                     ) : null}
@@ -239,6 +242,7 @@ export default function BrahuiTranslatorTool() {
               </li>
             ) : null)}
           </ul>
+          {result.words.length === 1 ? <BrahuiOtherLanguages matches={result.words[0].matches} /> : null}
           {result.phrases.length ? (
             <section aria-label="Published sentences">
               <h2 className="text-base font-semibold text-[var(--ink-900)]">In real sentences</h2>

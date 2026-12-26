@@ -7,6 +7,10 @@ import { parseBrahuiEntries } from "../src/lib/data/brahui-lexicon.ts";
 import { buildTranslatorData, loadBrahuiEngine, readGloss } from "../src/lib/data/brahui-translator-data.ts";
 import { parseUrduMeanings } from "../src/lib/data/brahui-urdu.ts";
 import { createTranslator, latinKey, possessiveOf, scriptKey } from "../src/lib/tools/brahui-translate.ts";
+import { withQaf } from "../src/lib/data/brahui-two-spellings.ts";
+
+// Xalk "home, village" is written with qaf, by the owner, and so are its endings.
+const spelled = (entry, script) => (entry[7].startsWith("w-xalk") && /خَلق/.test(entry[1]) ? withQaf(script) : script);
 
 const root = path.resolve(import.meta.dirname, "..");
 const app = path.join(root, "public/brahui");
@@ -80,8 +84,8 @@ test("possession: ná is your, ní is only ever you", () => {
 test("you, her and of are not turned into owners when nobody owns anything", () => {
   assert.equal(first("آپ", "ur")[0], "ní");
   assert.equal(first("you", "en")[0], "ní");
-  assert.equal(first("آپ کے لیے", "ur")[0], "ní");
-  assert.equal(said("I see her", "en"), "í xanińg ode");
+  assert.equal(first("آپ کے لیے", "ur")[0], "nekin", "for you, not your");
+  assert.equal(said("I see her", "en"), "í ode xaniva");
   assert.equal(said("some of the water", "en"), "mana dír");
   assert.doesNotMatch(said("گھر کے اوپر کے کمرے", "ur"), /zí(a)?ná/);
 });
@@ -99,7 +103,7 @@ test("the owner's ending is written as the app's own engine writes it", () => {
   for (const entry of data.entries.filter((item) => item[2].startsWith("n"))) {
     for (const plural of [false, true]) {
       const [latin, script] = possessiveOf(entry[0], entry[1], plural);
-      assert.equal(script, engine.line(latin, { sukun: false }), latin);
+      assert.equal(script, spelled(entry, engine.line(latin, { sukun: false })), latin);
     }
   }
 });
@@ -113,8 +117,8 @@ test("the rule for -ná and -aná agrees with the published texts", () => {
 });
 
 test("is comes last and agrees with who it is about", () => {
-  assert.equal(said("where is your house", "en"), "ná urá aráŕe e");
-  assert.equal(said("I am a shepherd", "en"), "í şohán uŧ");
+  assert.equal(said("where is your house", "en"), "ná urá aráŕek e");
+  assert.equal(said("I am a shepherd", "en"), "í şohánas uŧ");
   assert.equal(said("you are my brother", "en"), "ní kaná ílum us");
   assert.equal(said("we are happy", "en"), "nan cúr un");
   assert.equal(said("who are you", "en"), "ní der us");

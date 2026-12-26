@@ -21,6 +21,7 @@ those|وہ,ان
 these|یہ,ان
 I|میں
 you|تم,آپ,تو
+shirt|قمیض,قمیص
 king|بادشاہ
 owner|مالک
 bridegroom|دولہا,دلہا
@@ -596,6 +597,7 @@ dear|پیارا,پیاری
 to drop|گرانا
 to come out|نکلنا,باہر آنا
 kingdom|سلطنت,بادشاہت
+fever|بخار
 giant|دیو
 corner|کونا,کونہ
 gate|پھاٹک
@@ -867,4 +869,20 @@ export function parseUrduMeanings(source: string = urduMeanings): UrduMeaning[] 
       const [sense, headword] = english.split("=");
       return { sense, headword, urdu: urdu.split(",").map((word) => word.trim()) };
     });
+}
+
+/** An Urdu meaning the owner, a Brahui speaker, has checked for one Brahui word. */
+export type CheckedUrdu = { id: string; headword: string; urdu: string[] };
+
+/*
+  The studio keeps these in brahui-studio/data/decisions.json beside the word
+  verdicts, under "u:" and the word's id. They belong to a Brahui word, not to an
+  English meaning, so they are more exact than the list above and replace it.
+*/
+export function readCheckedUrdu(decisions: Record<string, { v?: string; b?: string; u?: string }>): CheckedUrdu[] {
+  return Object.entries(decisions).flatMap(([key, { v, b, u }]) => {
+    if (!key.startsWith("u:") || (v !== "correct" && v !== "change") || !b) return [];
+    const urdu = [...new Set((u ?? "").split(/[،,؛;]/).map((word) => word.trim()).filter((word) => /[\u0600-\u06ff]/.test(word)))];
+    return urdu.length ? [{ id: key.slice(2), headword: b, urdu }] : [];
+  });
 }

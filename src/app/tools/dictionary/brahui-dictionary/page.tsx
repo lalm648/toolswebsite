@@ -3,8 +3,10 @@ import path from "node:path";
 import type { Metadata } from "next";
 import BrahuiDictionaryTool from "@/components/tool/BrahuiDictionaryTool";
 import BrahuiWordIndex from "@/components/tool/BrahuiWordIndex";
+import BrahuiWordLinks from "@/components/tool/BrahuiWordLinks";
 import ToolShell from "@/components/tool/ToolShell";
 import { groupByLetter, parseBrahuiEntries } from "@/lib/data/brahui-lexicon";
+import { readWordPages } from "@/lib/data/brahui-source";
 import { buildToolMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildToolMetadata("brahui-dictionary");
@@ -30,7 +32,7 @@ export default function BrahuiDictionaryPage() {
       /* After the editorial section, not straight after the workbench: 20,480
          words of vocabulary between the H1 and the prose left the page's only
          unique writing below a wall of list. */
-      afterContent={<BrahuiWordIndex groups={wordGroups} />}
+      afterContent={<><BrahuiWordLinks pages={readWordPages()} /><BrahuiWordIndex groups={wordGroups} /></>}
     >
       <BrahuiDictionaryTool />
     </ToolShell>

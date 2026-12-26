@@ -211,7 +211,7 @@ test("the word list renders after the editorial content, not before it", () => {
     after the intro, use cases, how-to and FAQ. The words stay in this page's HTML
     either way — only the order changes.
   */
-  assert.match(page, /afterContent=\{<BrahuiWordIndex/);
+  assert.match(page, /afterContent=\{[^}]*(\{[^}]*\}[^}]*)*<BrahuiWordIndex/);
   assert.doesNotMatch(page, /afterWorkbench=/, "the list must not precede the prose");
 
   assert.match(shell, /afterContent\?: ReactNode/, "the slot must be optional");
