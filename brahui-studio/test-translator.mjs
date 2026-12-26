@@ -14,3 +14,9 @@ test('the page and the answer are served by the studio, and a mark on a sentence
     assert.equal((await post('/api/translate',{text:'a '.repeat(400),direction:'en'})).status,400);
     await post('/api/decisions',{'g:t:en:we eat':{v:'right',a:'',q:'nan kunena',t:1}});assert.equal((await(await fetch(U+'/api/state')).json()).decisions['g:t:en:we eat'].v,'right');
   }finally{sv.kill()}});
+test('the page stands on its own: every control has a name, and nothing is fetched from elsewhere',async()=>{const{readFile}=await import('node:fs/promises'),read=f=>readFile(path.join(import.meta.dirname,f),'utf8');
+  const[html,css,js]=await Promise.all(['translator.html','translator.css','translator-page.js'].map(read));
+  for(const f of[html,css,js])assert.doesNotMatch(f,/https?:\/\//);
+  for(const[,open,inner]of html.matchAll(/<button([^>]*)>([\s\S]*?)<\/button>/g))assert.ok(/aria-label="[^"]+"/.test(open)||inner.replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]+>/g,'').trim(),open);
+  const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));for(const[,id]of js.matchAll(/\$\('#([a-z]+)'\)/g))assert.ok(ids.has(id),`#${id} is on the page`);
+  for(const[,id]of(html+js).matchAll(/#(i-[a-z]+)"/g))assert.ok(ids.has(id),`${id} is drawn`)});

@@ -355,7 +355,8 @@ export function readBack(words: WordResult[], asked: boolean, forward: (text: st
     for (const [key, direction, text] of [["urdu", "ur", toUrdu(parts, asked)], ["urdu", "ur", toUrdu(parts, asked, true)], ["english", "en", toEnglish(parts, asked)]] as const) {
       if (out[key] || !text || tried.has(text)) continue;
       tried.add(text);
-      const came = forward(text, direction);
+      // That it is asked is told apart from the words, so the mark is not one of them.
+      const came = forward(text.replace(/[?؟]$/, ""), direction);
       if (same(latin, came) || (hidden && same(`${hidden} ${latin}`, came))) out[key] = text.replace(/[?؟]$/, "");
     }
     if (out.urdu && out.english) break;

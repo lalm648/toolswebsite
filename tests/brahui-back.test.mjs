@@ -125,3 +125,11 @@ test("the new Urdu does not take the place of what was right in a sentence", () 
   assert.deepEqual(back("کَنے اِڷ اے")[1].includes("alláí"), false);
   assert.equal(translate("کَنے اِڷ اے", "brh").words.map((word) => word.matches[0]?.latin).join(" "), "kane iļ e");
 });
+
+test("a question mark does not break a question", () => {
+  for (const text of ["نا ارا اراڑیک اے؟", "ná urá aráŕek e?", "نَا اُرَا اَرَاڑیک اے؟"]) {
+    const [line] = lines(text, "brh");
+    assert.deepEqual([line.script, line.latin, line.byWord], ["تمہارا گھر کہاں ہے؟", "where is your home?", false], text);
+  }
+  assert.equal(lines("نی انت کیسہ؟", "brh")[0].latin, "what do you do?");
+});

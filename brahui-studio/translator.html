@@ -1,57 +1,89 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brahui translator</title><link rel="stylesheet" href="studio.css">
-<style>
-main{max-width:820px}textarea{width:100%;min-height:110px;font:20px/1.6 "Segoe UI",system-ui,sans-serif;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;resize:vertical}
-textarea[lang=ur]{font:22px/2 "Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Segoe UI",serif}
-#out{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:16px 0;min-height:120px}#out p{margin:0 0 6px;overflow-wrap:anywhere}
-.say{font-size:26px;font-weight:600;line-height:1.4}.say.ur,.big.ur{font-size:28px;line-height:2;font-weight:400}.other{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.other .say{font-size:20px}.other .ur{font-size:22px}
-#fix label:not([hidden]){display:block;margin:12px 0 8px}#fix input{width:100%;font-size:20px;margin-top:4px}
-.pick.no[aria-pressed=true]{background:var(--no-soft);border-color:var(--no);color:var(--no)}
-details{margin:16px 0}summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
-.w{border-top:1px solid var(--line);padding:10px 0}.w b{font-size:18px;margin-right:10px}.w ul{list-style:none;margin:4px 0 0;padding:0}.w li{padding:4px 0}
-#done{list-style:none;margin:0;padding:0}#done li{border-top:1px solid var(--line)}#done button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:10px 0;overflow-wrap:anywhere}
-</style></head><body>
-<header><h1>Brahui translator</h1><span id="pt" class="small soft"></span><span class="status" id="st" role="status"></span></header>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brahui translator</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="translator.css">
+</head>
+<body>
+<a class="skip" href="#in">Go to the text box</a>
+
+<svg hidden aria-hidden="true">
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V6a2 2 0 0 1 2-2h9v1"/></symbol>
+  <symbol id="i-yes" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
+  <symbol id="i-no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8.5v.01"/></symbol>
+</svg>
+
+<header class="top">
+  <div>
+    <div class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><path fill="var(--act)" d="M18 1 35 18 18 35 1 18z"/><path fill="var(--card)" d="m18 8 10 10-10 10L8 18z"/><path fill="var(--ok)" d="m18 12 6 6-6 6-6-6z"/><path fill="var(--card)" d="m18 16 2 2-2 2-2-2z"/></svg>
+      <div><h1>Brahui translator</h1><p class="nast" lang="ur" dir="rtl">براہوئی مترجم</p></div>
+    </div>
+    <nav aria-label="Studio pages">
+      <a href="translator.html" aria-current="page">Translate</a><a href="review.html">Words</a><a href="verbs.html">Verbs</a><a href="record.html">Record</a>
+    </nav>
+  </div>
+  <svg class="band" aria-hidden="true"><defs><pattern id="stitch" width="24" height="12" patternUnits="userSpaceOnUse"><path fill="var(--t1)" d="M0 0h24v12H0z"/><path fill="var(--t2)" d="m12 1 5 5-5 5-5-5zM0 1l5 5-5 5zm24 0-5 5 5 5z"/><path fill="var(--t3)" d="m12 3.5 2.5 2.5L12 8.5 9.5 6z"/><path fill="var(--t1)" d="m0 3.5 2.5 2.5L0 8.5zm24 0L21.5 6 24 8.5z"/></pattern></defs><rect width="100%" height="12" fill="url(#stitch)"/></svg>
+</header>
+
 <main>
-<div class="bar tabs" id="dir" role="group" aria-label="Which way"><button data-d="ur" aria-pressed="true">Urdu → Brahui</button><button data-d="en" aria-pressed="false">English → Brahui</button><button data-d="brh" aria-pressed="false">Brahui → Urdu, English</button></div>
-<label for="in" id="lb" class="soft">Urdu</label>
-<textarea id="in" dir="auto" lang="ur" maxlength="400" spellcheck="false"></textarea>
-<div id="out" aria-live="polite"></div>
-<div id="fix" hidden><div class="bar"><button class="pick" id="yes" aria-pressed="false">Right · ٹھیک</button><button class="pick no" id="no" aria-pressed="false">Wrong · غلط</button></div>
-<label id="lab" hidden>How you say it · آپ کیسے کہتے ہیں<input id="ans" dir="auto" autocomplete="off"></label></div>
-<details id="det" hidden><summary>Word by word</summary><div id="words"></div></details>
-<section id="past" hidden><h2>Sentences you checked</h2><ul id="done"></ul></section>
+  <div class="work">
+    <section class="card" aria-label="Translator">
+      <div class="langs">
+        <div class="seg" id="dir" role="group" aria-label="Translate from">
+          <button data-d="ur" aria-pressed="true">Urdu</button><button data-d="en" aria-pressed="false">English</button><button data-d="brh" aria-pressed="false">Brahui</button>
+        </div>
+        <button class="icon" id="swap" aria-label="Turn the translation round" title="Turn the translation round" disabled><svg aria-hidden="true"><use href="#i-swap"/></svg></button>
+        <p class="to" id="to">Brahui</p>
+      </div>
+      <div class="panes">
+        <div class="pane">
+          <label class="sr" for="in" id="lb">Urdu text</label>
+          <textarea id="in" dir="rtl" lang="ur" data-script="ar" maxlength="400" spellcheck="false" aria-describedby="count"></textarea>
+          <div class="foot"><span id="count">0 of 400 letters</span><button class="icon bare" id="clear" aria-label="Clear the text" title="Clear the text" hidden><svg aria-hidden="true"><use href="#i-no"/></svg></button></div>
+        </div>
+        <div class="pane out">
+          <div id="out" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="judge" id="fix" hidden>
+        <h2>Is this how you say it?</h2>
+        <button class="say" id="yes" aria-pressed="false"><svg aria-hidden="true"><use href="#i-yes"/></svg>Right <span class="nast" lang="ur">ٹھیک</span></button>
+        <button class="say" id="no" aria-pressed="false"><svg aria-hidden="true"><use href="#i-no"/></svg>Wrong <span class="nast" lang="ur">غلط</span></button>
+        <div id="lab" hidden>
+          <label for="ans">How do you say it? <span class="nast" lang="ur">آپ کیسے کہتے ہیں؟</span></label>
+          <div><input id="ans" dir="auto" autocomplete="off"><button class="solid" id="keep">Save answer</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="det" hidden aria-labelledby="h-words">
+      <div class="head"><h2 id="h-words">Word by word</h2></div>
+      <ul class="words" id="words"></ul>
+    </section>
+
+    <section id="near" hidden aria-labelledby="h-near">
+      <div class="head"><h2 id="h-near">From Brahui texts</h2></div>
+      <ul class="card books" id="books"></ul>
+    </section>
+  </div>
+
+  <aside class="card past" aria-labelledby="h-past">
+    <h2 id="h-past">Checked by you</h2>
+    <div class="seg" id="which" role="group" aria-label="Show" hidden></div>
+    <ul id="done"></ul>
+    <p class="soft" id="none">Mark a translation right or wrong and it is kept here.</p>
+    <p id="st" role="status"></p>
+  </aside>
 </main>
 <script src="common.js"></script>
-<script>
-const NAME={ur:'Urdu',en:'English',brh:'Brahui'},KEY='brahuiTranslator',HINT={ur:'اردو جملہ لکھیں',en:'Type a sentence',brh:'Type Brahui in Latin or Urdu letters'};
-let dir='ur',S={},dirty={},timer,wait,turn=0,now=null;try{S=JSON.parse(localStorage[KEY]||'{}')}catch{}
-const box=$('#in'),key=()=>`g:t:${dir}:${box.value.trim().replace(/\s+/g,' ')}`;
-const line=(b,s,back=false)=>{const p=[`<p class="say" lang="${back?'en':'brh'}">${esc(b)}</p>`,s?`<p class="say ur" dir="rtl" lang="${back?'ur':'brh'}">${esc(s)}</p>`:''];return(back?p.reverse():p).join('')};
-function setDir(d){dir=d;for(const b of $('#dir').children)b.setAttribute('aria-pressed',b.dataset.d===d);$('#lb').textContent=NAME[d];box.lang=d;box.dir=d==='ur'?'rtl':'auto';box.placeholder=HINT[d]}
-function show(){const r=now,has=r&&r.sentences.length;$('#fix').hidden=$('#det').hidden=!has;
-  if(!has){$('#out').innerHTML='<p class="soft">The translation appears here as you type.</p>';return}
-  const back=dir==='brh'||r.read==='brh';
-  $('#out').innerHTML=(r.read==='brh'?'<p class="soft small">This is Brahui, so here it is in Urdu and English. · یہ براہوی ہے</p>':'')+r.sentences.map(s=>s.latin?line(s.latin,s.script,back)+(back&&s.byWord?'<p class="soft small">Word by word, not a sentence yet.</p>':'')+(s.other?`<div class="other"><p class="soft small">Or, ${esc(s.other.note.charAt(0).toLowerCase()+s.other.note.slice(1))}</p>${line(s.other.latin+s.mark,s.other.script)}</div>`:''):`<p>No translation: ${s.known} of ${s.words} words are known.</p>`).join('')
-    +(r.missing.length?`<p>Not in the dictionary: <span dir="auto">${esc(r.missing.join(', '))}</span></p>`:'');
-  $('#words').innerHTML=r.words.filter(w=>w.options.length).map(w=>`<div class="w"><span class="soft" dir="auto">${esc(w.source)}</span><ul>${w.options.map(o=>`<li><b lang="brh">${esc(o.latin)}</b><span class="ur" dir="rtl" lang="brh">${esc(o.script)}</span> ${esc(o.english)}${o.urdu?` · <span class="ur" dir="rtl" lang="ur">${esc(o.urdu)}</span>`:''}${o.note?`<br><span class="small soft">${esc(o.note)}</span>`:''}</li>`).join('')}</ul></div>`).join('');mark()}
-function mark(){const s=S[key()]||{};$('#yes').setAttribute('aria-pressed',s.v==='right');$('#no').setAttribute('aria-pressed',s.v==='wrong');$('#yes').disabled=!now?.sentences.every(x=>x.latin);$('#lab').hidden=s.v!=='wrong';$('#ans').value=s.a||''}
-function past(){const all=Object.entries(S).filter(([k,s])=>k.startsWith('g:t:')&&s.v).sort((a,b)=>b[1].t-a[1].t);$('#past').hidden=!all.length;$('#pt').textContent=all.length?`${all.length} checked`:'';
-  $('#done').innerHTML=all.map(([k,s])=>`<li><button data-k="${esc(k)}"><span dir="auto">${esc(k.slice(k.indexOf(':',4)+1))}</span><br><span lang="brh">${esc(s.a||s.q)}</span> <span class="small ${s.v==='wrong'?'warn':'soft'}">${s.v==='right'?'Right':s.a?'Your answer':'Wrong'}</span></button></li>`).join('')}
-async function go(){const mine=++turn,text=box.value;now=null;
-  if(!text.trim()){show();return}
-  $('#out').innerHTML='<p class="soft">Translating…</p>';
-  try{const r=await fetch('/api/translate',{method:'POST',body:JSON.stringify({text,direction:dir})});if(!r.ok)throw 0;const j=await r.json();if(mine===turn){now=j;show()}}
-  catch{if(mine===turn){show();$('#out').innerHTML='<p class="warn">No answer. Is the studio still running?</p>'}}}
-function put(v,a=''){if(!now)return;const k=key();S[k]={v,a,q:now.sentences.map(s=>s.latin||'?').join(' '),t:Date.now()};dirty[k]=S[k];try{localStorage[KEY]=JSON.stringify(S)}catch{}clearTimeout(timer);timer=setTimeout(push,300);mark();past()}
-async function push(){const d=dirty;dirty={};if(!Object.keys(d).length)return;
-  try{const r=await fetch('/api/decisions',{method:'POST',body:JSON.stringify(d)});if(!r.ok)throw 0;$('#st').textContent='Saved'}catch{dirty={...d,...dirty};$('#st').innerHTML='<span class="warn">Not saved to disk. Is the studio still running? Retrying.</span>';timer=setTimeout(push,4000)}}
-/* English in the Urdu box can only be English, and the reverse. Brahui is written in both. */
-box.oninput=()=>{const ar=/[\u0600-\u06ff]/.test(box.value);if(dir==='en'&&ar)setDir('ur');else if(dir==='ur'&&!ar&&/[a-z]/i.test(box.value))setDir('en');turn++;now=null;$('#fix').hidden=$('#det').hidden=true;clearTimeout(wait);wait=setTimeout(go,200)};
-$('#dir').onclick=e=>{const b=e.target.closest('button');if(b){setDir(b.dataset.d);box.value='';go();box.focus()}};
-$('#yes').onclick=()=>put(S[key()]?.v==='right'?'':'right');
-$('#no').onclick=()=>{const was=S[key()];if(was?.v==='wrong')put('');else{put('wrong',was?.a||'');$('#ans').focus()}};
-$('#ans').onchange=()=>{if(now)put('wrong',$('#ans').value.trim())};
-$('#done').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[, ,d]=b.dataset.k.split(':');setDir(d);box.value=b.dataset.k.slice(b.dataset.k.indexOf(':',4)+1);go();scrollTo(0,0)};
-setDir('ur');show();
-(async()=>{try{const r=await(await fetch('/api/state')).json();for(const[k,v]of Object.entries(r.decisions))if(k.startsWith('g:t:')&&(!S[k]||v.t>S[k].t))S[k]=v;for(const k in S)if(!r.decisions[k]||S[k].t>r.decisions[k].t)dirty[k]=S[k];push()}catch{}past();if(now)mark()})();
-</script></body></html>
+<script src="translator-page.js"></script>
+</body>
+</html>
