@@ -52,3 +52,26 @@ test("letters that could be several words are read as the texts mean them most",
   for (const [text, at, latin] of [["بادشاہ خوش اس", 2, "as"], ["دا انت مس", 2, "mas"], ["تو نی انت کیسہ", 0, "to"], ["دا جوان ئے", 1, "juán"], ["ارا مسڑ بسر", 0, "irá"], ["کنا ارا بھلو ئے", 1, "urá"], ["او ارا ہنا", 1, "urá"]]) assert.equal(first(text, at)?.latin, latin, text);
   assert.deepEqual(line("دا جوان ئے"), ["یہ اچھا ہے", "this is good"]);
 });
+
+test("words of real writing the dictionary does not have", async () => {
+  const { realWords } = await import("../src/lib/data/brahui-real-words.ts");
+  assert.equal(new Set(realWords.map((word) => word.script)).size, realWords.length, "none is listed twice");
+  for (const { script, english, urdu } of realWords) {
+    const match = translate(script, "brh").words[0].matches.find((one) => one.english === english);
+    assert.ok(match, script); assert.equal(match.urdu, urdu); assert.match(match.note, /real Brahui writing/);
+  }
+  assert.deepEqual(line("نا ارا غا جلہو"), ["تمہارے گھر کی طرف حملہ", "your to the house attack"]);
+  // For reading only: an Urdu or English word is never answered with one.
+  for (const [text, direction] of [["گرفتار", "ur"], ["arrested", "en"], ["وفاقی", "ur"]]) assert.ok(!translate(text, direction).words.some((word) => word.matches.some((match) => /real Brahui writing/.test(match.note))), text);
+  for (const text of ["وتی", "شمے", "بکن"]) assert.ok(!realWords.some((word) => word.script === text), `${text} is Balochi`);
+});
+
+test("انگا written apart belongs to the describing word", () => {
+  const words = translate("پیر انگا بندغ", "brh").words;
+  assert.equal(words.length, 2); assert.match(words[0].matches[0].english, /old|aged/);
+});
+
+test("an ending after a name still says in or from, and shared words are known", () => {
+  assert.equal(first("ٹویٹر ٹی", 1)?.english, "in");
+  for (const [text, english] of [["وزیراعظم", "prime minister"], ["یعنی", "that is"], ["بھی", "too"]]) { assert.equal(first(text)?.english, english, text); assert.match(first(text).note, /Urdu/); }
+});

@@ -13,6 +13,7 @@
 import { CALLED, readBack } from "./brahui-back.ts";
 import { NOT_A_NAME, NAMES, plainEnglish } from "./brahui-everyday.ts";
 import { written as readAs } from "../data/brahui-readings.ts";
+import { realWords, sharedWords } from "../data/brahui-real-words.ts";
 import { similarVerbs, similarWords, urduWords } from "../data/brahui-similar.ts";
 import { readUrduVerbs, type UrduSentence } from "./brahui-verbs-urdu.ts";
 import { pluralOf } from "./brahui-plural.ts";
@@ -300,6 +301,8 @@ const URDU_WITH_FOR: Array<[RegExp, string]> = ([["(?:کے|کی) ساتھ", "س�
 const URDU_HAVE: Array<[RegExp, string]> = ([["میرے پاس", "مجھ پاس_"], ["(?:تمہارے|تیرے) پاس", "تم پاس_"], ["ہمارے پاس", "ہم پاس_"], ["کے پاس", "پاس_"]] as Array<[string, string]>)
   .map(([pattern, word]) => [new RegExp(`(?<=^| )${urduKey(pattern)}(?= |$)`, "g"), urduKey(word)]);
 /* Words that open a clause, and words that can only be the one who acts. */
+const APART: Record<Case | "whose", [english: string, urdu: string]> = { in: ["in", "میں"], to: ["to", "کو"], from: ["from", "سے"], with: ["with", "کے ساتھ"], for: ["for", "کے لیے"], give: ["to", "کو"], by: ["by", "سے"], whose: ["of", "کا"] };
+const realOf = new Map(realWords.map((word) => [word.script, word]));
 const AS_GLOSSED = "As the texts gloss it";
 /* Glossed as commands more often than as anything else: kar 41 times, hin 38, dar 16, tix, hur, bar 11 each. */
 const COMMANDS = new Set(["kar", "ka", "hin", "bar", "dar", "hur", "tix", "harf", "xaļ", "kun", "pá", "et"]);
@@ -918,8 +921,11 @@ export function createTranslator(data: TranslatorData) {
     const found = asSpelled(chunk);
     // جوان is javán in the word list, but people write it for juán, "good".
     if (/^جوانو?$/.test(strip(chunk))) return [...asSpelled(chunk.replace("و", "")).filter((match) => /^juán/.test(match.latin)), ...found];
-    if (found.length || !isArabicScript(chunk) || chunk.includes(" ")) return found;
+    if (!isArabicScript(chunk)) return found;
     const written = strip(chunk);
+    const real = realOf.get(written);
+    if (real) return [{ latin: real.latin || real.script, script: real.script, english: real.english, urdu: real.urdu, note: `From real Brahui writing, read beside its English; no speaker has checked it yet${real.latin ? "" : ". Its Latin spelling is not known"}`, borrowedFrom: "", audio: "", id: "", pos: real.pos }, ...found];
+    if (found.length || chunk.includes(" ")) return found;
     const noted = (matches: Match[]) => matches.map((match) => ({ ...match, note: [match.note, `Written ${chunk} here`].filter(Boolean).join(". ") }));
     if (Object.hasOwn(SPELLED, written)) return noted(asSpelled(SPELLED[written]));
     const like: Match[] = [];
@@ -927,6 +933,9 @@ export function createTranslator(data: TranslatorData) {
     /* An Urdu word is the Brahui one only if they mean the same: بادشاہ is bádşá, but بھی is not be. */
     const urduWords = [...urduForms(urduKey(written))];
     const senses = urduWords.flatMap((word) => (byUrdu.get(word) ?? []).map(({ sense }) => sense));
+    if (!senses.length && Object.hasOwn(sharedWords, written)) senses.push(sharedWords[written]);
+    const small = !senses.length && Object.hasOwn(URDU_LITTLE, urduKey(written)) ? little(URDU_LITTLE[urduKey(written)])[0]?.english.split(/[;,]/)[0] : "";
+    if (small) senses.push(small);
     if (senses.length || Object.hasOwn(URDU_LITTLE, urduKey(written))) {
       const agrees = like.filter((match) => match.urdu.split("، ").some((word) => urduWords.includes(urduKey(word))) || match.english.split(/[;,]/).some((sense) => senses.includes(sense.trim().toLowerCase())));
       return agrees.length ? noted(agrees) : lending && senses.length ? [{ latin: chunk, script: chunk, english: senses[0], urdu: chunk, note: "An Urdu word; the Brahui words we have do not include it", borrowedFrom: "Urdu", audio: "", id: "", pos: senses[0].startsWith("to ") ? "v." : "n." }] : [];
@@ -948,7 +957,10 @@ export function createTranslator(data: TranslatorData) {
       // "Ná" is "your" after a pronoun, and where nothing follows to be owned.
       const owner = written === "نا" && (!next || before?.matches[0]?.pos.startsWith("pron") || next.matches.some((match) => match.latin === "ant"));
       // ء says nothing more of a word that is not a thing.
-      if (written === "ء" && before && !things.length) { out[out.length - 1] = { ...before, source: `${before.source} ${word.source}` }; return; }
+      if ((written === "ء" && before && !things.length) || (written === "انگا" && before?.matches.length)) { out[out.length - 1] = { ...before, source: `${before.source} ${word.source}` }; return; }
+      // After a name or a word we do not know, the ending still says something: "in", "from".
+      if (ending?.kind && !things.length && !word.matches.length && before) { out.push({ ...word, matches: [{ latin: written, script: written, english: APART[ending.kind][0], urdu: APART[ending.kind][1], note: "An ending of the word before it", borrowedFrom: "", audio: "", id: "", pos: "postp." }] }); return; }
+      if (ending?.many && !ending.kind && !things.length && !word.matches.length && before) { out[out.length - 1] = { ...before, source: `${before.source} ${word.source}` }; return; }
       if (!things.length || owner || (written === "آ" && !next)) { out.push(word); return; }
       out[out.length - 1] = { ...before, source: `${before.source} ${word.source}`, matches: things.map((match) => ended(match, ending ?? { kind: "give" })) };
     });
