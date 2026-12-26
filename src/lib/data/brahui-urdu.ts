@@ -1823,7 +1823,7 @@ income|آمدنی
 to appeal|اچھا لگنا
 allure|لبھانا
 kebab|کباب
-qaza-evening prayer|قضا مغرب کی نماز
+qaza-evening prayer|قضا عصر
 hole and pit|گڑھے وڑھے
 Adam's apple|ٹینٹوا
 wedding feast|ولیمہ
@@ -3166,7 +3166,7 @@ in God's name=bismilláh|بسم اللہ,اللہ کے نام پر
 holy=buzurg|بزرگ,مقدس,پاک
 basin=dámán|دامن
 basin=diyámán|دامن
-evening prayer=dígar|شام,شام کی نماز
+evening prayer=dígar|عصر,عصر کی نماز
 honorable=ģaerattí|غیرت مند,عزت دار
 hero=ģází|غازی,بہادر,ہیرو
 guess=gumán|گمان,اندازہ

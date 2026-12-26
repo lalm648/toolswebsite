@@ -75,3 +75,10 @@ test("اس نے is one person, however many things were given", () => {
   assert.equal(say("اس نے پیسے دیے", "ur"), "o zar tis");
   assert.equal(say("انہوں نے پیسے دیے", "ur"), "ofk zar tissur");
 });
+
+test("the owner: dígar is عصر, not evening", () => {
+  assert.deepEqual(urduOf("dígar", "evening prayer"), ["عصر", "عصر کی نماز"]);
+  assert.deepEqual(urduOf("kazádígar", "qaza-evening prayer"), ["قضا عصر"]);
+  assert.equal(say("عصر", "ur"), "dígar");
+  assert.notEqual(say("شام", "ur"), "dígar");
+});
