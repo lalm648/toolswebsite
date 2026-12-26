@@ -56,6 +56,8 @@ const IRREGULAR = table(
 export const irregularForms: Record<string, [past: string, participle: string]> = Object.fromEntries(IRREGULAR.map((verb) => [verb.base, [verb.past, verb.participle]]));
 export const irregularBase: Record<string, string> = Object.fromEntries(IRREGULAR.flatMap((verb) => [[verb.past, verb.base], [verb.participle, verb.base]]));
 /* Past and present look alike in English: "I cut" is read as now, "he cut" can only be then. */
+/* Of those that look the same in the past, these are said of something done: "I hit him". */
+const DONE = new Set(["hit", "cut", "put", "shut", "hurt"]);
 const SAME = new Set(IRREGULAR.filter((verb) => verb.past === verb.base).map((verb) => verb.base));
 
 type Kind = "base" | "s" | "past" | "participle" | "ing";
@@ -212,7 +214,7 @@ export function readEnglishVerbs(tokens: string[], words: EnglishWords): VerbRea
       const inner = long ? kind(at + 2, "base") : kind(at + 1, "ing");
       if (inner) { out.push({ at, size: long ? 3 : 2, base: inner, tags: [person(tag, who)], aspect: "start" }); return true; }
     }
-    out.push({ at, size: 1, base, tags: [person(tag, who)] });
+    out.push({ at, size: 1, base, tags: tag === "PRS" && DONE.has(word) && who !== "3SG" ? [person("PST", who), person("PRS", who)] : [person(tag, who)] });
     return true;
   }
 
@@ -263,12 +265,17 @@ export function readEnglishVerbs(tokens: string[], words: EnglishWords): VerbRea
     if (out.some((verb) => /^(NEG\.)?(PST|IPF|PLPF)\./.test(verb.tags[0] ?? ""))) for (const verb of out) {
       if (SAME.has(tokens[verb.at]) && verb.size === 1 && /^PRS\.(1SG|2SG|1PL|2PL|3PL)$/.test(verb.tags[0] ?? "")) verb.tags = verb.tags.map((tag) => tag.replace("PRS", "PST"));
     }
+    /* "He came here every day", "she always cooked": bassaka, bisáka, what one used to do. */
+    if (/\b(always|often|usually|sometimes|every (day|night|morning|evening|week|month|year|time))\b/.test(tokens.join(" "))) for (const verb of out) if (verb.base && verb.size === 1) verb.tags = verb.tags.map((tag) => tag.replace(/^PST\./, "IPF."));
     // "He never comes" is asul and then "does not come": o asul bafak.
     for (const verb of out) if (verb.base && !/IMP/.test(verb.tags[0]) && saysNone(verb, out)) verb.tags = verb.tags.map((tag) => (tag.startsWith("NEG.") ? tag : `NEG.${tag}`));
     return out.sort((a, b) => a.at - b.at);
   }
 
   if (tokens.length < 2) return out;
+
+  /* "Go and bring water": two commands. */
+  if (/^(go|come|sit|wait|eat|drink|run|get|stand|stop|look|listen|rest|sleep|work)$/.test(tokens[0]) && tokens[1] === "and" && kind(2, "base") && tokens.length > 2 && (tokens.length > 3 || !words.isNoun(tokens[2]))) out.push({ at: 0, size: 1, base: tokens[0], tags: ["IMP"] });
 
   /* "Come here, all of you": the command has a form for several people, babo. */
   const crowd = tokens.findIndex((word, at) => word === "all" && tokens[at + 1] === "of" && tokens[at + 2] === "you");
@@ -317,7 +324,7 @@ export function readEnglishVerbs(tokens: string[], words: EnglishWords): VerbRea
       }
     }
 
-    let who = PRONOUN[word];
+    let who = PRONOUN[word] ?? (word === "both" && AUXILIARY.has(tokens[at + 1] ?? "") ? "3PL" : "");
     let next = at + 1;
     if (who) {
       // In "I saw you go", you is the one seen. I, he and they can only be subjects.

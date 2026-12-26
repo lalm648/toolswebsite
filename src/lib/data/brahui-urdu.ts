@@ -1226,7 +1226,7 @@ quarter|چوتھائی
 all four|چاروں
 on four sides|چاروں طرف
 anointing|تیل ملنا
-to make someone walk|چلانا,ٹہلانا
+to make someone walk|ٹہلانا
 scan|نظر دوڑانا
 hashish|چرس
 to amuse|دل بہلانا
@@ -3057,6 +3057,9 @@ to push|دھکا دینا
 to pray|دعا کرنا
 to pray=numáz kann-ińg|نماز پڑھنا,نماز ادا کرنا
 lamp=battí|بتی,چراغ
+to shout=hakkal kann-ińg|چیخنا
+to hit=xall-ińg|مارنا
+to congratulate|مبارکباد دینا,مبارک دینا
 to fill|بھرنا
 to dance|ناچنا
 to embroider|کڑھائی کرنا

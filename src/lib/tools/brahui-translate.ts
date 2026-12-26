@@ -308,7 +308,7 @@ const AS_GLOSSED = "As the texts gloss it";
 const COMMANDS = new Set(["kar", "ka", "hin", "bar", "dar", "hur", "tix", "harf", "xaļ", "kun", "pá", "et"]);
 /* From the texts: kasar malińgá, a path opened; ján ta pinnáka, his body was breaking; dák huşińgár, they burnt;
    dol harrińgá, the drum split; kʰáják şurú massur, a feast began; galíá salís, he stopped at the gate. */
-const BY_ITSELF: Record<string, string> = { open: "malińging", break: "pinnińg", burn: "huşińging", tear: "harrińging", start: "şurú mannińg", begin: "şurú mannińg", stop: "salińg" };
+const BY_ITSELF: Record<string, string> = { open: "malińging", break: "pinnińg", burn: "huşińging", tear: "harrińging", start: "şurú mannińg", begin: "şurú mannińg", stop: "salińg", leave: "hinińg" };
 /* azģare ŧúhá baş kare: he shook Azghar awake. */
 const DONE_TO: Record<string, string> = { "wake up": "ŧúhińg", start: "şurú kannińg" };
 const BY_ITSELF_THEN = new Set(["here", "there", "now", "today", "yesterday", "again", "suddenly", "quickly", "slowly", "at", "in", "on", "near", "after", "before", "by", "early", "late"]);
@@ -645,7 +645,7 @@ export function createTranslator(data: TranslatorData) {
       /* Only for what the verb mainly means, or is on record as meaning: kannińg is listed
          as "do; make; see", and nobody says keva for "I see". */
       const mine = data.verbs[key(match.sense || senses(entry[3])[0])];
-      const rest = !match.sense || withoutTo(match.sense) === withoutTo(senses(entry[3])[0]) || match.sense.startsWith("to make someone") || (mine && entry[0] !== "kannińg") ? regularForms(placeOf.get(entry)!) : {};
+      const rest = !match.sense || withoutTo(match.sense) === withoutTo(senses(entry[3])[0]) || match.sense.startsWith("to make someone") || ((mine || only) && entry[0] !== "kannińg") ? regularForms(placeOf.get(entry)!) : {};
       if (close && forms.GRDV) return [{ ...match, latin: `${forms.GRDV[0]} ${close[0]}`, script: `${forms.GRDV[1]} ${close[1]}`, audio: "", verb: "attested", note: `must, from ${match.latin}` }];
       if (close && rest.GRDV) return [{ ...match, latin: `${rest.GRDV[0]} ${close[0]}`, script: `${rest.GRDV[1]} ${close[1]}`, audio: "", verb: "rule", note: `must, from ${match.latin}. ${BUILT}` }];
       const known = tags.filter((item) => forms[item]);
@@ -1100,7 +1100,7 @@ export function createTranslator(data: TranslatorData) {
     const ending = Object.hasOwn(STANDS_AFTER, word.key) && !word.finite && !word.infinitive ? STANDS_AFTER[word.key] : undefined;
     if (!ending) return undefined;
     let end = at + 1;
-    const person = items[end] && Object.hasOwn(WHOM, items[end].key) && !(items[end + 1] && isThing(items[end + 1].matches[0]) && !items[end + 1].prep && !items[end + 1].finite && /^(this|that)$/.test(items[end].key));
+    const person = items[end] && Object.hasOwn(WHOM, items[end].key) && !(items[end + 1] && isThing(items[end + 1].matches[0]) && !items[end + 1].prep && !items[end + 1].finite && /^(this|that|her)$/.test(items[end].key));
     if (!person) while (end < items.length && !items[end].prep && !items[end].finite && !COPULA.has(items[end].key) && (items[end].owner || !isThing(items[end].matches[0])) && items[end].matches.length && !items[end].matches[0].pos.startsWith("v") && !Object.hasOwn(SUBJECT_PERSON, items[end].key)) end++;
     const thing = items[end];
     const next = items[end + 1];
@@ -1510,7 +1510,7 @@ export function createTranslator(data: TranslatorData) {
     /* One sentence at a time: where "is" goes and who owns what stop at a full stop. */
     for (const [, body, mark] of text.slice(0, 2000).matchAll(/([^.!?۔؟\n]+)([.!?۔؟]*)/g)) {
       /* He said, "Come here": what was said is a sentence of its own. */
-      const quoted = direction === "en" ? body.match(/^(.*\b(?:said|says|asked|replied|answered|shouted|told [^,]+|called|thought|cried))\s*[,:]\s*["“‘']?\s*(\S.*)$/iu) : null;
+      const quoted = direction === "en" ? body.match(/^(.*\b(?:said|says|asked|replied|answered|shouted|told [^,]+|called|thought|cried)(?: (?:to|at) (?:me|him|her|us|them))?)\s*[,:]\s*["“‘']?\s*(\S.*)$/iu) : null;
       const asks = /[?؟]/.test(mark);
       const part = quoted ? [...sentence(quoted[1], direction, false), ...sentence(quoted[2], direction, asks)] : sentence(body, direction, asks);
       if (part.length) part[part.length - 1].stop = /[?؟]/.test(mark) ? "?" : mark ? "." : "";
@@ -1570,6 +1570,8 @@ export function createTranslator(data: TranslatorData) {
     const words = composed(clean, direction, asked);
     // One alone is asiŧ; asi stands before a thing. The owner wrote اسٹ for it.
     if (clean === "ایک" || clean.toLowerCase() === "one") words[0].matches.sort((a, b) => Number(b.latin === "asiŧ") - Number(a.latin === "asiŧ"));
+    const also = direction === "brh" ? undefined : severalPeople(clean, direction);
+    if (also && words.length && !words[0].other) words[0] = { ...words[0], other: also };
     if (direction === "brh" && words.length) {
       if (isArabicScript(clean)) words.splice(0, words.length, ...withApart(words));
       words.splice(0, words.length, ...settled(words));
@@ -1577,6 +1579,21 @@ export function createTranslator(data: TranslatorData) {
       if (back.urdu || back.english) words[0] = { ...words[0], back };
     }
     return words;
+  }
+  /* "I have two brothers" is kane irá ílum are, and also kaná irá ílum o, "my two brothers are":
+     the owner says both, and the texts have the second. */
+  function severalPeople(clean: string, direction: Direction): WordResult["other"] {
+    const said = direction === "en"
+      ? clean.match(/^(i|you|he|she|we|they|(?:the|this|that|my|your|his|her|our|their) [\p{L}]+) (have|has|had) ((?:two|three|four|five|six|seven|eight|nine|ten) .+)$/iu)
+      : clean.match(/^(میرے|تمہارے|ہمارے|اس کے|ان کے) ((?:دو|تین|چار|پانچ|چھ|سات|آٹھ|نو|دس) .+) (ہیں|تھے)$/);
+    if (!said) return undefined;
+    const [who, be, what] = direction === "en" ? [said[1], said[2].toLowerCase(), said[3]] : [said[1], said[3], said[2]];
+    const owner = direction === "ur" ? who : ({ i: "my", you: "your", he: "his", she: "her", we: "our", they: "their" } as Record<string, string>)[who.toLowerCase()] ?? `${who}'s`;
+    const words = composed(`${owner} ${what}`, direction, false);
+    const last = words[words.length - 1]?.matches[0];
+    if (!last || !last.english.split(/[;,]/).some((sense) => TO_ONE.has(sense.trim().toLowerCase()))) return undefined;
+    const all = [...words, small(be, /^(had|تھے)$/.test(be) ? "were" : "are")].map((word) => word.matches[0]);
+    return all.every((match) => match?.script) ? { latin: all.map((match) => match.latin).join(" "), script: all.map((match) => match.script).join(" "), note: "As the source texts say it" } : undefined;
   }
   const publishedKey = (text: string) => text.toLowerCase().replace(/[^\p{L}\s]/gu, "").replace(/\s+/g, " ").trim();
   const publishedOf = new Map(data.phrases.filter(([text]) => text.trim().split(/\s+/).length > 1).map((phrase) => [publishedKey(phrase[0]), phrase]));
@@ -1737,6 +1754,12 @@ export function createTranslator(data: TranslatorData) {
     const names = new Map(direction === "en" ? (clean.match(/(?<=\s)\p{Lu}[\p{L}ʰ]+/gu) ?? [] as string[]).concat(firstName(clean)).map((name) => [name.toLowerCase(), name]) : []);
     if (direction === "en") {
       normal = expandContractions(clean.toLowerCase().replace(/[’`]/g, "'"))
+        // "Threw her under the bed" is him or her, not whose bed.
+        .replace(/\bher(?= (?:under|on|in|into|to|at|from|with|by|down|up|away|out|off|over|near|again|and|but|when|because|if|here|there|today|now|a|an|the|some|this|that|my|your|our|two|three)\b)/g, "him")
+        // Brahui comes near: bádşáná jind bas dúná, the king himself approached the well.
+        .replace(/\bapproach(es|ed|ing)?\b/g, (_, end = "") => `${({ es: "comes", ed: "came", ing: "coming" } as Record<string, string>)[end] ?? "come"} near`)
+        // "She sat crying": hoģisá, beside the verb that is said of her.
+        .replace(/^(.*\b(?:came|comes|come|went|goes|sat|sits|walked|walks|ran|runs|stood|stands|returned|left|said|says|spoke|lay|entered|passed|arrived|died|laughed|looked)\b.*) (?!running|shopping|hunting|fishing|swimming|morning|evening|king|ring|spring|thing|nothing|something|anything|everything)([a-z]+ing)$/, "$1 #while_$2")
         .replace(/\b(what|who|where|how|when|why|it|that|this|he|she|there|here)'s\b/g, "$1 is")
         .replace(/\bi'm\b/g, "i am").replace(/\b(you|we|they)'re\b/g, "$1 are").replace(/\bisn't\b/g, "is not")
         .replace(/\b(?:my|your|his|her|its|our|their) own\b/g, "own")
@@ -1744,6 +1767,10 @@ export function createTranslator(data: TranslatorData) {
     } else if (direction === "ur") {
       // One loves "with" someone: neton mehr keva.
       normal = urduKey(clean.replace(/ سے (پیار|محبت)(?= کر)/g, " کے ساتھ $1"));
+      // روتے ہوئے: hoģisá.
+      normal = normal.replace(/(\S+)تے ہو[ئی]ے?(?= )/g, (whole, stem: string) => (urduVerbHits(`${stem}نا`).length ? `#while_${stem}نا` : whole));
+      // چلانا is to drive something, and by oneself to shout.
+      if (!/ (نے|کو) /.test(normal)) normal = normal.replace(/(?<= )چلا(یا|ئی|ئے)$/, (_, end: string) => `چیخ${end === "یا" ? "ا" : end === "ئی" ? "ی" : "ے"}`);
       for (const [pattern, word] of URDU_TO_WHOM) normal = normal.replace(pattern, word);
       for (const [pattern, word] of URDU_WITH_FOR) normal = normal.replace(pattern, word);
       /* میرے پاس گھر ہے: "with me a house is". Without ہے at the end, پاس is only "near". */
@@ -1834,6 +1861,13 @@ export function createTranslator(data: TranslatorData) {
         continue;
       }
       const token = tokens[at];
+      if (token.startsWith("#while_")) {
+        const said = token.slice(7);
+        const hits = direction === "ur" ? urduVerbHits(said) : [said.slice(0, -3), `${said.slice(0, -3)}e`, said.slice(0, -4), said.replace(/ying$/, "ie")].map(verbHits).find((list) => list.length) ?? [];
+        const matches = conjugated(hits, ["CVB"]).filter((match) => match.verb !== "dictionary").map((match) => ({ ...match, pos: "adv." }));
+        items.push({ source: direction === "ur" ? `${said.slice(0, -2)}تے ہوئے` : said, key: "while", matches: matches.length ? matches : known(said) });
+        at++; continue;
+      }
       const before = items[items.length - 1];
       if (direction === "en" && token === "'s") { if (before) items[items.length - 1] = owned(before, "'s"); at++; continue; }
       if (direction === "ur" && URDU_OF.has(token)) {

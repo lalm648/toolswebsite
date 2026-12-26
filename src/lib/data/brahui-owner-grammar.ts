@@ -19,6 +19,8 @@ export const preferredWords: Record<string, string> = { and: "o", he: "o", she: 
   // The texts, counted 26 December 2026: xaráb 13 times for "bad" and lunđ once; xuája is "sir", báva-lumma is mostly "parents";
   // teeth, clouds and days haŕseńgár, "turned", by themselves.
   bad: "xaráb", sir: "xuája", "to turn": "haŕseńg-ing",
+  // xalk, "struck", 63 times; laggińg is to be hit. Bandaģák hakkal karer, men shouted.
+  friends: "sańgatták", "to hit": "xall-ińg", "to shout": "hakkal kann-ińg",
 };
 
 /** Meanings the dictionary's own line does not give, from the same answers. A word with no

@@ -1,4 +1,5 @@
 import { irregularForms } from "./brahui-verbs.ts";
+import { manyEnglish } from "./brahui-written.ts";
 import type { Case, Direction, Match, WordResult } from "./brahui-translate";
 
 /*
@@ -335,6 +336,8 @@ export function readBack(words: WordResult[], asked: boolean, forward: (text: st
     return { ...(main.urdu && urdu ? { urdu: `${main.urdu}، ${mine ? (isFemale(urdu) ? "میری " : "میرے ") : ""}${urdu}` } : {}), ...(main.english ? { english: `${main.english}, ${mine ? "my " : ""}${name}` } : {}) };
   }
   if (words.length < 2 || words.length > 9 || words.some((word) => !word.matches.length)) return {};
+  const people = asked ? undefined : havingPeople(words, forward);
+  if (people) return people;
   const options = words.map((word, index) => partsOf(word, index === words.length - 1, index === 0));
   if (options.some((list) => !list.length)) return {};
   let ways: Part[][] = [[]];
@@ -372,6 +375,28 @@ export function readBack(words: WordResult[], asked: boolean, forward: (text: st
     if (out.english && out.urdu) break;
   }
   return out;
+}
+
+const HAS: Record<string, [urdu: string, english: string]> = {
+  kane: ["میرے", "I have"], kaná: ["میرے", "I have"], ne: ["تمہارے", "you have"], ná: ["تمہارے", "you have"], ode: ["اس کے", "he has"], oná: ["اس کے", "he has"],
+  nane: ["ہمارے", "we have"], naná: ["ہمارے", "we have"], ofte: ["ان کے", "they have"], oftá: ["ان کے", "they have"],
+};
+/** Kane irá ílum are, and kaná irá ílum o: the owner says both. */
+function havingPeople(words: WordResult[], forward: (text: string, direction: Direction) => WordResult[]): { urdu: string; english: string } | undefined {
+  if (words.length !== 4) return undefined;
+  const who = words[0].matches.find((match) => Object.hasOwn(HAS, match.latin));
+  const count = words[1].matches.find((match) => match.pos === "num." && !/^(one|both|first)\b/.test(match.english));
+  const thing = words[2].matches.find((match) => match.pos.startsWith("n") && !match.ending);
+  const is = words[3].matches.find((match) => /^(are|o|assaka|assur)$/.test(match.latin));
+  if (!who || !count || !thing || !is) return undefined;
+  const past = is.latin.startsWith("ass");
+  const [urdu, english] = HAS[who.latin];
+  const said = {
+    urdu: `${urdu} ${count.urdu.split("، ")[0]} ${thing.urdu.split("، ")[0]} ${past ? "تھے" : "ہیں"}`,
+    english: `${past ? english.replace(/ (have|has)$/, " had") : english} ${plain(count.english.split(/[;,]/)[0])} ${manyEnglish(plain(thing.english.split(/[;,]/)[0]))}`,
+  };
+  const latin = [who, count, thing, is].map((match) => match.latin).join(" ");
+  return same(latin, forward(said.urdu, "ur")) || same(latin, forward(said.english, "en")) ? said : undefined;
 }
 
 /** میرا before a feminine word is میری, and before one with an ending میرے. */
