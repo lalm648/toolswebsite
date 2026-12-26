@@ -40,10 +40,40 @@ test("forms the owner confirmed are read in Brahui too, in both scripts", () => 
   assert.match(translate("kunena", "brh").words[0].matches[0].note, /speaker confirmed/);
 });
 
-test("a sentence that does not come back the same is left word by word, with no Urdu made up", () => {
+test("a sentence that does not come back the same is given word by word, and says so", () => {
   const [line] = lines("ílum dír hullí", "brh");
-  assert.equal(line.script, "");
+  assert.equal(line.byWord, true);
+  assert.equal(line.script, "بھائی پانی گھوڑا");
   assert.match(line.latin, /brother water horse/);
+});
+
+test("one word has its Urdu too: urá is a house and a home", () => {
+  for (const [text, direction] of [["ارا", "brh"], ["اُرا", "ur"], ["urá", "brh"], ["ura", "en"]]) {
+    const [line] = lines(text, direction);
+    assert.deepEqual([line.script, line.byWord], ["گھر، مکان", false], text);
+    assert.match(line.latin, /\bhome\b/); assert.match(line.latin, /\bhouse\b/);
+  }
+});
+
+test("a thing and whose it is, with no verb", () => {
+  for (const [brahui, urdu, english] of [["کنا ارا", "میرا گھر", "my house"], ["kaná urá", "میرا گھر", "my house"], ["ná masiŕ", "تمہاری بیٹی", "your daughter"], ["oná bʰallá urá", "اس کا بڑا گھر", "his big house"], ["kaná ílumná urá", "میرے بھائی کا گھر", "my brother's house"]])
+    assert.deepEqual(back(brahui), [urdu, english], brahui);
+});
+
+/* The texts gloss every word. Counted there: nan is "we" 52 times and "night" 7; bas "came" 137 and "enough" 16;
+   kar "do!" 41; are "is" 47 and "husband" 2; dáná "of this" and never first "wise"; ta, te and tá stand for him, her and them. */
+test("in a sentence a word is read as the texts gloss it there", () => {
+  const read = (text, at) => translate(text, "brh").words[at].matches[0];
+  for (const [text, at, english] of [["nan uráŧí un", 0, /^we\b/], ["bádşá bas", 1, /come/], ["ní hin tená káreme kar", 1, /go/], ["ní hin tená káreme kar", 4, /do/], ["sardár oná masiŕe xalk", 3, /strike|struck/], ["kaná xalk", 1, /village|family/],
+    ["dáŕe asi sodágiras are", 3, /is/], ["dáná pin ant e", 0, /this|his/], ["bádşá dáde xaná", 1, /this|him/], ["asi de bádşá hiná", 1, /^day/], ["bʰallá urá", 0, /^big/], ["o ta ílum e", 1, /his/], ["bádşá xaná ta", 2, /him/], ["bádşá o masiŕ bassur", 1, /^and$/], ["ofk báz juán o", 3, /^are$/], ["dá báz juán e", 3, /^is$/], ["xaná tá", 1, /them/]])
+    assert.match(read(text, at).english, english, `${text}: ${read(text, at).english}`);
+  assert.match(translate("heŧaná páļ", "brh").words[0].matches[0].english, /goat's/);
+});
+
+test("word by word, a verb still says when", () => {
+  const [line] = lines("bádşá oná masiŕe báz xaren kasarán hes", "brh");
+  assert.match(line.latin, /brought/); assert.match(line.script, /لایا/);
+  assert.match(lines("párer dásá asi hítas baccáne", "brh")[0].latin, /^(said|spoke)/);
 });
 
 test("the owner's list: these words in a row are each on their own", () => {

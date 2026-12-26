@@ -1,5 +1,5 @@
 import { irregularForms } from "./brahui-verbs.ts";
-import type { Case, Direction, WordResult } from "./brahui-translate";
+import type { Case, Direction, Match, WordResult } from "./brahui-translate";
 
 /*
   Brahui back into Urdu and English, a whole sentence at a time.
@@ -19,7 +19,7 @@ const WHO: Record<string, [urdu: string, english: string, person: string]> = {
   í: ["میں", "I", "1SG"], ní: ["تم", "you", "2SG"], o: ["وہ", "he", "3SG"], nan: ["ہم", "we", "1PL"], num: ["تم لوگ", "you all", "2PL"], ofk: ["وہ لوگ", "they", "3PL"], dá: ["یہ", "this", "3SG"],
 };
 const WHOSE: Record<string, [urdu: string, english: string]> = {
-  kaná: ["میرا", "my"], ná: ["تمہارا", "your"], oná: ["اس کا", "his"], naná: ["ہمارا", "our"], oftá: ["ان کا", "their"], dinná: ["کس کا", "whose"], tená: ["اپنا", "own"],
+  kaná: ["میرا", "my"], ná: ["تمہارا", "your"], oná: ["اس کا", "his"], naná: ["ہمارا", "our"], oftá: ["ان کا", "their"], dinná: ["کس کا", "whose"], tená: ["اپنا", "own"], numá: ["تم لوگوں کا", "your"], dáná: ["اس کا", "his"], otá: ["ان کا", "their"], dáftá: ["ان کا", "their"],
 };
 const WHOM: Record<string, [urdu: string, english: string, ending?: Case]> = {
   kane: ["مجھے", "me"], ne: ["تمہیں", "you"], ode: ["اسے", "him"], nane: ["ہمیں", "us"], ofte: ["انہیں", "them"],
@@ -357,5 +357,58 @@ export function readBack(words: WordResult[], asked: boolean, forward: (text: st
     }
     if (out.urdu && out.english) break;
   }
+  if (out.urdu || out.english) return out;
+  /* "My big house" has no verb, and is not a sentence, but it is not word by word either. */
+  for (const way of ways) {
+    const thing = way[way.length - 1];
+    if (!(thing.kind === "thing" || (thing.kind === "place" && thing.word)) || !way.slice(0, -1).every((part) => part.kind === "whose" || part.kind === "like") || !way.some((part) => part.kind === "whose" || part.kind === "like")) continue;
+    const latin = way.map((part) => part.latin).join(" ");
+    const [place, name] = thing.english.includes("|") ? thing.english.split("|") : ["", thing.english === "home" ? "house" : thing.english];
+    const owner = way.findIndex((part) => part.kind === "whose");
+    const english = [place, ...(owner === -1 ? ["the"] : []), ...way.slice(0, -1).map((part, index) => (index ? part.english.replace(/^the /, "") : part.english)), name].filter(Boolean).join(" ");
+    const urdu = way.every((part) => part.urdu) ? agreed(way) : undefined;
+    if (!out.english && same(latin, forward(english, "en"))) out.english = english;
+    if (!out.urdu && urdu && same(latin, forward(urdu, "ur"))) out.urdu = urdu;
+    if (out.english && out.urdu) break;
+  }
   return out;
+}
+
+/** میرا before a feminine word is میری, and before one with an ending میرے. */
+function agreed(parts: Part[]): string {
+  return parts.map((part, index) => {
+    if (part.kind !== "whose" && part.kind !== "like") return part.urdu;
+    const thing = parts.slice(index + 1).find((next) => next.kind === "thing" || next.kind === "place" || next.kind === "whom" || next.kind === "whose");
+    return !thing ? part.urdu : thing.female ? she(part.urdu) : thing.ending || thing.kind === "whose" ? part.urdu.replace(/ا$/, "ے") : part.urdu;
+  }).join(" ");
+}
+
+/* Ta and tá lean on the word before: "his" after a thing, "him" after a verb. */
+const LEANS: Record<string, [thing: [urdu: string, english: string], verb: [urdu: string, english: string]]> = {
+  ta: [["اس کا", "his"], ["اسے", "him"]], te: [["اس کا", "his"], ["اسے", "him"]], ti: [["اس کا", "his"], ["اسے", "him"]], tá: [["ان کا", "their"], ["انہیں", "them"]],
+};
+const SMALL: Record<string, string> = { ki: "کہ", ham: "بھی", na: "نہ" };
+/** The chosen meanings in Brahui's order, each with its ending and its time. One word gives two of its meanings. */
+export function wordByWord(picks: Match[]): { urdu?: string; english: string } {
+  const verbs = picks.map((pick) => Boolean(pick.form && pick.form.tag !== "INF"));
+  const parts = picks.map((pick, index): Part => {
+    const { latin } = pick;
+    const closes = index === picks.length - 1 || picks[index + 1].latin === "ki";
+    const senses = (list: string) => list.split(/[;,،]/).map((sense) => sense.trim()).filter(Boolean);
+    const plainly: Part = { latin, kind: "other", urdu: senses(pick.urdu)[0] ?? SMALL[latin] ?? "", english: plain(senses(pick.english)[0] ?? "") };
+    if (picks.length > 1 && Object.hasOwn(LEANS, latin) && index) { const [urdu, english] = LEANS[latin][Number(verbs[index - 1])]; return { latin, kind: "other", urdu, english }; }
+    if (latin === "o" && index && !closes) return { latin, kind: "and", urdu: "اور", english: "and" };
+    if (picks.length === 1 && !pick.form && !pick.ending) return { ...plainly, urdu: senses(pick.urdu).slice(0, 2).join("، ") || plainly.urdu, english: senses(pick.english).slice(0, 2).join(", ") };
+    const part = partsOf({ source: latin, matches: [pick] }, closes && picks.length > 1, !index)[0];
+    if (!part) return plainly;
+    if (part.kind !== "verb") return { ...part, urdu: part.urdu || plainly.urdu, english: part.english.includes("|") ? part.english.replace("|", " the ") : part.english || plainly.english };
+    const tag = part.tag ?? "";
+    // "Ant mas" is "what happened".
+    if (part.english === "become" && picks[index - 1]?.latin === "ant") part.english = "happen";
+    const who = picks.length === 1 && !/IMP|INF|CVB|GRDV/.test(tag) ? leftOut(part.person) : undefined;
+    const english = tag === "CVB" ? ing(part.english) : tag === "INF" ? `to ${part.english}` : englishVerb(part.english, tag, undefined, false)?.filter(Boolean).join(" ") ?? part.english;
+    const urdu = !part.urdu ? "" : tag === "CVB" ? `${part.urdu.replace(/نا$/, "تے")} ہوئے` : urduVerb(part.urdu, tag) ?? part.urdu;
+    return { ...part, urdu: who && urdu ? `${who[0]} ${urdu}` : urdu, english: who ? `${who[1]} ${english}` : english };
+  });
+  return { english: parts.map((part) => part.english).join(" "), ...(parts.every((part) => part.urdu) ? { urdu: agreed(parts) } : {}) };
 }

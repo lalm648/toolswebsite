@@ -12,9 +12,11 @@
 */
 import { CALLED, readBack } from "./brahui-back.ts";
 import { NOT_A_NAME, NAMES, plainEnglish } from "./brahui-everyday.ts";
+import { written as readAs } from "../data/brahui-readings.ts";
 import { similarVerbs, similarWords, urduWords } from "../data/brahui-similar.ts";
 import { readUrduVerbs, type UrduSentence } from "./brahui-verbs-urdu.ts";
 import { pluralOf } from "./brahui-plural.ts";
+import { ENDINGS, manyEnglish, otherSpellings, soundsLike, SPELLED, type Ending } from "./brahui-written.ts";
 import { conjugate, type VerbParts } from "./brahui-conjugate.ts";
 import { expandContractions, finiteVerb, irregularBase, readEnglishVerbs } from "./brahui-verbs.ts";
 
@@ -25,6 +27,8 @@ export type TranslatorData = {
   entries: TranslatorEntry[];
   forms: Array<[latin: string, script: string, meaning: string, note: string]>;
   little: Record<string, [latin: string, script: string]>;
+  /** Small words, for reading Brahui only: brahui-readings.ts. */
+  readings: Array<[latin: string, script: string, english: string, urdu: string]>;
   phrases: Array<[english: string, latin: string, script: string]>;
   /** Genitives the texts write differently from the rule, keyed "word|sg" or "word|pl". */
   possessives: Record<string, [latin: string, script: string]>;
@@ -296,6 +300,9 @@ const URDU_WITH_FOR: Array<[RegExp, string]> = ([["(?:کے|کی) ساتھ", "س�
 const URDU_HAVE: Array<[RegExp, string]> = ([["میرے پاس", "مجھ پاس_"], ["(?:تمہارے|تیرے) پاس", "تم پاس_"], ["ہمارے پاس", "ہم پاس_"], ["کے پاس", "پاس_"]] as Array<[string, string]>)
   .map(([pattern, word]) => [new RegExp(`(?<=^| )${urduKey(pattern)}(?= |$)`, "g"), urduKey(word)]);
 /* Words that open a clause, and words that can only be the one who acts. */
+const AS_GLOSSED = "As the texts gloss it";
+/* Glossed as commands more often than as anything else: kar 41 times, hin 38, dar 16, tix, hur, bar 11 each. */
+const COMMANDS = new Set(["kar", "ka", "hin", "bar", "dar", "hur", "tix", "harf", "xaļ", "kun", "pá", "et"]);
 /* From the texts: kasar malińgá, a path opened; ján ta pinnáka, his body was breaking; dák huşińgár, they burnt;
    dol harrińgá, the drum split; kʰáják şurú massur, a feast began; galíá salís, he stopped at the gate. */
 const BY_ITSELF: Record<string, string> = { open: "malińging", break: "pinnińg", burn: "huşińging", tear: "harrińging", start: "şurú mannińg", begin: "şurú mannińg", stop: "salińg" };
@@ -336,6 +343,9 @@ export function verbLabel(tag: string): string {
   if (parts[0] === "DOER") return "the one who does it";
   return [parts[0] === "IMP" ? `command to ${parts[1] ? "several people" : "one person"}` : `${WHO[parts[1]]}, ${WHEN[parts[0]]}`, not && "not"].filter(Boolean).join(", ");
 }
+/** "they, past" → PST.3PL. */
+const TAG_OF_NOTE = new Map(["", "NEG."].flatMap((not) => ["IMP", ...Object.keys(WHEN).flatMap((when) => Object.keys(WHO).map((who) => `${when}.${who}`))].map((tag) => [verbLabel(not + tag), not + tag] as const)));
+const tagOfNote = (note: string) => TAG_OF_NOTE.get(note);
 /* Every form of "is" and "was" the texts have, by when, whether it is denied, and who. */
 const COPULA_FORMS: Record<string, string> = {
   "PRS 1SG": "am", "PRS 2SG": "are you", "PRS 3SG": "is", "PRS 1PL": "are we", "PRS 2PL": "are you all", "PRS 3PL": "are",
@@ -905,6 +915,56 @@ export function createTranslator(data: TranslatorData) {
   }
   const strip = (script: string) => script.normalize("NFC").replace(/[\u064b-\u0655\u0670]/g, "");
   function brahui(chunk: string): Match[] {
+    const found = asSpelled(chunk);
+    // جوان is javán in the word list, but people write it for juán, "good".
+    if (/^جوانو?$/.test(strip(chunk))) return [...asSpelled(chunk.replace("و", "")).filter((match) => /^juán/.test(match.latin)), ...found];
+    if (found.length || !isArabicScript(chunk) || chunk.includes(" ")) return found;
+    const written = strip(chunk);
+    const noted = (matches: Match[]) => matches.map((match) => ({ ...match, note: [match.note, `Written ${chunk} here`].filter(Boolean).join(". ") }));
+    if (Object.hasOwn(SPELLED, written)) return noted(asSpelled(SPELLED[written]));
+    const like: Match[] = [];
+    for (const other of otherSpellings(written)) like.push(...asSpelled(other).filter((match) => soundsLike(written, match.latin) && !like.some((one) => one.latin === match.latin && one.english === match.english)));
+    /* An Urdu word is the Brahui one only if they mean the same: بادشاہ is bádşá, but بھی is not be. */
+    const urduWords = [...urduForms(urduKey(written))];
+    const senses = urduWords.flatMap((word) => (byUrdu.get(word) ?? []).map(({ sense }) => sense));
+    if (senses.length || Object.hasOwn(URDU_LITTLE, urduKey(written))) {
+      const agrees = like.filter((match) => match.urdu.split("، ").some((word) => urduWords.includes(urduKey(word))) || match.english.split(/[;,]/).some((sense) => senses.includes(sense.trim().toLowerCase())));
+      return agrees.length ? noted(agrees) : lending && senses.length ? [{ latin: chunk, script: chunk, english: senses[0], urdu: chunk, note: "An Urdu word; the Brahui words we have do not include it", borrowedFrom: "Urdu", audio: "", id: "", pos: senses[0].startsWith("to ") ? "v." : "n." }] : [];
+    }
+    return noted(like.slice(0, 8));
+  }
+  /** ارا ٹی is uráŧí: the ending is written apart, and says something of the word before it. */
+  function withApart(words: WordResult[]): WordResult[] {
+    const out: WordResult[] = [];
+    words.forEach((word, at) => {
+      const before = out[out.length - 1];
+      const written = strip(word.source);
+      const ending = ENDINGS.get(written);
+      const next = words[at + 1];
+      const verb = (one?: WordResult) => Boolean(one?.matches[0]?.form || one?.matches[0]?.pos.startsWith("v"));
+      // ئے before a verb is the -e of what it is done to; else it is "is".
+      const object = /^(ئے|ئ)$/.test(written) && next && verb(next);
+      const things = (ending || object) && before ? before.matches.filter((match) => (match.pos.startsWith("n") || match.pos === "name" || match.pos === "a.") && !match.ending && !match.form) : [];
+      // "Ná" is "your" after a pronoun, and where nothing follows to be owned.
+      const owner = written === "نا" && (!next || before?.matches[0]?.pos.startsWith("pron") || next.matches.some((match) => match.latin === "ant"));
+      // ء says nothing more of a word that is not a thing.
+      if (written === "ء" && before && !things.length) { out[out.length - 1] = { ...before, source: `${before.source} ${word.source}` }; return; }
+      if (!things.length || owner || (written === "آ" && !next)) { out.push(word); return; }
+      out[out.length - 1] = { ...before, source: `${before.source} ${word.source}`, matches: things.map((match) => ended(match, ending ?? { kind: "give" })) };
+    });
+    return out;
+  }
+  function ended(match: Match, { kind, many, some }: Ending): Match {
+    const main = match.english.split(/[;,]/)[0];
+    const doubled = doubles.has(match.latin);
+    const plural = data.plurals[match.latin] ?? [pluralOf(match.latin, doubled), ""];
+    const [latin, script] = some ? someOf(match.latin, match.script, kind, doubled) : !kind ? plural
+      : kind === "whose" ? data.possessives[`${match.latin}|${many ? "pl" : "sg"}`] ?? possessiveOf(match.latin, match.script, many) : data.cases[`${match.latin}|${kind}|${many ? "pl" : "sg"}`] ?? caseOf(match.latin, match.script, kind, many, doubled);
+    const name = many ? manyEnglish(main) : some ? `${/^[aeiou]/.test(main) ? "an" : "a"} ${main}` : main;
+    const english = kind === "whose" ? `${name}'s` : !kind || kind === "give" ? name : `${kind === "by" ? "with" : kind} ${name}`;
+    return { ...match, latin, script, english, audio: "", note: `${match.latin} (${main}), with the ending written apart`, ...(kind ? { ending: { kind, english: name } } : {}) };
+  }
+  function asSpelled(chunk: string): Match[] {
     const arabic = isArabicScript(chunk);
     const key = arabic ? scriptKey(chunk) : latinKey(chunk);
     const exact = chunk.normalize("NFC").toLowerCase();
@@ -933,6 +993,16 @@ export function createTranslator(data: TranslatorData) {
       const twin = more.find((other) => other.latin === match.latin && (other.form ? (match.pos ? match.id === other.id : match.note.startsWith(verbLabel(other.form.tag)) || (match.note.startsWith("command") && other.form.tag === "IMP")) && senses(other.english).includes(match.english.split(/[;,]/)[0].replace(/^to /, "").toLowerCase()) : !match.pos && !match.note && senses(other.english)[0] === senses(match.english)[0]));
       if (twin) list[at] = { ...match, ...(match.urdu ? {} : { urdu: twin.urdu }), form: twin.form, ending: twin.ending };
     });
+    /* A form glossed with another English word than its verb has, párer "speak", still says who and when in its note. */
+    forms.forEach((match, at) => {
+      const tag = match.form || match.ending ? undefined : tagOfNote(match.note);
+      if (tag && /نا$/.test(match.urdu)) forms[at] = { ...match, form: { tag, urdu: match.urdu.split("، "), english: [match.english], object: true } };
+    });
+    for (const [latin, script, english, urdu] of data.readings) if ((arabic ? scriptKey(script) : latinKey(latin)) === key && !(arabic && forms.some((form) => form.latin === latin && form.english === english)))
+      forms.push({ latin, script, english, urdu, note: AS_GLOSSED, borrowedFrom: "", audio: "", id: "", pos: "" });
+    /* "Past", with nobody named, beside the same form that does say who. */
+    const vague = forms.filter((match) => /^(past|present|command)$/.test(match.note) && !match.form && more.some((other) => other.latin === match.latin && other.form));
+    if (vague.length) forms.splice(0, forms.length, ...forms.filter((match) => !vague.includes(match)));
     const listed = [...matches, ...forms];
     forms.push(...more.filter((match) => !listed.some((other) => other.latin === match.latin && (other.form?.tag === match.form?.tag && (!match.form || senses(match.english).includes(senses(other.english)[0].replace(/^to /, "")))) && (match.form || other.english === match.english))));
     if (!listed.length && !forms.length) {
@@ -943,6 +1013,37 @@ export function createTranslator(data: TranslatorData) {
     const typed = arabic ? strip(chunk) : "";
     return [...matches, ...forms]
       .sort((a, b) => (arabic ? Number(strip(b.script) === typed) - Number(strip(a.script) === typed) : 0) || Number(b.latin.toLowerCase() === exact) - Number(a.latin.toLowerCase() === exact)).slice(0, 8);
+  }
+
+  /** Which of its meanings a word has where it stands, by what the texts gloss most often there. */
+  function settled(words: WordResult[]): WordResult[] {
+    if (words.length < 2) return words;
+    const front = (word: WordResult, first: number) => (first < 1 ? word : { ...word, matches: [word.matches[first], ...word.matches.filter((_, index) => index !== first)] });
+    return words.map((given, at) => {
+      const typed = strip(given.source);
+      const after = words[at + 1]?.matches[0];
+      const mine = /^(my|your|his|our|their|own|of this)\b|'s$/.test(words[at - 1]?.matches[0]?.english ?? "");
+      /* ارا is urá, a house, but irá, two, before what is counted: ارا مسڑ. */
+      const meant = Object.hasOwn(readAs, typed) ? readAs[typed] : typed === "ارا" && !mine && after?.pos.startsWith("n") && !after.ending && words.length > at + 1 && !words[at + 1].matches[0].form ? "irá" : "";
+      const word = meant ? front(given, given.matches.findIndex((match) => match.latin === meant)) : given;
+      const { latin } = word.matches[0] ?? { latin: "" };
+      const [before, next] = [words[at - 1]?.matches[0], words[at + 1]?.matches[0]];
+      const owned = before && (/'s$/.test(before.english) || /^(my|your|his|our|their|own|of this)\b/.test(before.english));
+      const closes = at > 0 && (!next || next.latin === "ki");
+      const wanted = (match: Match): boolean => {
+        // O is "and" between words 374 times of 463, and "are" at the end; e is "is" anywhere but at the start.
+        if (latin === "o") return at > 0 && match.english === (closes ? "are" : "and");
+        if (latin === "e") return at > 0 && match.english === "is";
+        if (latin === "cáva") return match.form?.tag === "PRS.1SG"; // "I know" 15 times, "maybe" once
+        if (latin === "dunyáná") return /^world's/.test(match.english); // 10 times of 12
+        if (match.note === AS_GLOSSED) return match.latin === "de" ? Boolean(next) && !next!.pos.startsWith("v") && !next!.form : true;
+        if (match.form?.tag === "PST.3SG") return latin === "bas" || (latin === "xalk" && !owned);
+        if (match.form?.tag === "IMP") return COMMANDS.has(match.latin) && !owned;
+        return (match.latin === "nan" && /^we\b/.test(match.english)) || (match.latin === "bʰallá" && /^big\b/.test(match.english) && Boolean(next));
+      };
+      const first = word.matches.findIndex((match) => match.latin === latin && wanted(match));
+      return front(word, first);
+    });
   }
 
   const CASE_WORD: Record<Case, string> = { in: "in", to: "to", from: "from", with: "with", for: "for", give: "to", by: "by" };
@@ -1380,12 +1481,17 @@ export function createTranslator(data: TranslatorData) {
     const lower = word.toLowerCase();
     return NOT_A_NAME.has(lower) || englishForms(lower).some((form) => NOT_A_NAME.has(form) || verbHits(form).length) || english(lower).length || Object.hasOwn(PREPOSITION, lower) || Object.hasOwn(STANDS_AFTER, lower) ? [] : [word];
   }
+  let lending = false;
   /** Brahui typed while English or Urdu is chosen is read as Brahui, if every word of it is. */
   function translate(text: string, direction: Direction): Translation {
+    lending = direction === "brh";
     const said = translated(text, direction);
+    lending = false;
     if (direction === "brh" || said.missing.length * 2 < said.words.length || !said.missing.length) return said;
     const other = translated(text, "brh");
-    return other.missing.length ? said : { ...other, read: "brh" };
+    // Ta, de and the like also look like Urdu: they do not make a text Brahui.
+    const sure = other.words.filter((word) => word.matches[0]?.note !== AS_GLOSSED).length;
+    return other.missing.length || sure * 2 <= other.words.length ? said : { ...other, read: "brh" };
   }
   function translated(text: string, direction: Direction): Translation {
     const words: WordResult[] = [];
@@ -1453,6 +1559,8 @@ export function createTranslator(data: TranslatorData) {
     // One alone is asiŧ; asi stands before a thing. The owner wrote اسٹ for it.
     if (clean === "ایک" || clean.toLowerCase() === "one") words[0].matches.sort((a, b) => Number(b.latin === "asiŧ") - Number(a.latin === "asiŧ"));
     if (direction === "brh" && words.length) {
+      if (isArabicScript(clean)) words.splice(0, words.length, ...withApart(words));
+      words.splice(0, words.length, ...settled(words));
       const back = readBack(words, asked, (said, language) => sentence(said, language, asked));
       if (back.urdu || back.english) words[0] = { ...words[0], back };
     }

@@ -1,3 +1,4 @@
+import { wordByWord } from "./brahui-back.ts";
 import type { Match, Translation, WordResult } from "./brahui-translate";
 
 export type SentenceLine = { words: number; known: number; mark: string; other?: WordResult["other"]; latin: string; script: string; byWord: boolean };
@@ -24,11 +25,14 @@ export function sentenceLines(result: Translation, picks: Array<Match | undefine
     const line = (say: (pick: Match) => string, comma: string) => known.map((pick) => say(pick) + (commas.has(pick) ? comma : "")).join(" ");
     /* Brahui read back: all of it in Urdu and in English. Without that it is word by word. */
     const chosen = !toBrahui && whole && known.every((pick, index) => pick === first[index]) ? back : undefined;
+    const each = !toBrahui && whole && known.length ? wordByWord(known) : undefined;
+    const urdu = chosen?.urdu ?? each?.urdu;
     return {
       words, known: known.length, mark, other: whole ? other : undefined,
-      latin: whole ? (chosen?.english ?? line((pick) => (toBrahui ? pick.latin : pick.english.split(/[;,]/)[0]), ",")) + mark : "",
-      script: script || chosen?.urdu ? (chosen?.urdu ?? line((pick) => pick.script, "،")) + (mark === "?" ? "؟" : mark ? "۔" : "") : "",
-      byWord: !toBrahui && !chosen?.english,
+      latin: whole ? (toBrahui ? line((pick) => pick.latin, ",") : chosen?.english ?? each?.english ?? "") + mark : "",
+      script: script || urdu ? (urdu ?? line((pick) => pick.script, "،")) + (mark === "?" ? "؟" : mark ? "۔" : "") : "",
+      /* One word alone is only its meaning. */
+      byWord: !toBrahui && words > 1 && !(chosen?.english && (chosen.urdu || !urdu)),
     };
   });
 }

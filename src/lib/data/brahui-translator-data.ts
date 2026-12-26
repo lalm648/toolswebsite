@@ -9,6 +9,7 @@
 import vm from "node:vm";
 import { caseOf, possessiveOf, sayingKey, type Case, type TranslatorData, type TranslatorEntry } from "../tools/brahui-translate.ts";
 import { phrases as everyday } from "./brahui-phrases.ts";
+import { readings } from "./brahui-readings.ts";
 import { addedMeanings, addedVerbs, confirmedForms, firstForms, ownerForms, ownerNouns, ownerWords, preferredWords, sourceForms } from "./brahui-owner-grammar.ts";
 /* 550 more sentences of the same book, "Brahui Texts" (CC BY 4.0), read out of the PDF. The
    1,564 that could be compared with the dictionary's own came out the same, word for word. */
@@ -82,7 +83,7 @@ const LITTLE_WORDS: Record<string, string[]> = {
    it at all, and "that-GEN" came out as "that" when it means "his". */
 const POSSESSIVE: Array<[RegExp, string]> = [
   [/^1SG/, "my"], [/^1PL/, "our"], [/^2SG/, "your"], [/^2PL/, "your (several people)"],
-  [/^(he|she|that)\b/, "his or her"], [/^this\b/, "of this one, his or her"], [/^(they|those|these)\b/, "their"],
+  [/^(he|she|that)\b(?!.goat)/, "his or her"], [/^this\b/, "of this one, his or her"], [/^(they|those|these)\b/, "their"],
   [/^self\b/, "own"], [/^who\b/, "whose"],
 ];
 
@@ -444,6 +445,7 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
 
   return {
     sayings, verbs, ruled, older, plurals, preferred, firstForms: firstForms.map(bare), confirmed: confirmedForms.map(bare), cases, doubles, pronounCases, describing, definite,
+    readings: readings.map(([latin, english, urdu]) => [latin, script(latin), english, urdu] as [string, string, string, string]),
     entries, forms, little, phrases, possessives, checked, accepted, instead,
     urdu: [
       ...urdu.map(({ sense, headword, urdu: words, later }) => [sense, words, headword ? bare(headword) : "", ...(later ? [1] : [])] as TranslatorData["urdu"][number]),
