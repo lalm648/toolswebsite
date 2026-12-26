@@ -19,6 +19,8 @@ export const phrases: Phrase[] = [
   { en: ["God be with you"], ur: ["اللہ آپ کے ساتھ ہو"], brahui: ["alláh madat ná"] },
   { en: ["God willing"], ur: ["ان شاء اللہ"], brahui: ["inşálá"] },
   { en: ["congratulations"], ur: ["مبارک ہو"], brahui: ["mubárak mar-e ne"], typed: "mubarak marene" },
+  // The texts: kaná randaŧ barisa kareka, he kept following me; hin randaŧ tá, follow them!
+  { en: ["follow me"], ur: ["میرے پیچھے پیچھے آؤ"], brahui: ["kan-á rand-aŧ bar"] },
   { en: ["see you tomorrow"], ur: ["کل ملیں گے"], brahui: ["pagga mill-ina"], typed: "pagga millina" },
   { en: ["thank you", "thanks", "thank you very much", "many thanks"], ur: ["شکریہ"], brahui: ["minnatvár"], typed: "minnatwar" },
   { en: ["excuse me", "I am sorry", "sorry", "forgive me"], ur: ["معاف کریں"], brahui: ["başx-is"], typed: "bushxis" },

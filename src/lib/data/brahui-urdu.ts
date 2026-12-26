@@ -74,7 +74,7 @@ to search|ڈھونڈنا,تلاش کرنا
 to return|واپس آنا,لوٹنا
 to arrive|پہنچنا
 to send|بھیجنا
-to hide|چھپنا,چھپانا
+to hide|چھپانا
 to show|دکھانا
 to want|چاہنا
 to burn|جلنا
@@ -467,7 +467,8 @@ mistake|غلطی
 journey|سفر
 battle|جنگ,لڑائی
 peace|امن,سلامتی
-prayer|دعا,نماز
+prayer|دعا
+prayer=numáz|نماز
 God|خدا,اللہ
 world|دنیا
 good|اچھا,اچھی
@@ -846,7 +847,7 @@ pocket|جیب
 value|قدر
 luggage|سامان
 festival|میلہ
-crowd|ہجوم,بھیڑ بھاڑ
+crowd|ہجوم,بھیڑ بھاڑ,رش
 fist|مٹھی
 employment|نوکری,ملازمت
 leader|رہنما,لیڈر
@@ -862,6 +863,75 @@ to hate|نفرت کرنا
 to drink|پینا
 we|ہم
 Brahui|براہوی,براہوئی
+justice=adal|عدل,انصاف
+human=ádamí|آدمی,انسان,انسانی
+human=ádamzát|آدم زاد,انسان,انسانی
+fault=aeb|عیب,قصور
+sense=áfáx|ہوش
+sense=apáx|ہوش
+sense=sár|ہوش,حواس
+sense=ceŧ|ہوش
+relative=birádarí|برادری,رشتہ دار
+time=daor|دور,زمانہ,وقت
+gate=darga|دروازہ,پھاٹک
+light=đíva|دیا,روشنی
+light=đívá|دیا,روشنی
+lie=droģ|جھوٹ,دروغ
+lie=duroģ|جھوٹ,دروغ
+honor=ģaerat|غیرت,عزت
+choice=gicen|چنا ہوا,منتخب
+tent=gidán|گدان,خیمہ
+thought=gumán|گمان,خیال,سوچ
+prophet=hazrat|حضرت,نبی,پیغمبر,رسول
+interest=hiŕs|حرص,لالچ
+desire=lálec|لالچ,خواہش
+interest=mafád|مفاد
+interest=xuást|غرض,مفاد
+promise=ikrár|اقرار,وعدہ
+feeling=jaoza|جذبہ,احساس
+gathering=kacárí|کچہری,محفل,اجتماع
+judge=kází|قاضی,جج
+story=kissa|قصہ,کہانی
+story=nakil|نقل,قصہ,کہانی
+field=maedán|میدان,کھیت
+property=mál|مال,جائیداد
+sheep=mál|مال مویشی,بھیڑ
+intention=manşá|منشا,ارادہ,نیت
+good=mazza|مزے دار,اچھا,اچھی
+property=mírás|میراث,جائیداد
+goal=murád|مراد,مقصد
+scene=nadára|نظارہ,منظر
+scene=nidára|نظارہ,منظر
+sign=nişání|نشانی,ثبوت,علامت
+prayer=niváz|نماز
+cover=poş|غلاف,ڈھکن
+sacrifice=sadxa|صدقہ,قربانی
+animal=sáhdár|جاندار,جانور
+advice=salá|صلاح,مشورہ,نصیحت
+game=şikár|شکار
+faith=sixt|عقیدت,عقیدہ,ایمان
+fun=şugul|شغل,مزہ
+health=tab|طبیعت,صحت
+wages=tanxá|تنخواہ,اجرت
+importance=xadar|قدر,اہمیت
+public=xalkat|خلقت,عوام
+murder=xon|خون,قتل
+murder=xún|خون,قتل
+time=zamána|زمانہ,وقت
+power=zor|زور,طاقت,قوت
+language=zubán|زبان
+to hide=đakk-ińg|چھپانا
+to hide=đhakk-ińg|چھپانا
+to hide=jap kann-ińg|چھپنا,چھپانا
+to hang=drańj-ińg|لٹکانا
+to hang=ŧańg-ing|لٹکانا
+to burn=huş-ińg|جلانا
+to shake=luđđ-ińg|ہلنا,جھومنا
+to break=pinn-ińg|ٹوٹنا
+to break=pirģ-ińg|توڑنا
+to pass=ter kann-ińg|گزارنا
+to tremble=laŕz-ińg|لرزنا,کانپنا
+to return=haŕseńg-ing|واپس آنا,لوٹنا,مڑنا,پلٹنا
 #later
 populated|آباد
 cultivated|زیر کاشت,آباد
@@ -869,7 +939,6 @@ prosperous|خوشحال
 settlement|آبادی,بستی
 shelter|پناہ,سایہ
 to take shelter|پناہ لینا
-stop|رکنا
 to fulfil|پورا کرنا
 court|عدالت
 Adam|آدم
@@ -889,7 +958,6 @@ by God's will|اللہ کی مرضی سے
 godly|خدائی
 inevitable|ناگزیر
 very long|بہت لمبا
-rush|ہجوم,رش
 to accept|قبول کرنا
 consent|رضامندی
 acceptance|قبولیت
@@ -900,7 +968,7 @@ silly|احمق,بے وقوف
 granary|غلہ خانہ,گودام
 anna|آنہ
 scout|مخبر,جاسوس
-hiding|چھپنا,گھات
+hiding|گھات
 this much|اتنا
 still|ابھی تک,اب بھی
 boss|افسر,مالک
@@ -980,7 +1048,7 @@ indeed|بے شک,واقعی
 bulb|بلب
 Baloch|بلوچ
 bomb|بم
-to stop|روکنا,رکنا
+to stop|روکنا
 some treatment|علاج معالجہ
 arrangement|بندوبست,انتظام
 humanity|انسانیت
@@ -2758,7 +2826,7 @@ authoritative|بااختیار
 throw|پھینک
 visit|چکر,ملاقات
 fine=caŧŧí|جرمانہ
-fine=gicen|عمدہ
+fine=gicen|عمدہ,صاف,بہترین
 to rush|جلدی کرنا,دوڑنا
 interference|مداخلت
 hookah|حقہ
@@ -2987,6 +3055,8 @@ to gather|جمع ہونا
 to fight|لڑنا
 to push|دھکا دینا
 to pray|دعا کرنا
+to pray=numáz kann-ińg|نماز پڑھنا,نماز ادا کرنا
+lamp=battí|بتی,چراغ
 to fill|بھرنا
 to dance|ناچنا
 to embroider|کڑھائی کرنا
@@ -3084,6 +3154,101 @@ to be numbed|سن ہونا
 to become dry|سوکھنا
 to sweep up|جھاڑو سے سمیٹنا
 to grow up|بڑا ہونا
+rush=alma|جھپٹ,ہلہ
+rush=gummut|جلد بازی,ہجوم
+goblin=balá|بلا,بھوت
+guarantee=barosa|بھروسا,ضمانت
+senseless=besudd o samá|بے سدھ,بے ہوش
+senseless=besud|بے سدھ,بے ہوش
+shameless=beģaerat|بے غیرت,بے شرم,بے حیا
+company=birádarí|ساتھی,صحبت
+in God's name=bismilláh|بسم اللہ,اللہ کے نام پر
+holy=buzurg|بزرگ,مقدس,پاک
+basin=dámán|دامن
+basin=diyámán|دامن
+evening prayer=dígar|شام,شام کی نماز
+honorable=ģaerattí|غیرت مند,عزت دار
+hero=ģází|غازی,بہادر,ہیرو
+guess=gumán|گمان,اندازہ
+truth=hakíkat|حقیقت,سچ,سچائی
+cocaine=hírvan|ہیروئن
+cocaine addict=hírvaní|ہیروئن کا عادی
+iron=istirí|استری
+procession=jan|بارات
+revenge and fight=jańg o jadal|جنگ و جدل
+experienced=jihándída|جہاندیدہ,تجربہ کار
+to appeal=káŧum harf-ińg|اچھا لگنا
+Mecca=kilba|قبلہ,مکہ
+supporter=kumakkár|مددگار,حامی
+unsupported=lácár|لاچار,بے سہارا
+suitable=láix|لائق,مناسب
+boss=máí-báp|مائی باپ,مالک
+possible=majál|مجال,ممکن
+wish=marzí|مرضی,خواہش
+infant=másúm|معصوم,بچہ,شیرخوار
+good taste=mazza|مزہ,ذائقہ
+favor=minnat|منت,احسان,مہربانی
+headman=motabar|معتبر,سردار
+claimant=muddaí|مدعی,دعویدار
+blessing=nek-duá|دعا,نیک دعا,برکت
+blessing=nek-duáí|دعا,نیک دعا,برکت
+belt loop=nífa|نیفہ
+plain=nilláí|سادہ
+showing=nişán|دکھاوا,دکھانا
+British=parańgí|انگریز,فرنگی
+report=parca|پرچہ,رپورٹ
+section=pás|پہر,حصہ
+wanderer=paxír|فقیر,آوارہ
+temple=pír|مزار,درگاہ
+post=posŧ|اسامی,عہدہ
+kind=raeşá|مہربان
+upbringing=rasm|تربیت,پرورش
+will=razá|رضا,مرضی
+arrogance=rob|رعب,غرور,تکبر
+to act arrogantly=rob kann-ińg|رعب جمانا,غرور کرنا
+sustenance=rozí|روزی,رزق
+calmness=sabar|صبر,سکون
+to take a look=sael kann-ińg|سیر کرنا,نظر ڈالنا
+tourism=sael o savádí|سیر و سیاحت,سیاحت
+sale=saodá|سودا,فروخت
+government=sarkár|سرکار,حکومت
+reward=saváb|ثواب,انعام
+guard=sipáí|سپاہی,پہرے دار
+desolate=sun|سنسان,ویران
+mood=tab|طبیعت,مزاج
+obligation=taklíf|ذمہ داری,فرض,تکلیف
+venture=taokal|توکل,جرات
+persuasion=tassallí|تسلی,منانا
+reparation=táván|تاوان,تلافی
+tornado=túfán|طوفان,بگولا
+tap=ŧap|نلکا,ٹونٹی
+appearance=vadí|ظہور,نمودار ہونا
+protector=váris|وارث,محافظ
+foreign=viláyattí|ولایتی,غیر ملکی
+compulsion=zorákí|زبردستی,مجبوری
+up to=razáí|مرضی پر
+press=áhválakárí|پریس,ذرائع ابلاغ
+to stop=ađ kann-ińg|رکاوٹ بننا
+to stop=band kann-ińg|بند کرنا,روکنا
+to stop=kiŧ kann-ińg|روکنا
+to operate=calleńg-ing|چلنا
+to press=dab tin-ińg|زور سے دبانا
+to melt=dír kann-ińg|پگھلانا
+to turn back=haŕs-ińg|موڑنا,لوٹانا,واپس لانا
+to stop=haŕs-ińg|روکنا
+to glitter=jʰarakk-ińg|چمکنا,جھلکنا
+to stretch=kaş kann-ińg|انگڑائی لینا,پھیلانا,تاننا
+to roll=kúr-ińg|لپیٹنا,لڑھکانا
+to promise=mann-ińg|وعدہ کرنا
+to roll=pʰeŕ-ińg|لپیٹنا,لڑھکانا
+to make swell=piriff-ińg|پھلانا
+to grumble=raŧ-ińg|بڑبڑانا
+to roll=reŕ tin-ińg|لڑھکانا,لپیٹنا
+to stop=sal-ińg|رکنا
+to start=sar hall-ińg|آغاز کرنا,شروع کرنا
+to start=şurú mann-ińg|شروع ہونا
+to wake up=ŧúh-ińg|جگانا
+to carry=đoh-ińg|ڈھونا,اٹھانا,لے جانا
 `;
 
 export type UrduMeaning = { sense: string; headword?: string; urdu: string[]; later?: boolean };

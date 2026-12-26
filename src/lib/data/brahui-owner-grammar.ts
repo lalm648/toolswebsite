@@ -16,6 +16,9 @@ export const preferredWords: Record<string, string> = { and: "o", he: "o", she: 
   // Bray, 1909: his words for these, before "every-place" and "late afternoon".
   everywhere: "hastín", still: "anná", tonight: "begái", "day after tomorrow": "palme", "to fear": "xul-ińg", "in the evening": "şáme", rain: "pʰir", "to think": "soc-ińg", "to arrive": "sar mann-ińg", "to cut": "taŕ-ińg", cut: "taŕ-ińg",
   mouth: "bá", "to sell": "bahá kann-ińg",
+  // The texts, counted 26 December 2026: xaráb 13 times for "bad" and lunđ once; xuája is "sir", báva-lumma is mostly "parents";
+  // teeth, clouds and days haŕseńgár, "turned", by themselves.
+  bad: "xaráb", sir: "xuája", "to turn": "haŕseńg-ing",
 };
 
 /** Meanings the dictionary's own line does not give, from the same answers. A word with no

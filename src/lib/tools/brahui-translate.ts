@@ -296,6 +296,12 @@ const URDU_WITH_FOR: Array<[RegExp, string]> = ([["(?:کے|کی) ساتھ", "س�
 const URDU_HAVE: Array<[RegExp, string]> = ([["میرے پاس", "مجھ پاس_"], ["(?:تمہارے|تیرے) پاس", "تم پاس_"], ["ہمارے پاس", "ہم پاس_"], ["کے پاس", "پاس_"]] as Array<[string, string]>)
   .map(([pattern, word]) => [new RegExp(`(?<=^| )${urduKey(pattern)}(?= |$)`, "g"), urduKey(word)]);
 /* Words that open a clause, and words that can only be the one who acts. */
+/* From the texts: kasar malińgá, a path opened; ján ta pinnáka, his body was breaking; dák huşińgár, they burnt;
+   dol harrińgá, the drum split; kʰáják şurú massur, a feast began; galíá salís, he stopped at the gate. */
+const BY_ITSELF: Record<string, string> = { open: "malińging", break: "pinnińg", burn: "huşińging", tear: "harrińging", start: "şurú mannińg", begin: "şurú mannińg", stop: "salińg" };
+/* azģare ŧúhá baş kare: he shook Azghar awake. */
+const DONE_TO: Record<string, string> = { "wake up": "ŧúhińg", start: "şurú kannińg" };
+const BY_ITSELF_THEN = new Set(["here", "there", "now", "today", "yesterday", "again", "suddenly", "quickly", "slowly", "at", "in", "on", "near", "after", "before", "by", "early", "late"]);
 const LINK = new Set(["and", "or", "but", "because", "if", "when", "that", "so", "then", "so that", "otherwise", "or else", "until", "as soon as"]);
 const SUBJECT = new Set(["I", "he", "she", "we", "they", "you"]);
 const PART_OF = new Set(["some", "all", "both", "one", "two", "three", "many", "most", "each", "none", "any", "cup", "glass", "piece", "kind", "half"]);
@@ -589,6 +595,13 @@ export function createTranslator(data: TranslatorData) {
   /** "Respond" is under "to answer". The dictionary's own word for it always comes before that. */
   const plainVerb = (base: string) => ownVerbHits(base).length || !Object.hasOwn(similarVerbs, base) ? base : similarVerbs[base];
   const verbHits = (base: string) => ownVerbHits(plainVerb(base));
+  /** "The door opened" and "he opened the door" are two verbs in Brahui. What follows the verb tells which. */
+  const fitting = (base: string, next: string | undefined): Hit[] => {
+    const alone = !next || LINK.has(next) || BY_ITSELF_THEN.has(next);
+    const headword = base === "pray" ? (next === "for" ? "" : "numáz kannińg") : (alone ? BY_ITSELF : DONE_TO)[base];
+    const entry = headword ? data.entries.find((item) => item[0] === headword && item[2].startsWith("v")) : undefined;
+    return entry ? [{ entry, place: 0 }] : verbHits(base);
+  };
   /** The verb in the person and time asked for, or plainly in its dictionary form. */
   function conjugated(hits: Hit[], tags: string[], { can, must, now, was, aspect }: { can?: boolean; must?: string; now?: boolean; was?: boolean; aspect?: Aspect } = {}): Match[] {
     const extra: Match[] = [];
@@ -803,7 +816,7 @@ export function createTranslator(data: TranslatorData) {
   const urduVerbHits = (infinitive: string): Hit[] => {
     const isVerb = ({ entry }: Hit) => entry[2].startsWith("v") || / kar$/.test(entry[0]);
     const found = (later: number) => (byUrdu.get(infinitive) ?? []).filter((line) => line.later === later).flatMap(({ sense, headword }) =>
-      verbHits(withoutTo(sense)).filter((hit) => isVerb(hit) && !checkedOf.has(hit.entry) && (!headword || hit.entry[0] === headword)));
+      verbHits(withoutTo(sense)).filter((hit) => isVerb(hit) && !checkedOf.has(hit.entry) && (headword ? hit.entry[0] === headword : !ownLine.has(`${sense}|${hit.entry[0]}`))));
     const sure = [...(byChecked.get(infinitive) ?? []).filter(isVerb), ...found(0)];
     // A verb found only by a later line helps where there is no other.
     return sure.length ? sure : found(1);
@@ -1692,7 +1705,11 @@ export function createTranslator(data: TranslatorData) {
           while (from > 0 && !LINK.has(items[from - 1].key) && !items[from - 1].finite) from--;
           items.splice(from, 0, { source: tokens[verb.at], key: "maybe", matches: english("maybe") });
         }
-        if (verb.base) items.push({ source, key: verb.base, matches: conjugated(verbHits(verb.base), verb.tags, verb), must: Boolean(verb.must), finite: true, again: { tags: verb.tags, form: (tags) => conjugated(verbHits(verb.base), tags, { ...verb, now: false, was: false }) } });
+        if (verb.base) {
+          const { base } = verb;
+          const hits = fitting(base, tokens[at + verb.size]);
+          items.push({ source, key: base, matches: conjugated(hits, verb.tags, verb), must: Boolean(verb.must), finite: true, again: { tags: verb.tags, form: (tags) => conjugated(hits, tags, { ...verb, now: false, was: false }) } });
+        }
         at += verb.size;
         continue;
       }

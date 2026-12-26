@@ -108,7 +108,7 @@ export function readUrduVerbs(tokens: string[], { isVerb, isNoun }: Words): Urdu
       && !["کا", "کی", "کے", "کو", "سے"].includes(part[index + 1]));
     const marked = part.indexOf("نے");
     const several = marked > 0 && /وں$/.test(part[marked - 1]);
-    let who: string = pronoun !== -1 ? PRONOUN[part[pronoun]] : marked > 0 ? (several ? "3PL" : "3SG") : part.some(isNoun) ? "3" : "";
+    let who: string = pronoun !== -1 ? (PRONOUN[part[pronoun]] === "3" && part[pronoun + 1] === "نے" ? "3SG" : PRONOUN[part[pronoun]]) : marked > 0 ? (several ? "3PL" : "3SG") : part.some(isNoun) ? "3" : "";
     /* "He came and sat": the same one. */
     if (!who && doer && tokens[from - 1] === "اور") who = doer;
 
@@ -197,7 +197,7 @@ export function readUrduVerbs(tokens: string[], { isVerb, isNoun }: Words): Urdu
       }
       /* In "یہ میری بولی ہے" nobody spoke: it is "my language". And کیا is "what" unless
          نے has said that somebody did something. */
-      if (tense === "done" && read.shape === "done" && marked < 0 && (isNoun(tokens[at]) || isVerb(tokens[at]) || tokens[at] === "کیا" || tokens[at - 1]?.includes("@"))) continue;
+      if (tense === "done" && read.shape === "done" && marked < 0 && !isVerb(`${tokens[at - 1]} ${infinitive}`) && (isNoun(tokens[at]) || isVerb(tokens[at]) || tokens[at] === "کیا" || tokens[at - 1]?.includes("@"))) continue;
 
       if (tense !== "command") {
         const found = person(hint);
