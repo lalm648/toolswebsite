@@ -65,3 +65,12 @@ test("work is kárem, and kár is not Brahui", () => {
   for (const [text, expected] of Object.entries({ "my work": "kaná kárem", "the work is good": "kárem juán e", "I have work": "kane kárem are", "I work": "í kárem keva", "I am working": "í kárem karsá uŧ", "we must work": "nane kárem karoí e" })) assert.equal(said(text), expected, text);
   for (const [text, expected] of Object.entries({ "میرا کام": "kaná kárem", "مجھے کام کرنا ہے": "kane kárem karoí e", "وہ کام کرتا ہے": "o kárem kek", "میں کام کر رہا ہوں": "í kárem karsá uŧ" })) assert.equal(said(text, "ur"), expected, text);
 });
+
+test("a form made by rule that the owner then called right is no longer marked as only made by rule", () => {
+  for (const [text, expected] of Object.entries({ "I had eaten": "kuńgusuŧ", "I did not sleep": "xáctavaŧ", "I do not laugh": "maxxipara", "I would have heard": "binosuŧ", "I used to climb": "laggáŧa" })) {
+    const verb = translate(text, "en").words.at(-1).matches.find((match) => match.latin === expected);
+    assert.equal(verb?.verb, "attested", text);
+  }
+  assert.match(translate("I do not see her", "en").words.at(-1).matches[0].latin, /^xam/, "it does not push another verb out of first place");
+  assert.equal(translate("we had eaten", "en").words.at(-1).matches[0].verb, "rule", "they were asked about I, not we");
+});

@@ -23,7 +23,7 @@ test("now: who does it is read from the Urdu", () => {
 
 test("before: went, has gone, used to go", () => {
   all({
-    "میں گیا": "í hináŧ", "وہ آیا": "o bas", "وہ آئی": "o bas", "وہ آئے": "ofk bassur", "وہ آیا ہے": "o bassune", "وہ جاتا تھا": "o hináka", "وہ جا رہا تھا": "o hináka",
+    "میں گیا": "í hináŧ", "وہ آیا": "o bas", "وہ آئی": "o bas", "وہ آئے": "ofk bassur", "وہ آیا ہے": "o bassune", "وہ جاتا تھا": "o hináka", "وہ جا رہا تھا": "o hinissa as",
     "بادشاہ آیا": "bádşá bas", "بادشاہ مر گیا": "bádşá kask",
   });
 });
@@ -74,12 +74,12 @@ test("small words are read by what stands around them", () => {
   assert.equal(words("میں کل آیا تھا")[1].matches[0].latin, "daro", "yesterday, with a past verb");
   assert.equal(words("میں کل جاؤں گا")[1].matches[0].latin, "pagga", "tomorrow, with a coming one");
   all({
-    "اگر تم آؤ گے تو میں جاؤں گا": "aga ní baresa to í káva", "کس نے کہا": "der páre", "وہ لوگ آئے": "ofk bassur", "وہ چلا گیا": "o hiná", "میں کھانا کھاتا ہوں": "í iraģ kuneva",
+    "اگر تم آؤ گے تو میں جاؤں گا": "ní bassus guŕá í káva", "کس نے کہا": "der páre", "وہ لوگ آئے": "ofk bassur", "وہ چلا گیا": "o hiná", "میں کھانا کھاتا ہوں": "í iraģ kuneva",
   });
   assert.equal(words("تم لوگ آتے ہو")[0].matches[0].latin, "num", "several people");
 });
 
 test("sentences set side by side each keep their verb and their doer", () => {
-  all({ "وہ آیا اور بیٹھ گیا": "o bas o tús", "جب وہ آیا میں سو رہا تھا": "harátam o bas í xácáŧa" });
+  all({ "وہ آیا اور بیٹھ گیا": "o bas o tús", "جب وہ آیا میں سو رہا تھا": "harátam o bas í xácisá assuŧ" });
   assert.ok(!words("مجھے جانا ہے").some((word) => word.matches[0]?.latin === "cáińg"), "جانا is to go here, not knew");
 });

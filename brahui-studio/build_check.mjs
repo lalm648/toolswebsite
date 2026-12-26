@@ -13,6 +13,7 @@ import path from 'node:path';
 import {buildTranslatorData,loadBrahuiEngine} from '../src/lib/data/brahui-translator-data.ts';
 import {parseUrduMeanings} from '../src/lib/data/brahui-urdu.ts';
 import {PHRASES} from './phrases.mjs';
+import {WORDS as GRAMMAR_WORDS,LINES as GRAMMAR_LINES} from './grammar.mjs';
 import {createTranslator} from '../src/lib/tools/brahui-translate.ts';
 const HERE=import.meta.dirname,APP=path.join(HERE,'../public/brahui'),app=f=>readFileSync(path.join(APP,f),'utf8');
 const html=app('index.html'),detail=JSON.parse(app(readdirSync(APP).find(f=>/^lexdetail\..*\.json$/.test(f))));
@@ -25,7 +26,7 @@ function uses(form,gloss){
   const hit=examples.filter(([b,g])=>{const w=b.split(/\s+/),t=g.split(/\s+/);return w.length===t.length&&w.some((x,i)=>bare(trim(x))===form&&gloss.test(t[i].replace(/[.,!?]$/,'')))});
   let n=0;for(const[b,g]of hit){const t=g.split(/\s+/);b.split(/\s+/).forEach((x,i)=>{if(bare(trim(x))===form&&gloss.test(t[i].replace(/[.,!?]$/,'')))n++})}
   const x=hit.filter(e=>e[2]&&/[.?!]”?$/.test(e[2])).sort((a,b)=>a[0].length-b[0].length)[0]||hit[0]||['','',''];
-  return{b:form,s:script(form),n,x:[bare(x[0]).replace(/\.(?=\S)/g,' '),x[2]]};
+  return{b:form.replace(/\./g,' '),s:script(form.replace(/\./g,' ')),n,x:[bare(x[0]).replace(/\.(?=\S)/g,' '),x[2]]};
 }
 const CHOOSE=[
   ['and','اور','Between two things: bread and water',/^and$/,['o','e']],
@@ -77,25 +78,31 @@ const WORDS=new Set([...data.entries,...data.forms,...Object.values(data.little)
   ...examples.map(e=>[bare(e[0]).replace(/\./g,' ').replace(/[“”‘’,!?…()]/g,' ')]),...[...html.slice(html.indexOf('const SEED_PHRASES'),html.indexOf('const CATS')).matchAll(/br:'([^']*)'/g)].map(m=>[engine.canon(m[1]).replace(/[.,?!]/g,'')])].flatMap(e=>e[0].toLowerCase().split(/\s+/)));
 /** A word some source has, or a noun with a counted ending the translator put on it. */
 export const known=w=>WORDS.has(w)||AUTO.has(w);
-const AUTO=new Set();
+const AUTO=new Set(),slug=en=>en.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
 const LINES=examples.map(e=>' '+bare(e[0]).toLowerCase().replace(/\./g,' ').replace(/[“”‘’,!?…()]/g,' ').replace(/\s+/g,' ')+' ');
 export const inTexts=b=>LINES.some(l=>l.includes(' '+b.toLowerCase()+' '));
-export function phrases(){return Object.entries(PHRASES).flatMap(([topic,list])=>list.map(([en,ur,...offers])=>{
+const lines=from=>Object.entries(from).flatMap(([topic,list])=>list.map(([en,ur,...offers])=>{
   const options=offers.map(o=>{
     if(o!=='auto'){const i=o.indexOf(':');return{b:o.slice(i+1),s:script(o.slice(i+1)),from:o.slice(0,i)}}
     const w=translate(en,'en').words;if(!w.length||w.some(x=>!x.matches.length||x.matches[0].verb==='dictionary'))return null;
     for(const x of w){if(x.matches[0].note)x.matches[0].latin.toLowerCase().split(' ').forEach(y=>AUTO.add(y))}
     return{b:w.map(x=>x.matches[0].latin).join(' '),s:w.map(x=>x.matches[0].script).join(' '),from:'auto'}}).filter(Boolean);
-  return{...(en==='I have a fever'?{ask:'You typed “kane illh e”. I cannot find that word in any source. Please write it in Brahui letters.'}:{}),id:'phrase:'+en.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,''),kind:'phrase',topic,en,ur,options:options.filter((o,i)=>options.findIndex(p=>p.b===o.b)===i)}}))}
+  return{...(en==='I have a fever'?{ask:'You typed “kane illh e”. I cannot find that word in any source. Please write it in Brahui letters.'}:{}),id:'phrase:'+slug(en),kind:'phrase',topic,en,ur,options:options.filter((o,i)=>options.findIndex(p=>p.b===o.b)===i)}}));
+export const phrases=()=>lines(PHRASES);
+/** What the owner asked to go through by voice. Each has a number to say. */
+export function grammar(){
+  const words=Object.entries(GRAMMAR_WORDS).flatMap(([topic,list])=>list.map(([en,ur,note,gloss,forms])=>({id:'gram:'+slug(en),kind:'choose',topic,en,ur,note,options:forms.map(b=>uses(b,gloss)).filter(o=>o.n||known(o.b.split(' ')[0])).sort((a,b)=>b.n-a.n)})));
+  return[...words,...lines(GRAMMAR_LINES).map(q=>({...q,id:'gram:'+slug(q.en)}))].map((q,i)=>({...q,no:i+1}));
+}
 /* Answered on 26 December 2026 and applied, so not asked again. Set one to false to bring
    its questions back. A form leaves the list by itself once the translator has it. */
-const SETTLED={choose:true,meaning:true};
+const SETTLED={choose:true,meaning:true,grammar:true};
 /* The rest of the phrases were gone through on 26 December 2026. */
 const STILL_OPEN=new Set(['good morning','good night']);
 /* Answers that can be read two ways: what was typed, and what is not clear. */
 const UNCLEAR={};
 export function questions(){
-  return[...(SETTLED.choose?[]:CHOOSE).map(([en,ur,note,gloss,list])=>({id:'choose:'+en.replace(/[^a-z]+/gi,'-').replace(/-$/,''),kind:'choose',en,ur,note,options:list.map(b=>uses(b,gloss)).filter(o=>o.n)})),...forms().map(q=>UNCLEAR[q.id]?{...q,ask:UNCLEAR[q.id]}:q),...(SETTLED.meaning?[]:meanings()),...phrases().filter(q=>STILL_OPEN.has(q.en))];
+  return[...(SETTLED.grammar?[]:grammar()),...(SETTLED.choose?[]:CHOOSE).map(([en,ur,note,gloss,list])=>({id:'choose:'+en.replace(/[^a-z]+/gi,'-').replace(/-$/,''),kind:'choose',en,ur,note,options:list.map(b=>uses(b,gloss)).filter(o=>o.n)})),...forms().map(q=>UNCLEAR[q.id]?{...q,ask:UNCLEAR[q.id]}:q),...(SETTLED.meaning?[]:meanings()),...phrases().filter(q=>STILL_OPEN.has(q.en))];
 }
 export const fileText=q=>'window.CHECK='+JSON.stringify(q,null,0).replace(/\},\{"id"/g,'},\n{"id"')+';\n';
 if(process.argv[1]===import.meta.filename){const q=questions();writeFileSync(path.join(HERE,'data/check-list.js'),fileText(q));const c={};q.forEach(x=>c[x.kind]=(c[x.kind]||0)+1);console.log(q.length,c);

@@ -69,3 +69,21 @@ export const brayAlias: Record<string, string> = {
   "bíŕ-ińg": "bʰíŕ-ińg", "jakk-ińg": "jʰakk-ińg", "larz-ińg": "laŕz-ińg", "guaf-ińg": "guaff-ińg", "xasál-ińg": "xalás-ińg", "traxx-ińg": "tarx-ińg",
   "raģám-ińg": "ruģám-ińg", "xuáh-ińg": "xuá-ińg",
 };
+
+/*
+  Small words from the same grammar, each read off the page itself: adverbs of time (§393),
+  place (§387), "still" (§396), and the prepositions and conjunctions (§§381–383, 436). Only
+  what the dictionary did not have, or had with another meaning.
+*/
+export const brayWords: Array<[latin: string, pos: string, meanings: string, urdu: string, section: number]> = [
+  ["begái", "adv.", "tonight", "آج رات", 393], ["enaxo", "adv.", "this year", "اس سال,امسال", 393], ["xado", "adv.", "last year", "پچھلے سال,گزشتہ سال", 393], ["losál", "adv.", "next year", "اگلے سال,آئندہ سال", 393],
+  ["mustirxado", "adv.", "year before last", "پچھلے سے پچھلے سال", 393], ["mulxudo", "adv.", "day before yesterday", "پرسوں (گزرا ہوا)", 393], ["kúde", "adv.", "in three days; three days hence", "ترسوں", 393], ["dávadí", "adv.", "today", "آج", 393],
+  ["dare nan", "adv.", "night before last", "پرسوں رات", 393], ["hastín", "adv.", "everywhere", "ہر جگہ", 387], ["pentín", "adv.", "elsewhere", "کہیں اور", 387], ["hictín", "adv.", "nowhere", "کہیں نہیں", 387],
+  ["anná", "adv.", "still; not yet", "ابھی تک", 396], ["baģair", "prep.", "except; without", "سوائے", 381], ["savá", "prep.", "except", "سوا", 383], ["juániaŧ", "adv.", "properly; well", "اچھی طرح", 386],
+  ["deán", "adv.", "by day", "دن کو", 386], ["nanikán", "adv.", "by night", "رات کو", 386],
+];
+
+/** Times of day as the texts say them: soba-ná 7 times, şám-aná 15; and şáme, the owner's own word. */
+export const timeWords: Array<[latin: string, pos: string, meanings: string, urdu: string]> = [
+  ["sobaná", "adv.", "in the morning", "صبح کو"], ["şáme", "adv.", "in the evening", "شام کو"], ["şámaná", "adv.", "in the evening", "شام کو"], ["nemrocná", "adv.", "at noon", "دوپہر کو"],
+];

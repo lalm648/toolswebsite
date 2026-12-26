@@ -24,7 +24,7 @@ test("a something ends in -as, as the owner says it", () => {
 });
 
 test("the something keeps no ending, and bare words stay bare", () => {
-  all({ "I see the horse": "í hullíe xaniva", "I drink water": "í dír kaş keva", "I see my horse": "í kaná hullíe xaniva" });
+  all({ "I see the horse": "í hullíe xaniva", "I drink water": "í dír kaş keva", "I see my horse": "í tená hullíe xaniva" });
 });
 
 test("in a, from a, with a: the other ending comes after it", () => {

@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import path from 'node:path';
+import {grammar,known,inTexts,questions} from './build_check.mjs';
+const G=grammar(),words=G.filter(q=>q.kind==='choose'),lines=G.filter(q=>q.kind==='phrase');
+test('every question has its own number, in order, so it can be answered by voice',()=>{assert.deepEqual(G.map(q=>q.no),G.map((_,i)=>i+1));assert.equal(new Set(G.map(q=>q.id)).size,G.length)});
+test('each has Urdu and a group, and none is a noun',()=>{for(const q of G){assert.match(q.ur,/[\u0600-\u06ff]/,q.en);assert.ok(q.topic,q.en)}});
+test('a word is offered only when the texts use it so, with a sentence, or the dictionary has it',()=>{for(const q of words){assert.ok(q.options.length,q.en);for(const o of q.options){assert.ok(o.s,o.b);if(o.n)assert.ok(o.x[0]&&o.x[1],`${q.en}: ${o.b}`);else assert.ok(known(o.b.split(' ')[0]),`${q.en}: ${o.b}`)}}});
+test('a sentence is made only of words on record, and one said to be from the texts is there',()=>{for(const q of lines)for(const o of q.options){for(const w of o.b.toLowerCase().split(' '))assert.ok(known(w),`${q.en}: ${w}`);if(o.from==='text')assert.ok(inTexts(o.b),`${q.en}: ${o.b}`)}});
+test('what the owner already settled is not asked again',()=>{const asked=new Set(G.map(q=>q.en));for(const w of ['and','when?','yes','no','he','they'])assert.ok(!asked.has(w),w)});
+test('all 96 were answered on 26 December 2026, so none is asked again',()=>assert.ok(!questions().some(q=>q.no)));
+test('the joining words, question words, place words, exclamations and verb forms are all there',()=>{for(const t of ['Joining words','Question words','Place','Time','How','Exclamations','Verb forms'])assert.ok(G.some(q=>q.topic.startsWith(t)),t)});

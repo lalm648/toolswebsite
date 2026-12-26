@@ -46,7 +46,7 @@ test("Urdu says the same with a word after the noun", () => {
 });
 
 test("several things, and where from", () => {
-  all({ "I came with my brothers": "í kaná ílumtiton bassuŧ", "he is at home": "o uráŧí e", "he came home": "o uráģá bas", "where did you come from": "ní arákán bassus", "I say to you": "í ne páva" });
+  all({ "I came with my brothers": "í tená ílumtiton bassuŧ", "he is at home": "o uráŧí e", "he came home": "o uráģá bas", "where did you come from": "ní arákán bassus", "I say to you": "í ne páva" });
   assert.equal(translate("he came for them", "en").words.some((word) => !word.matches.length), true, "for them is not in the texts, and is not made up");
 });
 

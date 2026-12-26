@@ -23,7 +23,8 @@ test("can is the verb and then kannińg", () => {
 test("must: the one who must takes -e, and the verb is in -oí", () => {
   all({ "I must go": "kane hinoí e", "he has to go": "ode hinoí e", "we must work": "nane kárem karoí e", "he had to go": "ode hinoí as", "the king must go": "bádşáe hinoí e", "I don't have to go": "kane hinoí af" });
   const sleep = translate("I must sleep", "en").words.at(-1).matches[0];
-  assert.equal(sleep.verb, "rule", "the texts have no such form for sleep, so it says that it is made");
+  assert.match(sleep.note, /speaker confirmed/, "the texts have no such form for sleep; the owner called it right");
+  assert.equal(translate("I must fall", "en").words.at(-1).matches[0].verb, "rule", "and none for fall, so it says that it is made");
 });
 
 test("should has a form of its own", () => {
@@ -54,7 +55,7 @@ test("was and were agree with who it is about", () => {
 test("Urdu: سکنا، چاہیے، جانا ہے، میرے پاس", () => {
   all({
     "میں جا سکتا ہوں": "í hinińg keva", "وہ نہیں آ سکتا": "o bannińg kappak", "میں نہیں جا سکا": "í hinińg kattavaŧ", "مجھے جانا چاہیے": "í káv", "اسے جانا چاہیے": "o káe", "مجھے جانا ہے": "kane hinoí e", "مجھے جانا پڑے گا": "kane hinoí e",
-    "میرے پاس ایک گھر ہے": "kanto asi urás are", "میرا ایک بھائی ہے": "kaná asi ílumas e", "میرے پاس پانی نہیں ہے": "kanto dír af",
+    "میرے پاس ایک گھر ہے": "kanto asi urás are", "میرا ایک بھائی ہے": "kane asi ílumas are", "میرے پاس پانی نہیں ہے": "kanto dír af",
   }, "ur");
 });
 

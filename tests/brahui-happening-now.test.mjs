@@ -27,5 +27,5 @@ test("Urdu رہا is the same", () => {
 });
 
 test("not, was and phrases stay as they were", () => {
-  all({ "he is sleeping": "o xácisá e", "he is not coming": "o bafak", "he was going": "o hináka", "where are you going": "ní aráŕe kása" });
+  all({ "he is sleeping": "o xácisá e", "he is not coming": "o bafak", "he was going": "o hinissa as", "where are you going": "ní aráŕe kása" });
 });

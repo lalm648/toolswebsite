@@ -189,7 +189,9 @@ export function readUrduVerbs(tokens: string[], { isVerb, isNoun }: Words): Urdu
         if (!closes(end)) continue;
         hint = many ? "MANY" : "ONE";
         // "جاتا" alone is not a sentence; "نہیں جاتا" is.
-        if (tense === "done") tags = ["PST"];
+        // "اگر وہ آئے": if he comes, not "if they came". One letter pattern, two meanings.
+        if (tense === "done" && many && part.includes("وہ") && (tokens[from - 1] === "اگر" || part[0] === "اگر")) { tags = ["SBJV"]; hint = "ONE"; }
+        else if (tense === "done") tags = ["PST"];
         else if (not) tags = ["PRS"];
         else continue;
       }

@@ -9,13 +9,13 @@
 import vm from "node:vm";
 import { caseOf, possessiveOf, sayingKey, type Case, type TranslatorData, type TranslatorEntry } from "../tools/brahui-translate.ts";
 import { phrases as everyday } from "./brahui-phrases.ts";
-import { addedMeanings, addedVerbs, firstForms, ownerForms, ownerNouns, preferredWords, sourceForms } from "./brahui-owner-grammar.ts";
+import { addedMeanings, addedVerbs, confirmedForms, firstForms, ownerForms, ownerNouns, ownerWords, preferredWords, sourceForms } from "./brahui-owner-grammar.ts";
 /* 550 more sentences of the same book, "Brahui Texts" (CC BY 4.0), read out of the PDF. The
    1,564 that could be compared with the dictionary's own came out the same, word for word. */
 import more from "./brahui-more-sentences.json" with { type: "json" };
 import { paperForms, paperVerbs } from "./brahui-verb-paper.ts";
 import { ahmadzaiMeanings, ahmadzaiWords } from "./brahui-ahmadzai.ts";
-import { brayAlias, brayVerbs } from "./brahui-bray.ts";
+import { brayAlias, brayVerbs, brayWords, timeWords } from "./brahui-bray.ts";
 import { conjugate, partsOf, type VerbParts } from "../tools/brahui-conjugate.ts";
 import { isHome, sentenceScript, withQaf } from "./brahui-two-spellings.ts";
 import { moreMeanings, textVerbs } from "./brahui-text-verbs.ts";
@@ -167,6 +167,12 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
     if (pos.startsWith("v")) verbRows.push({ at: entries.length - 1, latin, gloss });
   }
 
+  for (const [latin, pos, gloss] of [...ownerWords, ...brayWords, ...timeWords]) {
+    const line = entries.find((entry) => entry[0] === bare(latin) && entry[2] === pos);
+    if (!line) add(latin, pos, gloss, 0, "", "");
+    else for (const sense of gloss.split("; ")) if (!line[3].split(/[;,]/).some((has) => has.trim() === sense)) line[3] += `; ${sense}`;
+  }
+
   /* Verbs only Bray has. They come after everything else, and say where they are from. */
   const older: number[] = [];
   for (const { latin, gloss } of brayVerbs) {
@@ -259,7 +265,7 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
     }
   }
   const doubles = [...twice].filter(([, votes]) => votes > 0).map(([word]) => word);
-  const ENDS: Record<Case, RegExp> = { in: /-.*ŧí$/, to: /-(ģ?á|.*t[ie]á)$/, from: /-(ģ?án|.*t[ie]án)$/, with: /ton$/, for: /kin$/, give: /-(e|.*te)$/ };
+  const ENDS: Record<Case, RegExp> = { in: /-.*ŧí$/, to: /-(ģ?á|.*t[ie]á)$/, from: /-(ģ?án|.*t[ie]án)$/, with: /ton$/, for: /kin$/, give: /-(e|.*te)$/, by: /ŧ$/ };
   const attested = new Map<string, Map<string, number>>();
   const pronouns = new Map<string, Map<string, number>>();
   const PERSONS: Array<[RegExp, RegExp, string]> = [
@@ -437,11 +443,12 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
   ]);
 
   return {
-    sayings, verbs, ruled, older, plurals, preferred, firstForms: firstForms.map(bare), cases, doubles, pronounCases, describing, definite,
+    sayings, verbs, ruled, older, plurals, preferred, firstForms: firstForms.map(bare), confirmed: confirmedForms.map(bare), cases, doubles, pronounCases, describing, definite,
     entries, forms, little, phrases, possessives, checked, accepted, instead,
     urdu: [
       ...urdu.map(({ sense, headword, urdu: words }) => [sense, words, headword ? bare(headword) : ""] as [string, string[], string]),
       ...[...ahmadzaiMeanings, ...ownerNouns].map(([headword, meaning, word]) => [meaning, [word], headword] as [string, string[], string]),
+      ...[...ownerWords, ...brayWords, ...timeWords].map(([latin, , gloss, word]) => [gloss.split(";")[0], word.split(","), bare(latin)] as [string, string[], string]),
       ...ahmadzaiWords.map(([latin, , gloss, words]) => [gloss.split(";")[0], words.split(","), bare(latin)] as [string, string[], string]),
     ],
   };

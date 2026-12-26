@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { ownerForms, sourceForms } from "../src/lib/data/brahui-owner-grammar.ts";
+import { confirmedForms, ownerForms, sourceForms } from "../src/lib/data/brahui-owner-grammar.ts";
 import { paperForms } from "../src/lib/data/brahui-verb-paper.ts";
 import { buildTranslatorData, moreSentences } from "../src/lib/data/brahui-translator-data.ts";
 import { parseUrduMeanings } from "../src/lib/data/brahui-urdu.ts";
@@ -28,7 +28,7 @@ test("a verb agrees with who does it, in the forms the texts use", () => {
 test("past, future, has and was -ing each take their own form", () => {
   all({
     "she came": "o bas", "they came": "ofk bassur", "I went": "í hináŧ", "he said": "o páre", 
-    "he has come": "o bassune", "he was going": "o hináka", "he used to go": "o hináka",
+    "he has come": "o bassune", "he was going": "o hinissa as", "he used to go": "o hináka",
   });
 });
 
@@ -56,7 +56,7 @@ test("why don't you is not", () => {
 
 test("each clause has its own verb", () => {
   const forms = (text) => translate(text, "en").words.flatMap((word) => word.matches[0]?.verb === "attested" ? [word.matches[0].latin] : []);
-  assert.deepEqual(forms("if he comes I will go"), ["barek", "káva"]);
+  assert.deepEqual(forms("if he comes they will go"), ["bas", "kára"]);
   assert.deepEqual(forms("he came and sat"), ["bas", "tús"]);
   assert.deepEqual(forms("my brothers went home"), ["hinár"]);
 });
@@ -79,6 +79,7 @@ test("a form on record is really in a source, and a made one says so", () => {
   const page = readFileSync(path.join(app, "index.html"), "utf8");
   const attested = new Set([...page.matchAll(/<article class="lexrow"[^>]*\sdata-b="([^"]*)"/g)].map((row) => row[1].replace(/[-=]/g, "")));
   // And what the owner said, and the paper they gave, which are kept in lists of their own.
+  for (const form of confirmedForms) attested.add(form.split(" ").pop());
   for (const [, , , form] of [...ownerForms, ...sourceForms, ...paperForms]) attested.add(form.replace(/-/g, "").split(" ").pop());
   for (const item of [...Object.values(detail), { ex: moreSentences }]) for (const example of item.ex ?? []) {
     for (const token of example[0].split(/\s+/)) attested.add(token.replace(/^[“‘(]+|[.,!?;:”’)…]+$/g, "").toLowerCase().replace(/[-=]/g, "").split(".").pop());
@@ -112,7 +113,7 @@ test("only a verb with a clear subject is changed", () => {
   assert.deepEqual(read("the king was killed"), [], "he did not do the killing");
   assert.deepEqual(read("my work"), []);
   assert.deepEqual(read("i can go"), ["go PRS.1SG"]);
-  assert.deepEqual(read("i might go"), [], "might is not read");
+  assert.deepEqual(read("i might go"), ["go SBJV.1SG"], "navá í káv");
   assert.deepEqual(read("go"), [], "a single word is looked up, not conjugated");
   assert.deepEqual(read("he and i go"), [], "two people");
   assert.deepEqual(read("he came and ate"), ["come PST.3SG", "eat PST.3SG"]);
@@ -151,7 +152,7 @@ test("each clause ends with its own verb", () => {
   all({
     "he took my horse and gave me water": "o kaná hullíe halk o kane dír tis",
     "he gave me bread and water": "o kane iraģ o dír tis",
-    "if you see the king I will go": "aga ní bádşáe xanissa í káva",
+    "if you see the king I will go": "ní bádşáe xanás guŕá í káva",
     "he came because he was sick": "o bas antae ki o nájoŕ as",
   });
   const said2 = said("when he took the horse I went home");

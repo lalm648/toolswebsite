@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import path from 'node:path';
 import {questions,fileText,translate} from './build_check.mjs';
-const Q=questions(),of=k=>Q.filter(q=>q.kind===k),text=readFileSync(path.join(import.meta.dirname,'data/check-list.js'),'utf8');
-test('the list file is up to date',()=>assert.equal(text,fileText(Q),'run: node brahui-studio/build_check.mjs'));
+const Q=questions().filter(q=>!q.no),of=k=>Q.filter(q=>q.kind===k),text=readFileSync(path.join(import.meta.dirname,'data/check-list.js'),'utf8');
+test('the list file is up to date',()=>assert.equal(text,fileText(questions()),'run: node brahui-studio/build_check.mjs'));
 test('it is short, and every question has its own id',()=>{assert.ok(Q.filter(q=>q.kind!=='phrase').length<=60);assert.equal(new Set(Q.map(q=>q.id)).size,Q.length);assert.ok(Q.every(q=>['choose','form','meaning','phrase'].includes(q.kind)))});
 test('a choice is only between forms the texts really use, with a sentence for each',()=>{for(const q of of('choose')){assert.ok(q.options.length>1,q.en);for(const o of q.options){assert.ok(o.n>0,`${q.en}: ${o.b}`);assert.ok(o.x[0]&&o.x[1],o.b)}}});
 test('a form is asked for only when the translator has none, and the reason is given',()=>{for(const q of of('form')){assert.ok(!translate(q.en,'en').words.some(w=>w.matches[0]?.verb==='attested'),q.en);assert.ok(q.ask,q.en);assert.ok(q.ur)}});

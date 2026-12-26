@@ -9,7 +9,7 @@ import {
   createTranslator,
   isArabicScript,
   type Direction,
-  type Match,
+  type Match, type WordResult,
   type TranslatorData,
 } from "@/lib/tools/brahui-translate";
 
@@ -85,19 +85,19 @@ export default function BrahuiTranslatorTool() {
 
   /* A sentence is shown only when every word in it was found. With gaps it would be
      Urdu and Brahui mixed on one line, which reads like a translation and is not one. */
-  const sentences: Array<{ words: number; known: Match[]; mark: string }> = [];
+  const sentences: Array<{ words: number; known: Match[]; mark: string; other?: WordResult["other"] }> = [];
   result?.words.forEach((word, index) => {
-    if (index === 0 || result.words[index - 1].stop !== undefined) sentences.push({ words: 0, known: [], mark: "" });
+    if (index === 0 || result.words[index - 1].stop !== undefined) sentences.push({ words: 0, known: [], mark: "", other: word.other });
     const now = sentences[sentences.length - 1];
     now.words++;
     if (picks[index]) now.known.push(picks[index]!);
     if (word.stop) now.mark = word.stop;
   });
-  const lines = sentences.map(({ words, known, mark }) => {
+  const lines = sentences.map(({ words, known, mark, other }) => {
     const whole = words === known.length;
     const script = whole && toBrahui && known.every((pick) => pick.script);
     return {
-      words, known: known.length,
+      words, known: known.length, mark, other: whole ? other : undefined,
       latin: whole ? known.map((pick) => (toBrahui ? pick.latin : pick.english.split(/[;,]/)[0])).join(" ") + mark : "",
       script: script ? known.map((pick) => pick.script).join(" ") + (mark === "?" ? "؟" : mark ? "۔" : "") : "",
     };
@@ -181,6 +181,13 @@ export default function BrahuiTranslatorTool() {
                       <div key={index}>
                         <p lang={toBrahui ? "brh" : "en"} className="break-words text-2xl font-semibold leading-9 text-[var(--ink-900)]">{item.latin}</p>
                         {item.script ? <p lang="brh" dir="rtl" className="mt-1 break-words text-2xl leading-10 text-[var(--ink-900)]">{item.script}</p> : null}
+                        {item.other ? (
+                          <div className="mt-3 border-t border-[var(--outline-soft)] pt-3">
+                            <p className="text-sm text-[var(--muted-foreground)]">Or, {item.other.note.charAt(0).toLowerCase() + item.other.note.slice(1)}</p>
+                            <p lang="brh" className="break-words text-lg font-semibold leading-8 text-[var(--ink-900)]">{item.other.latin}{item.mark}</p>
+                            <p lang="brh" dir="rtl" className="break-words text-xl leading-9 text-[var(--ink-900)]">{item.other.script}{item.mark === "?" ? "؟" : item.mark ? "۔" : ""}</p>
+                          </div>
+                        ) : null}
                       </div>
                     ) : (
                       <p key={index} className="text-base leading-7 text-[var(--ink-900)]">

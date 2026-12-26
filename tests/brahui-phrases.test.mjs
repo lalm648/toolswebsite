@@ -48,5 +48,5 @@ test("and in questions, with the one it is about first", () => {
 });
 
 test("words the owner put right", () => {
-  all({ "the food is good": "iraģ juán e", "I see the door": "í darvázae xaniva", "I love my mother": "í kaná lummaton mehr keva" });
+  all({ "the food is good": "iraģ juán e", "I see the door": "í darvázae xaniva", "I love my mother": "í tená lummaton mehr keva" });
 });

@@ -17,7 +17,7 @@ test("more than: the other one takes -án, then báz", () => {
   all({
     "he is taller than me": "o kaneán báz buŕz e", "this horse is better than that horse": "dá hullí o hullíán báz juán e",
     "my brother is older than you": "kaná ílum neán báz bʰallun e", "his house is bigger than mine": "oná urá kaná uráģán báz bʰallun e", "he is not better than you": "o neán báz juán af",
-    "she is more beautiful than her sister": "o oná íŕán báz zebal e", "bigger": "báz bʰallun",
+    "she is more beautiful than her sister": "o tená íŕán báz zebal e", "bigger": "báz bʰallun",
     "today is colder than yesterday": "aeno daroán báz yax e", "my books are better than yours": "kaná kitábák ná kitábátián báz juán o",
   });
 });

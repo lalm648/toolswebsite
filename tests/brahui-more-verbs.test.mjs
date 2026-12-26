@@ -28,7 +28,7 @@ test("the endings, as Bray and the texts have them", () => {
 
 test("would have, and if I had", () => {
   all({ "I would have done the work": "í káreme karosuŧ", "he would have come": "o barosus" });
-  assert.equal(translate("if he had come I would have gone", "en").words.map((word) => word.matches[0]?.latin).join(" "), "aga o barosus í hinosuŧ");
+  assert.equal(translate("if he had come I would have gone", "en").words.map((word) => word.matches[0]?.latin).join(" "), "o barosus guŕá í hinosuŧ");
   assert.equal(translate("if you had worked you would have won", "en").words.at(-2).matches[0].latin, "ní");
   assert.equal(translate("وہ آیا ہوتا", "ur").words.map((word) => word.matches[0]?.latin).join(" "), "o barosus");
   // "Would go" is the form for what used to be, as in Ahmadzai's í ode xalkuŧa.
@@ -54,7 +54,7 @@ test("should have", () => {
 });
 
 test("making someone do it, for nearly every verb", () => {
-  all({ "he made me eat": "o kane kunife", "I made him sleep": "í ode xácifeŧ", "she made me cry": "o kane hoģife", "he made his horse run": "o oná hullíe dudefe", "don't make him cry": "ode hoģifpa" });
+  all({ "he made me eat": "o kane kunife", "I made him sleep": "í ode xácifeŧ", "she made me cry": "o kane hoģife", "he made his horse run": "o tená hullíe dudefe", "don't make him cry": "ode hoģifpa" });
   // What the books have already is not replaced, and clean is still an adjective here.
   all({ "I made him laugh": "í ode maxfeŧ", "he made me clean": "o kane safá joŕ kare" });
 });

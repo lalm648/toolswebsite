@@ -21,6 +21,8 @@ export type VerbReading = {
   aspect?: "start" | "let" | "keep" | "passive" | "cause" | "ought";
   /** "Must go" is hinoí e: how the sentence is closed. */
   must?: "is" | "was" | "is not" | "was not";
+  /** "May come", "might come": navá stands before it. */
+  maybe?: boolean;
 };
 export type EnglishWords = {
   isVerb: (base: string) => boolean;
@@ -46,8 +48,11 @@ const IRREGULAR = table(
   "held:hold kept:keep lost:lose met:meet sent:send taught:teach caught:catch fought:fight forgot/forgotten:forget began/begun:begin built:build " +
   "flew/flown:fly grew/grown:grow hid/hidden:hide hung:hang stole/stolen:steal swam/swum:swim tore/torn:tear understood:understand won:win " +
   "wore/worn:wear woke/woken:wake sang/sung:sing shook/shaken:shake spoke/spoken:speak dug:dig bit/bitten:bite sought:seek drove/driven:drive " +
-  "rode/ridden:ride struck:strike rose/risen:rise swept:sweep bent:bend spread:spread died:die tied:tie read:read cut:cut put:put hit:hit let:let",
+  "rode/ridden:ride struck:strike rose/risen:rise swept:sweep bent:bend spread:spread died:die tied:tie lay/lain:lie laid:lay led:lead bore/borne:bear lent:lend lit:light paid:pay drew/drawn:draw blew/blown:blow chose/chosen:choose froze/frozen:freeze stuck:stick fled:flee fed:feed spent:spend spat:spit shone:shine shot:shoot arose/arisen:arise awoke/awoken:awake bound:bind crept:creep dealt:deal leapt:leap swore/sworn:swear rang/rung:ring sank/sunk:sink burnt:burn learnt:learn dreamt:dream spun:spin fetched:fetch" +
+  " beat/beaten:beat burst:burst shut:shut set:set hurt:hurt split:split shed:shed read:read cut:cut put:put hit:hit let:let",
 );
+/** saw → see, brought → bring. */
+export const irregularBase: Record<string, string> = Object.fromEntries(IRREGULAR.flatMap((verb) => [[verb.past, verb.base], [verb.participle, verb.base]]));
 /* Past and present look alike in English: "I cut" is read as now, "he cut" can only be then. */
 const SAME = new Set(IRREGULAR.filter((verb) => verb.past === verb.base).map((verb) => verb.base));
 
@@ -69,15 +74,30 @@ function kindsOf(word: string, isVerb: (base: string) => boolean): Array<[Kind, 
   return found;
 }
 
-const PRONOUN: Record<string, string> = { i: "1SG", you: "2SG", he: "3SG", she: "3SG", it: "3SG", who: "3SG", we: "1PL", they: "3PL" };
+/** "Came", "comes", "eats": a form that says who or when, not "come" or "eaten". */
+export const finiteVerb = (word: string, isVerb: (base: string) => boolean) => kindsOf(word, isVerb).some(([kind]) => kind === "past" || kind === "s");
+
+const PRONOUN: Record<string, string> = { i: "1SG", you: "2SG", he: "3SG", she: "3SG", it: "3SG", who: "3SG", we: "1PL", they: "3PL", everyone: "3SG", everybody: "3SG", nobody: "3SG", someone: "3SG", somebody: "3SG", anyone: "3SG", anybody: "3SG", nothing: "3SG", something: "3SG" };
+/* "Nobody came" is kas batav, "nobody did not come", as in Urdu; and so "he ate nothing". */
+const NONE = new Set(["nobody", "nothing", "nowhere", "never"]);
 const DETERMINER = new Set(["the", "a", "an", "my", "your", "his", "her", "its", "our", "their", "this", "that"]);
-const ADVERB = new Set(["always", "also", "now", "often", "just", "really", "still", "already", "soon", "quickly", "slowly", "then", "again"]);
+const ADVERB = new Set(["always", "also", "now", "often", "just", "really", "still", "already", "soon", "quickly", "slowly", "then", "again", "never", "finally", "suddenly", "immediately", "eventually", "recently", "sometimes", "usually", "only", "certainly", "probably", "actually", "together", "both", "all", "too", "even", "once", "first", "later", "maybe", "perhaps"]);
+/* "Go, otherwise he will come": a command with nothing done to anyone. */
+const GOES_ON = new Set(["so", "otherwise", "until", "because"]);
 /* "I can go" and "I should go" are not "I go": each has a way of its own. */
-const MODAL = new Set(["can", "could", "must", "should", "would"]);
-const AUXILIARY = new Set(["can", "could", "must", "should", "would", "do", "does", "did", "will", "shall", "have", "has", "had", "am", "is", "are", "was", "were"]);
+const MODAL = new Set(["can", "could", "must", "should", "would", "may", "might"]);
+const AUXILIARY = new Set(["can", "could", "must", "should", "would", "may", "might", "do", "does", "did", "will", "shall", "have", "has", "had", "am", "is", "are", "was", "were"]);
 const WHOM = new Set(["me", "him", "her", "them", "us", "you", "it"]);
+const PARTICLE = new Set(["up", "down", "out", "away", "off", "back", "in", "on", "over", "for", "at", "to", "after"]);
+const SPLITS = new Set(["up", "down", "out", "away", "off", "back", "on"]);
+const CLOSES = new Set(["and", "but", "or", "if", "because", "when", "that", "so", "then", "until", "otherwise"]);
+/* Said twice in English and once in Brahui. */
+const NEEDLESS: Record<string, string[]> = {
+  sit: ["down"], fall: ["down", "over"], climb: ["up"], cry: ["out"], shout: ["out"], call: ["out"], hurry: ["up"], cut: ["off", "down", "up"], tear: ["off", "up"], eat: ["up"], drink: ["up"], write: ["down"],
+  wash: ["up"], clean: ["up"], close: ["up"], open: ["up"], burn: ["down"], break: ["down", "off"], put: ["down"], tie: ["up"], lift: ["up"], send: ["off", "out"], look: ["at"], listen: ["to"], hang: ["up"], fill: ["up"], finish: ["up", "off"], pull: ["up"],
+};
 const SAYING = new Set(["know", "say", "think", "hear"]);
-const OBJECT = new Set([...DETERMINER, "me", "him", "them", "us", "it", "here", "there", "home", "down", "at", "to", "with", "from", "into"]);
+const OBJECT = new Set([...DETERMINER, "me", "him", "them", "us", "it", "here", "there", "home", "down", "at", "to", "with", "from", "into", "for", "out", "in", "up", "away", "back", "quickly", "slowly", "now", "again"]);
 
 /** Contractions of "not", "will" and "have", spelled out so they can be read as words. */
 export const expandContractions = (text: string) => text
@@ -104,7 +124,9 @@ export function readEnglishVerbs(tokens: string[], words: EnglishWords): VerbRea
     const root = MODAL.has(auxiliary) ? kind(at, "base") : undefined;
     if (MODAL.has(auxiliary)) {
       if (!root) return null;
-      if (auxiliary === "must") return not ? null : [root, ["GRDV"], { must: "is" }];
+      // "You must not go": may you not go.
+      if (auxiliary === "must") return not ? [root, [`NEG.SBJV.${who}`]] : [root, ["GRDV"], { must: "is" }];
+      if (/^(may|might)$/.test(auxiliary)) return [root, [`${not ? "NEG." : ""}SBJV.${who}`], { maybe: true }];
       if (auxiliary === "should") return [root, [`${not ? "NEG." : ""}SBJV.${who}`]];
       // "I would like tea" is only wanting it. Otherwise, what one would do is what one did.
       if (auxiliary === "would") return root === "like" && words.isVerb("want") ? ["want", [`${not ? "NEG." : ""}PRS.${who}`]] : [root, [`${not ? "NEG." : ""}IPF.${who}`, `${not ? "NEG." : ""}PCOND.${who}`]];
@@ -119,6 +141,11 @@ export function readEnglishVerbs(tokens: string[], words: EnglishWords): VerbRea
     /* Where the published translation says "will", the texts have the present form 50
        times and the future 20: "I will go" is í káva. Both are offered, in that order. */
     if (auxiliary === "will" || auxiliary === "shall") return make(kind(at, "base"), "PRS", "FUT");
+    /* "I have been waiting" is still going on, and "I had been waiting" was. */
+    if (/^(have|has|had)$/.test(auxiliary) && tokens[at] === "been" && kind(at + 1, "ing")) {
+      const long = make(kind(at + 1, "ing"), auxiliary === "had" ? "IPF" : "PRS")!;
+      return [long[0], long[1], { size: 1, ...(not ? {} : auxiliary === "had" ? { was: true } : { now: true }) }];
+    }
     if (auxiliary === "have" || auxiliary === "has") return make(kind(at, "participle"), "PRF");
     if (auxiliary === "had") return make(kind(at, "participle"), "PLPF");
     const seen = kind(at, "participle");
@@ -187,8 +214,30 @@ export function readEnglishVerbs(tokens: string[], words: EnglishWords): VerbRea
     return true;
   }
 
+  /** "Never", "nobody" or "nothing" in the same part of the sentence. */
+  function saysNone(verb: VerbReading, all: VerbReading[]): boolean {
+    let [from, to] = [verb.at, verb.at + verb.size];
+    while (from > 0 && !CLOSES.has(tokens[from - 1])) from--;
+    while (to < tokens.length && !CLOSES.has(tokens[to]) && !all.some((other) => other.base && other !== verb && other.at === to)) to++;
+    return tokens.slice(from, to).some((word) => NONE.has(word));
+  }
   /** What two English verbs say and Brahui says with one, wherever the first was found. */
   function finish(out: VerbReading[]): VerbReading[] {
+    /* "Come out", "take off his shoes", "take his shoes off": the second word belongs to the
+       verb. "Fall down" says no more than "fall". */
+    for (const verb of [...out]) {
+      if (!verb.base) continue;
+      const next = verb.at + verb.size;
+      const with_ = (at: number) => PARTICLE.has(tokens[at]) && words.isVerb(`${verb.base} ${tokens[at]}`) ? `${verb.base} ${tokens[at]}` : undefined;
+      const beside = with_(next);
+      if (beside) { verb.base = beside; verb.size++; continue; }
+      if (NEEDLESS[verb.base]?.includes(tokens[next])) { verb.size++; continue; }
+      for (let at = next + 1; at < Math.min(next + 5, tokens.length); at++) {
+        if (CLOSES.has(tokens[at]) || out.some((other) => other !== verb && at >= other.at && at < other.at + other.size)) break;
+        const apart = SPLITS.has(tokens[at]) && (at + 1 === tokens.length || CLOSES.has(tokens[at + 1])) ? with_(at) : undefined;
+        if (apart) { verb.base = apart; out.push({ at, size: 1, base: "", tags: [] }); break; }
+      }
+    }
     /* "I made him laugh" is one verb, maxfeŧ. "Laugh" itself then has nothing left to say. */
     for (const verb of [...out]) {
       if (verb.base !== "make" && verb.base !== "let") continue;
@@ -208,8 +257,12 @@ export function readEnglishVerbs(tokens: string[], words: EnglishWords): VerbRea
       for (let at = out.length - 1; at >= 0; at--) if (out[at] !== verb && out[at].at >= whom && out[at].at <= next) out.splice(at, 1);
       out.push({ at: next, size: 1, base: "", tags: [] });
     }
-    // "Sit down" is only sitting.
-    for (const verb of out) if (verb.base === "sit" && tokens[verb.at + verb.size] === "down") verb.size++;
+    /* "I read the letter but he did not come": read is past beside another past. */
+    if (out.some((verb) => /^(NEG\.)?(PST|IPF|PLPF)\./.test(verb.tags[0] ?? ""))) for (const verb of out) {
+      if (SAME.has(tokens[verb.at]) && verb.size === 1 && /^PRS\.(1SG|2SG|1PL|2PL|3PL)$/.test(verb.tags[0] ?? "")) verb.tags = verb.tags.map((tag) => tag.replace("PRS", "PST"));
+    }
+    // "He never comes" is asul and then "does not come": o asul bafak.
+    for (const verb of out) if (verb.base && !/IMP/.test(verb.tags[0]) && saysNone(verb, out)) verb.tags = verb.tags.map((tag) => (tag.startsWith("NEG.") ? tag : `NEG.${tag}`));
     return out.sort((a, b) => a.at - b.at);
   }
 
@@ -227,8 +280,15 @@ export function readEnglishVerbs(tokens: string[], words: EnglishWords): VerbRea
     const base = kind(2, "base");
     if (base) return finish([{ at: 0, size: 3, base, tags: ["NEG.IMP"] }]);
   }
+  // "Let us go" is "we may go": kán.
+  const together = tokens.indexOf("#letus");
+  if (together !== -1) {
+    const not = tokens[together + 1] === "not";
+    const base = kind(together + (not ? 2 : 1), "base");
+    if (base) out.push({ at: together, size: not ? 3 : 2, base, tags: [`${not ? "NEG." : ""}SBJV.1PL`] });
+  }
   const command = kind(0, "base");
-  if (command && !AUXILIARY.has(tokens[0]) && (OBJECT.has(tokens[1]) || (words.isNoun(tokens[1]) && !words.isNoun(tokens[0])))) out.push({ at: 0, size: 1, base: command, tags: ["IMP"] });
+  if (command && !AUXILIARY.has(tokens[0]) && (OBJECT.has(tokens[1]) || (GOES_ON.has(tokens[1]) && !words.isNoun(tokens[0])) || (words.isNoun(tokens[1]) && !words.isNoun(tokens[0])))) out.push({ at: 0, size: 1, base: command, tags: ["IMP"] });
 
   for (let at = 0; at < tokens.length; at++) {
     if (!free(at)) continue;
@@ -242,11 +302,14 @@ export function readEnglishVerbs(tokens: string[], words: EnglishWords): VerbRea
       const first = at + 1 + early;
       const named = DETERMINER.has(tokens[first]) && words.isNoun(tokens[first + 1] ?? "");
       const end = named ? first + 1 : first;
-      const who = named ? (words.isPlural(tokens[end]) ? "3PL" : "3SG") : PRONOUN[tokens[end] ?? ""];
+      // "May God help you" is a wish, and has no navá. "Does Ahmed come": a name asks for no "the".
+      const lone = !named && !PRONOUN[tokens[end] ?? ""] && words.isNoun(tokens[end] ?? "") && kindsOf(tokens[end + 1] ?? "", words.isVerb).length > 0;
+      const who = lone ? "3SG" : named ? (words.isPlural(tokens[end]) ? "3PL" : "3SG") : PRONOUN[tokens[end] ?? ""];
       const late = tokens[end + 1] === "not" ? 1 : 0;
       const verb = end + 1 + late;
       const found = who && tokens[end] !== "who" ? afterAuxiliary(word, verb, who, Boolean(early || late)) : null;
       if (found) {
+        if (word === "may" && at === 0) delete found[2]?.maybe;
         out.push({ at, size: 1 + early, base: "", tags: [] }, { at: end + 1, base: found[0], tags: found[1], ...found[2], size: verb - end + (found[2]?.size ?? 0) });
         continue;
       }

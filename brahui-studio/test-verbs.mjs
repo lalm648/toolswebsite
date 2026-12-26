@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import path from 'node:path';
+import {verbs,fileText,WAYS} from './build_verbs.mjs';
+const V=verbs(),cells=V.flatMap(v=>v.forms.map(f=>({...f,verb:v})));
+const form=(b,way)=>cells.find(c=>c.verb.b===b&&c.way===way);
+test('the list file is up to date',()=>assert.equal(readFileSync(path.join(import.meta.dirname,'data/verb-list.js'),'utf8'),fileText(V),'run: node brahui-studio/build_verbs.mjs'));
+test('the commands the owner named are all there',()=>assert.deepEqual(V.map(v=>v.b),['kunińg','binińg','hunnińg','bannińg','laggińg','dannińg','xácińg','baş mannińg','maxxińg','hatińg','kannińg']));
+test('every form has its number, its Urdu and an id of its own',()=>{assert.deepEqual(cells.map(c=>c.no),cells.map((_,i)=>i+1));assert.equal(new Set(cells.map(c=>c.id)).size,cells.length);for(const c of cells)assert.match(c.ur,/[\u0600-\u06ff]/)});
+test('a form says whether the texts have it or it is made by rule, and an unknown one is empty',()=>{assert.equal(form('kunińg','IMP').from,'text');assert.equal(form('kunińg','IMP').b,'kun');assert.equal(form('kunińg','PLPF.1SG').from,'owner','made by rule, then called right');assert.equal(form('binińg','FOR').from,'rule');assert.equal(form('bannińg','CAUSE').b,'');assert.ok(cells.every(c=>c.b?c.s&&['text','rule','owner'].includes(c.from):c.from==='none'))});
+test('what the owner has already said is marked so',()=>{assert.equal(form('kunińg','DOER').b,'kunoká');assert.equal(form('kunińg','DOER').from,'owner');assert.equal(form('bannińg','PRS.1SG').from,'owner')});
+test('making someone do it uses the verb on record',()=>{assert.equal(form('binińg','CAUSE').b,'binifińg');assert.equal(form('maxxińg','CAUSE').b,'maxfińg');assert.equal(form('kannińg','CAUSE').b,'karifińg')});
+test('the meaning is the verb\u2019s own, as the owner asked at number 8',()=>{assert.equal(cells.find(c=>c.no===8).ur,'اس نے کھایا');assert.equal(form('bannińg','PST.3SG').ur,'وہ آیا');assert.equal(form('bannińg','PST.3SG').en,'he came')});
+test('the three words the owner typed are in, and the unclear one is asked again',()=>{assert.deepEqual(['hunnińg','dannińg','baş mannińg'].map(b=>form(b,'CAUSE').b),['hurifińg','darifińg','baş karifińg']);assert.ok(form('hunnińg','CAUSE').settled);assert.match(form('bannińg','CAUSE').ask,/binefing/)});
+test('about twenty ways each',()=>assert.ok(WAYS.length>=20&&WAYS.length<=24));

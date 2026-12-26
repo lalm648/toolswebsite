@@ -29,5 +29,7 @@ export const moreMeanings: Array<[headword: string, meaning: string, from: strin
   ["haŕsińg", "to turn", "Bray §265"],
   ["biŧińg", "to throw", "Bray §265"],
   ["benińg", "to wear", "Bray §265"],
+  ["tonińg", "to keep", "the texts gloss torenus as you have kept"],
+  ["cʰikkińg", "to blow", "the texts: taho cʰikká, the wind blew"],
   ["ŧúhińg", "to wake", "the glossary has to wake up"],
 ];
