@@ -67,3 +67,11 @@ test("have in questions, in the past, and with two things", () => {
 test("is not, for someone the texts never say it of, is left open", () => {
   for (const text of ["I was not happy", "we are not happy"]) assert.ok(translate(text, "en").words.some((word) => !word.matches.length), text);
 });
+
+test("the other persons, which the owner read and called right, say so", () => {
+  for (const [text, latin] of Object.entries({ "we eat": "kunena", "they did not sleep": "xáctavas" })) {
+    const last = translate(text, "en").words.at(-1).matches[0];
+    assert.equal(last.latin, latin);
+    assert.match(last.note, /speaker confirmed/, text);
+  }
+});

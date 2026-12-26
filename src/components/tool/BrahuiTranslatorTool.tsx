@@ -5,11 +5,12 @@ import BrahuiOtherLanguages from "@/components/tool/BrahuiOtherLanguages";
 import CopyButton from "@/components/tool/CopyButton";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { sentenceLines } from "@/lib/tools/brahui-sentences";
 import {
   createTranslator,
   isArabicScript,
   type Direction,
-  type Match, type WordResult,
+  type Match,
   type TranslatorData,
 } from "@/lib/tools/brahui-translate";
 
@@ -79,29 +80,12 @@ export default function BrahuiTranslatorTool() {
 
   const picks = result?.words.map((word, index) => word.matches[chosen[index] ?? 0]) ?? [];
   const found = picks.filter((pick): pick is Match => Boolean(pick));
-  const toBrahui = direction !== "brh";
+  // Brahui typed under "Urdu to Brahui" is read as Brahui.
+  const toBrahui = (result?.read ?? direction) !== "brh";
   const several = (result?.words.length ?? 0) > 1;
   const long = (result?.words.length ?? 0) > 12;
 
-  /* A sentence is shown only when every word in it was found. With gaps it would be
-     Urdu and Brahui mixed on one line, which reads like a translation and is not one. */
-  const sentences: Array<{ words: number; known: Match[]; mark: string; other?: WordResult["other"] }> = [];
-  result?.words.forEach((word, index) => {
-    if (index === 0 || result.words[index - 1].stop !== undefined) sentences.push({ words: 0, known: [], mark: "", other: word.other });
-    const now = sentences[sentences.length - 1];
-    now.words++;
-    if (picks[index]) now.known.push(picks[index]!);
-    if (word.stop) now.mark = word.stop;
-  });
-  const lines = sentences.map(({ words, known, mark, other }) => {
-    const whole = words === known.length;
-    const script = whole && toBrahui && known.every((pick) => pick.script);
-    return {
-      words, known: known.length, mark, other: whole ? other : undefined,
-      latin: whole ? known.map((pick) => (toBrahui ? pick.latin : pick.english.split(/[;,]/)[0])).join(" ") + mark : "",
-      script: script ? known.map((pick) => pick.script).join(" ") + (mark === "?" ? "؟" : mark ? "۔" : "") : "",
-    };
-  });
+  const lines = result ? sentenceLines(result, picks, toBrahui) : [];
   const complete = lines.filter((item) => item.latin);
   const hasForm = several && found.some((pick) => pick.verb === "attested");
   const hasRule = several && toBrahui && found.some((pick) => pick.verb === "rule");
@@ -173,6 +157,7 @@ export default function BrahuiTranslatorTool() {
               <p className="text-base text-[var(--muted-foreground)]">Loading the word list…</p>
             ) : (
               <>
+                {result.read ? <p className="mb-3 text-sm leading-6 text-[var(--muted-foreground)]">This is Brahui, so here it is in English and Urdu.</p> : null}
                 {!found.length ? (
                   <p className="text-base leading-7 text-[var(--ink-900)]">No match yet. Try a simpler word, or its singular form.</p>
                 ) : (
@@ -180,7 +165,7 @@ export default function BrahuiTranslatorTool() {
                     {lines.map((item, index) => item.latin ? (
                       <div key={index}>
                         <p lang={toBrahui ? "brh" : "en"} className="break-words text-2xl font-semibold leading-9 text-[var(--ink-900)]">{item.latin}</p>
-                        {item.script ? <p lang="brh" dir="rtl" className="mt-1 break-words text-2xl leading-10 text-[var(--ink-900)]">{item.script}</p> : null}
+                        {item.script ? <p lang={toBrahui ? "brh" : "ur"} dir="rtl" className="mt-1 break-words text-2xl leading-10 text-[var(--ink-900)]">{item.script}</p> : null}
                         {item.other ? (
                           <div className="mt-3 border-t border-[var(--outline-soft)] pt-3">
                             <p className="text-sm text-[var(--muted-foreground)]">Or, {item.other.note.charAt(0).toLowerCase() + item.other.note.slice(1)}</p>
@@ -198,7 +183,7 @@ export default function BrahuiTranslatorTool() {
                       <p className="text-sm leading-6 text-[var(--muted-foreground)]">
                         {toBrahui
                           ? `Ownership and “is” are placed as Brahui does it. ${hasForm ? "Verb forms come from Brahui texts and a Brahui speaker. " : ""}${hasRule ? "Some verb forms are made with Brahui’s regular endings, because we have not found them in a text yet; open the word to see which. " : ""}${plainVerbs.length ? `${plainVerbs.join(" and ")} ${plainVerbs.length > 1 ? "are" : "is"} in the dictionary form, because the form needed here is not known yet. ` : ""}${direction === "ur" ? "Words keep their Urdu order" : "The verb goes last, and other words mostly keep their English order"}, so ask a speaker before you rely on a sentence.`
-                          : "This is word by word. Word order is not changed."}
+                          : lines.some((item) => item.byWord) ? "This is word by word. Word order is not changed." : "Put together from the words and checked by turning it back into Brahui. Ask a speaker before you rely on it."}
                       </p>
                     ) : null}
                     {result.missing.length ? (

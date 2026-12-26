@@ -52,7 +52,7 @@ const SHORT: Record<string, [infinitive: string, who: string]> = Object.fromEntr
 
 const PRONOUN: Record<string, string> = { میں: "1SG", ہم: "1PL", تم: "2SG", آپ: "2SG", تو: "2SG", وہ: "3", یہ: "3", اس: "3SG", انہوں: "3PL", کون: "3SG", تملوگ: "2PL" };
 const NOT = new Set(["نہیں", "نہ", "مت"]);
-const LINK = new Set(["اور", "کہ", "لیکن", "مگر", "اگر", "جب", "پھر", "کیونکہ", "یا", "تو"]);
+const LINK = new Set(["اس_لیے", "اور", "کہ", "لیکن", "مگر", "اگر", "جب", "پھر", "کیونکہ", "یا", "تو"]);
 /* A pronoun straight after a verb opens the next sentence. */
 const STARTS = new Set(["میں", "ہم", "تم", "وہ", "انہوں", "تملوگ"]);
 const IS: Record<string, string> = { ہوں: "1SG", ہو: "2SG", ہے: "3SG", ہیں: "MANY" };

@@ -72,5 +72,6 @@ test("a form made by rule that the owner then called right is no longer marked a
     assert.equal(verb?.verb, "attested", text);
   }
   assert.match(translate("I do not see her", "en").words.at(-1).matches[0].latin, /^xam/, "it does not push another verb out of first place");
-  assert.equal(translate("we had eaten", "en").words.at(-1).matches[0].verb, "rule", "they were asked about I, not we");
+  assert.equal(translate("we had eaten", "en").words.at(-1).matches[0].verb, "attested", "the owner read the other persons as well");
+  assert.equal(translate("we had fallen", "en").words.at(-1).matches[0].verb, "rule", "but only of the eleven verbs, and fall is not one");
 });

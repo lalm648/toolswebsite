@@ -446,7 +446,7 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
     sayings, verbs, ruled, older, plurals, preferred, firstForms: firstForms.map(bare), confirmed: confirmedForms.map(bare), cases, doubles, pronounCases, describing, definite,
     entries, forms, little, phrases, possessives, checked, accepted, instead,
     urdu: [
-      ...urdu.map(({ sense, headword, urdu: words }) => [sense, words, headword ? bare(headword) : ""] as [string, string[], string]),
+      ...urdu.map(({ sense, headword, urdu: words, later }) => [sense, words, headword ? bare(headword) : "", ...(later ? [1] : [])] as TranslatorData["urdu"][number]),
       ...[...ahmadzaiMeanings, ...ownerNouns].map(([headword, meaning, word]) => [meaning, [word], headword] as [string, string[], string]),
       ...[...ownerWords, ...brayWords, ...timeWords].map(([latin, , gloss, word]) => [gloss.split(";")[0], word.split(","), bare(latin)] as [string, string[], string]),
       ...ahmadzaiWords.map(([latin, , gloss, words]) => [gloss.split(";")[0], words.split(","), bare(latin)] as [string, string[], string]),

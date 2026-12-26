@@ -6,6 +6,7 @@ import path from "node:path";
 import { parseBrahuiEntries } from "../src/lib/data/brahui-lexicon.ts";
 import { buildTranslatorData, loadBrahuiEngine, readGloss } from "../src/lib/data/brahui-translator-data.ts";
 import { parseUrduMeanings } from "../src/lib/data/brahui-urdu.ts";
+import { sentenceLines } from "../src/lib/tools/brahui-sentences.ts";
 import { createTranslator, latinKey, possessiveOf, scriptKey } from "../src/lib/tools/brahui-translate.ts";
 import { withQaf } from "../src/lib/data/brahui-two-spellings.ts";
 
@@ -22,6 +23,8 @@ const first = (text, direction) => translate(text, direction).words.map((word) =
 
 test("every Urdu line reaches a real dictionary word", () => {
   const senses = new Set(data.entries.flatMap((entry) => entry[3].split(/[;,]/).map((sense) => sense.replace(/\(.*?\)|[.!?]/g, "").trim().toLowerCase())));
+  // "to run" is for a verb whose gloss says only "run".
+  for (const entry of data.entries) if (entry[2].startsWith("v")) for (const sense of entry[3].split(/[;,]/)) senses.add(`to ${sense.replace(/\(.*?\)|[.!?]/g, "").trim().toLowerCase()}`);
   const dead = data.urdu.filter(([sense, , headword]) => !senses.has(sense.toLowerCase()) || (headword && !data.entries.some((entry) => entry[0] === headword)));
   assert.deepEqual(dead.map(([sense]) => sense), []);
   assert.equal(new Set(data.urdu.map(([sense, , headword]) => `${sense}|${headword}`)).size, data.urdu.length, "no meaning is listed twice");
@@ -131,8 +134,11 @@ test("text is read a sentence at a time, and gaps are reported, never filled wit
   const urdu = translate("اوپر کے خانے میں اردو لفظ یا جملہ لکھیں اور براہوی لفظ لاطینی اور اردو رسم الخط میں دیکھیں۔ براہوی سے اردو ترجمہ بھی ممکن ہے۔", "ur");
   assert.ok(urdu.missing.includes("جملہ"));
   assert.ok(urdu.words.every((word) => word.matches.every((match) => !/[\u0600-\u06ff]/.test(match.latin))));
-  const tool = readFileSync(path.join(root, "src/components/tool/BrahuiTranslatorTool.tsx"), "utf8");
-  assert.match(tool, /const whole = words === known\.length/, "a sentence with a gap is not shown as a translation");
+  const gap = translate("My name is Ahmed. The computer is good.", "en");
+  const lines = sentenceLines(gap, gap.words.map((word) => word.matches[0]), true);
+  assert.equal(lines.length, 2);
+  assert.ok(lines[0].latin && lines[0].script);
+  assert.deepEqual([lines[1].latin, lines[1].script], ["", ""], "a sentence with a gap is not shown as a translation");
 });
 
 test("Urdu verbs are found from the forms people type", () => {

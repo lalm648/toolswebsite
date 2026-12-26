@@ -41,6 +41,8 @@ const LIST=[
 /* Answered on the page, and when: typed "khaya not kia" (the meaning, put right above),
    "hurefing", "dharefing" and "bash karfing". An answer given later stands over these. */
 const SETTLED={'kunińg:PST.3SG':1,'hunnińg:CAUSE':'hurifińg','dannińg:CAUSE':'darifińg','baş_mannińg:CAUSE':'baş karifińg'},SETTLED_AT=Date.parse('2026-12-26T17:40:00+03:00');
+/* The owner on the whole page of the other persons: it is right. A mark made later stands over it. */
+const PERSONS_AT=Date.parse('2026-12-26T19:50:00+03:00');
 /* 88 was typed "binefing", which is "to tell, to make hear". For "come" it is not clear. */
 const ASK={'bannińg:CAUSE':'You typed “binefing”. That is the word for “make someone hear, tell”. Is it “barefing” for making someone come?'};
 /* What the owner chose or typed in the phrases, the forms and the 96 questions. */
@@ -86,7 +88,7 @@ export function persons(){
   return LIST.map(v=>{const get=formsOf(v.b);
     return{b:v.b,s:script(v.b),en:v.e,ur:v.ur,command:get('IMP')[0],forms:TENSES.flatMap(([tense,name,nameUr,en,ur])=>WHO.map(([who,wen,wur,ne,is])=>{
       const w={en:wen,ur:wur,is,one:who==='3SG',did:(x,not='')=>x.ne?`${ne} ${not}${x.did}`:`${wur} ${not}${who==='3SG'?x.did:many(x.did)}`},way=`${tense}.${who}`,[latin,from]=get(way),key=`${v.b.replace(/ /g,'_')}:${way}`,{id,...rest}=cell(`${v.b.replace(/ /g,'_')}:${way}`,latin,from,script);
-      return{id,no:++no,way,group:`${name} · ${nameUr}`,en:en(v,w),ur:ur(v,w),...rest,...(SETTLED[key]?{settled:SETTLED_AT}:{})}}))}});
+      return{id,no:++no,way,group:`${name} · ${nameUr}`,en:en(v,w),ur:ur(v,w),...rest,settled:PERSONS_AT}}))}});
 }
 export const personsText=v=>'window.PERSONS='+JSON.stringify(v).replace(/\},\{"id"/g,'},\n{"id"')+';\n';
 export const fileText=v=>'window.VERBS='+JSON.stringify(v).replace(/\},\{"id"/g,'},\n{"id"')+';\n';

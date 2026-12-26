@@ -52,6 +52,8 @@ const IRREGULAR = table(
   " beat/beaten:beat burst:burst shut:shut set:set hurt:hurt split:split shed:shed read:read cut:cut put:put hit:hit let:let",
 );
 /** saw → see, brought → bring. */
+/** see → saw, seen. */
+export const irregularForms: Record<string, [past: string, participle: string]> = Object.fromEntries(IRREGULAR.map((verb) => [verb.base, [verb.past, verb.participle]]));
 export const irregularBase: Record<string, string> = Object.fromEntries(IRREGULAR.flatMap((verb) => [[verb.past, verb.base], [verb.participle, verb.base]]));
 /* Past and present look alike in English: "I cut" is read as now, "he cut" can only be then. */
 const SAME = new Set(IRREGULAR.filter((verb) => verb.past === verb.base).map((verb) => verb.base));
