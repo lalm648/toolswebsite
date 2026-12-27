@@ -1,6 +1,6 @@
 /*
   The Brahui dictionary is one self-contained 2.3 MB HTML document — its own CSS,
-  its own engine, 5,100 pre-rendered word rows and a JSON block of senses and
+  its own engine, 6,599 pre-rendered word rows and a JSON block of senses and
   examples, with no external dependency of any kind. It is served whole from
   public/brahui/index.html and framed here rather than rewritten as React, so the
   transliterator, the speech ranking and the spaced-repetition scheduler stay the
@@ -36,7 +36,7 @@ export default function BrahuiDictionaryTool() {
     <div className="space-y-2">
       <div className="grid overflow-hidden rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)] shadow-[var(--shadow-soft)]">
         <p className="col-start-1 row-start-1 self-center justify-self-center px-6 text-center text-sm text-[var(--muted-foreground)]">
-          Loading 5,100 Brahui entries…
+          Loading 6,599 Brahui entries…
         </p>
 
         <iframe

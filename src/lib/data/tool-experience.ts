@@ -502,7 +502,7 @@ const experienceBySlug: Record<string, ExperienceSeed> = {
     preview: "Read senses, part of speech, and glossed example sentences",
     output: "Hear the word spoken and track what you have learned",
     capabilities: [
-      "5,100 entries",
+      "6,599 entries",
       "Cited examples",
       "Pronunciation",
       "Spaced-repetition practice",

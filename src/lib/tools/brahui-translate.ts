@@ -876,7 +876,7 @@ export function createTranslator(data: TranslatorData) {
        entries the source marks as borrowed count; anything else is a lookalike. */
     const key = scriptKey(chunk);
     // Two words are not a third one: "اس ان" is not آسان.
-    return key.length < 3 || chunk.includes(" ") ? [] : (byScript.get(key) ?? []).filter(shared)
+    return key.length < 3 || chunk.includes(" ") ? [] : (byScript.get(key) ?? []).filter((entry) => shared(entry) && !isAlone(entry))
       .slice(0, 3).map((entry) => toMatch(entry, "Same word as in Urdu"));
   }
   /* Every form of every verb, and every noun with its endings, so that what is typed in
@@ -930,8 +930,15 @@ export function createTranslator(data: TranslatorData) {
     });
   }
   const strip = (script: string) => script.normalize("NFC").replace(/[\u064b-\u0655\u0670]/g, "");
+  /* A word that only Bray's dictionary of 1934 spells so waits for the other readings: how
+     people write a common word, and an Urdu word Brahui writing uses, come before it. */
   function brahui(chunk: string): Match[] {
-    const found = asSpelled(chunk);
+    const exact = asSpelled(chunk);
+    if (!exact.length || !exact.every((match) => match.id.startsWith("w-b34-"))) return otherwise(chunk, exact);
+    const other = otherwise(chunk, []);
+    return other.length ? [...other, ...exact].slice(0, 8) : exact;
+  }
+  function otherwise(chunk: string, found: Match[]): Match[] {
     // جوان is javán in the word list, but people write it for juán, "good".
     if (/^جوانو?$/.test(strip(chunk))) return [...asSpelled(chunk.replace("و", "")).filter((match) => /^juán/.test(match.latin)), ...found];
     if (!isArabicScript(chunk)) return found;

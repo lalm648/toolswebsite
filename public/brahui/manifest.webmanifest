@@ -2,7 +2,7 @@
   "id": "/brahui/",
   "name": "Brahui Dictionary",
   "short_name": "Brahui",
-  "description": "5,100 Brahui words with English meanings, phrases, sounds and a transliterator. Works offline.",
+  "description": "6,599 Brahui words with English meanings, phrases, sounds and a transliterator. Works offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

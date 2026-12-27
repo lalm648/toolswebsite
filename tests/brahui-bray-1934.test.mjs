@@ -49,10 +49,11 @@ test("each has a spelling of ours, a meaning and its page in the book", () => {
   assert.equal(new Set(words.map((word) => `${word.latin}|${word.gloss}`)).size, words.length);
 });
 
-test("nothing is called Urdu, and Persian, Arabic and English words wait for the owner", () => {
-  for (const { latin, from = "" } of words) assert.doesNotMatch(from, /Urdu|Hindi|Farsi|Arabic|English/, latin);
-  assert.ok(waiting.length > 1500);
-  assert.ok(waiting.every((word) => word.why));
+test("nothing is called Urdu, and a word Bray marks as borrowed says so", () => {
+  for (const { latin, from = "" } of words) assert.doesNotMatch(from, /Urdu|Hindi/, latin);
+  // The owner, 27 December 2026: add the borrowed words too, labelled.
+  assert.ok(words.filter((word) => /Farsi|Arabic|English/.test(word.from ?? "")).length > 1000);
+  assert.ok(waiting.every((word) => word.why && !/^borrowed/.test(word.why)));
   const added = new Set(words.map((word) => `${word.latin}|${word.gloss}`));
   assert.deepEqual(waiting.filter((word) => added.has(`${word.latin}|${word.gloss}`)).map((word) => word.latin), []);
 });
@@ -61,7 +62,7 @@ test("a word nobody else has is found, with where it is from", () => {
   const [wool] = found("wool");
   assert.equal(wool.latin, "kás");
   assert.match(wool.note, /1934/);
-  assert.equal(found("elbow")[0].borrowedFrom, "Balochi");
+  assert.ok(found("elbow").some((match) => match.borrowedFrom === "Balochi"));
   assert.match(found("kás", "brh").map((match) => match.english).join(), /wool/);
 });
 

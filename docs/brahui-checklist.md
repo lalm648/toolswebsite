@@ -110,16 +110,17 @@ The owner asked for the first two on 24 December. Both are built.
   - [x] The dictionary app itself no longer does either (26 December): 24 words mended by `scripts/fix-brahui-examples.mjs`, which can be run again. No sentence was lost; those without a place moved to `brahui-more-sentences.json`.
 
 - [x] **Denys Bray's dictionary of 1934** (27 December 2026, on the branch `brahui-verbs-and-word-pages`, not live). *The Brahui Language*, Part III, archive.org `TheBrahuiLanguagePart2`, marked public domain there. The owner asked for more words from online books.
-  - **1,627 words added**, 5,100 in the app now. They are in `src/lib/data/brahui-bray-1934.json` with the page and Bray's own spelling; `scripts/add-bray-words.mjs` puts them in the app (rows with `data-q="BRAY"`), and can be run again.
+  - **3,126 words added**, 6,599 in the app now. They are in `src/lib/data/brahui-bray-1934.json` with the page and Bray's own spelling; `scripts/add-bray-words.mjs` puts them in the app (rows with `data-q="BRAY"`), and can be run again.
+  - **1,499 of them are words Bray marks as Persian, Arabic or English**, labelled so in `from`. The owner asked for all of them on 27 December 2026; they come after Brahui's own words.
   - The book has no usable text, so an AI read pictures of its 5,173 entries. Letters were checked against two computer readings, doubtful ones were read a second time, and only what agreed went in. **No speaker has read them.** A few may miss a nasal mark (*ā̃*): 7 of the 309 looked at twice did, and those wait.
   - They come after every word we had. All but the verbs stay out of sentences, because Bray does not say what is a noun; they answer a word asked for by itself.
-  - Urdu for them, about 1,900 lines at the end of `brahui-urdu.ts`, is an AI's and unread. They are not on the marking page.
-  - The meanings are ours in short, and 136 words we already had under other English were left out.
+  - Urdu for them, about 3,600 lines at the end of `brahui-urdu.ts`, is an AI's and unread. They are not on the marking page.
+  - The meanings are ours in short, and words we already had under other English were left out.
 - [x] **Possible, mind, without** (the owner, 27 December). *Majál* is "possible": Bray and all three sentences have it in questions that mean nobody could; "impossible" is gone. For "can be, possible" the owner gave *mannińg kek* (the texts: seven times), and for "cannot be, impossible" *mannińg kappak* (word for word in Bray, 1934). *Ust* now comes first for ذہن. *Be*, *biná* and *baģair* are labelled as borrowed; *bedis* stays first.
 
 ## Waiting for the owner
 
-- [ ] **1,873 more of Bray's words**, in `data/brahui-bray-1934-waiting.json`, each with why it waits. 1,643 are ones Bray marks as Persian, Arabic or English (*kitáb*, *bázár*). The owner said in September they would sort borrowed words themselves, so these were not added. To add them labelled as borrowed, move them to the other file and run the script. The rest are perhaps borrowed, grammar words, or not clear in the scan.
+- [ ] **243 more of Bray's words**, in `data/brahui-bray-1934-waiting.json`, each with why it waits: 114 perhaps borrowed (Bray does not say), 55 where the two readings of the scan differ, 41 grammar words, 27 whose origin could not be read, 6 coarse.
 
 - [x] **The "Please check" page** (`brahui-studio/check.html`): all 55 questions answered on 26 December and applied, in `src/lib/data/brahui-owner-grammar.ts`, each beside what the owner typed. Unclear ones were matched with the sources at the owner's request.
 - [x] **Drink.** Decided on 26 December: "I drink" and "I drank" give the owner's *kaş keva* and *kaş kareŧ* first, with *kuneva* and *kuńguŧ* second. "He drinks" and "they drink" give *kunek* and *kunera* first, as the sources do, with *kaş* second.
