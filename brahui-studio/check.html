@@ -1,14 +1,20 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Please check</title><link rel="stylesheet" href="studio.css">
 <style>
-section{margin-bottom:32px}.q{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}.q.done{border-color:var(--act)}
+section{margin-bottom:32px}.q{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}.q.done{border-color:var(--ok)}
 .top{display:flex;gap:4px 16px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}.top b{font-size:19px}
 .opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.opts button{text-align:left}.opts b{font-size:19px;margin-right:10px}.opts small{display:block;font-size:14px;color:var(--soft)}
-button[aria-pressed=true]{background:var(--act-soft);border-color:var(--act);color:var(--act)}button[data-v=skip][aria-pressed=true]{background:var(--mid-soft);border-color:var(--mid);color:var(--mid)}
+button[aria-pressed=true]{background:var(--act-soft);border-color:var(--act);color:var(--act)}button[data-v=skip][aria-pressed=true]{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
 .own{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.own input{flex:1 1 220px;max-width:360px;font-size:18px}
 .no{color:var(--soft);min-width:1.6em}.nth{display:inline-block;min-width:1.5em;margin-right:8px;border:1px solid var(--line);border-radius:6px;text-align:center;font-size:14px;color:var(--soft)}
 </style></head><body>
-<header><h1>Please check</h1><nav><a href="review.html">Mark words</a><a href="verbs.html">Verbs</a><a href="record.html">Record voices</a></nav><progress id="pg"></progress><span id="pt" class="small soft"></span><span class="status" id="st" role="status"></span></header>
-<main><p class="soft">Tap the one that sounds right, or type how you say it, in Latin or Brahui letters. Or say it on the call: “number 2, the first one”. An empty one has no source, so I did not guess. Every answer saves by itself, and you can change it at any time.</p><p class="soft" dir="rtl" lang="ur">جو ٹھیک لگے اسے دبائیں، یا کال پر نمبر بول دیں: ”نمبر 2، پہلا والا“۔ خالی خانے کا کوئی حوالہ نہیں ملا، اس لیے میں نے اندازہ نہیں لگایا۔</p><div id="list"></div></main>
+<script src="studio-top.js" data-page="check"></script>
+
+<main class="page">
+  <div class="lead">
+    <div><h1>Please check</h1></div>
+    <div class="gauge"><span id="pt"></span><progress id="pg" aria-label="Answered"></progress><span id="st" role="status"></span></div>
+  </div>
+<p class="soft">Tap the one that sounds right, or type how you say it, in Latin or Brahui letters. Or say it on the call: “number 2, the first one”. An empty one has no source, so I did not guess. Every answer saves by itself, and you can change it at any time.</p><p class="soft" dir="rtl" lang="ur">جو ٹھیک لگے اسے دبائیں، یا کال پر نمبر بول دیں: ”نمبر 2، پہلا والا“۔ خالی خانے کا کوئی حوالہ نہیں ملا، اس لیے میں نے اندازہ نہیں لگایا۔</p><div id="list"></div></main>
 <script src="data/check-list.js"></script><script src="common.js"></script>
 <script>
 const Q=window.CHECK,KEY='brahuiCheck';let S={},dirty={},timer;try{S=JSON.parse(localStorage[KEY]||'{}')}catch{}

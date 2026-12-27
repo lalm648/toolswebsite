@@ -1,21 +1,49 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brahui word check</title><link rel="stylesheet" href="studio.css">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brahui words</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
 <style>
-.row{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:8px 20px;align-items:center}
-.row.on{border-color:var(--act);box-shadow:0 0 0 1px var(--act)}.row b{font-size:19px}.row .ur{margin-left:8px}
-.v{display:flex;gap:6px;flex-wrap:wrap}.v [data-v][aria-pressed=true]{font-weight:600}.v [data-v=brahui][aria-pressed=true],.v [data-v=add][aria-pressed=true],.v [data-v=correct][aria-pressed=true],.v [data-v=change][aria-pressed=true]{background:var(--act-soft);border-color:var(--act);color:var(--act)}
-.v [data-v=not][aria-pressed=true],.v [data-v=skip][aria-pressed=true]{background:var(--no-soft);border-color:var(--no);color:var(--no)}.v [data-v=unsure][aria-pressed=true]{background:var(--mid-soft);border-color:var(--mid);color:var(--mid)}
-.fix{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.fix input{flex:1 1 180px;max-width:320px}.fix button{min-height:34px;padding:4px 10px}
+#tabs{padding:8px;border-bottom:1px solid var(--line)}
+.find{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 16px}
+.find input[type=search]{flex:1 1 260px;min-width:0}.find select{max-width:230px}
+#help{max-width:90ch}
+#list{display:grid;gap:8px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) auto;gap:8px 28px;align-items:center;overflow-wrap:anywhere}
+.row.on{border-color:var(--act);box-shadow:inset 4px 0 0 var(--act)}
+.row b{font-size:20px;line-height:1.4}.row .ur{margin-left:12px}
+.v{display:flex;gap:8px;flex-wrap:wrap}.v button{padding:0 14px}
+.v :is([data-v=brahui],[data-v=add],[data-v=correct],[data-v=change])[aria-pressed=true]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.v [data-v=not][aria-pressed=true]{background:var(--act-soft);border-color:var(--act);color:var(--act)}
+.v :is([data-v=unsure],[data-v=skip])[aria-pressed=true]{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.fix{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:12px;border-top:1px solid var(--line)}
+.fix input{flex:1 1 180px;max-width:320px}.fix button{font-weight:500}
 /* Nastaliq hangs far below the line, and an input clips what does not fit. */
-.row input.ur{width:100%;margin:0;padding:0 12px 10px;height:68px;line-height:58px}
-@media(max-width:760px){.row{grid-template-columns:1fr}}
-</style></head><body>
-<header><h1>Brahui word check</h1><nav><a href="http://localhost:4310/check.html" id="chk">Please check</a><a id="rec" href="http://localhost:4310/record.html">Record voices</a></nav><progress id="pg"></progress><span id="pt" class="small soft"></span><span class="status" id="st" role="status"></span></header>
-<main>
-<div class="bar tabs" id="tabs"></div>
-<p class="soft small" id="help"></p>
-<div class="bar"><input type="search" id="q" placeholder="Search Brahui or English" aria-label="Search"><select id="src" aria-label="Language it may come from"></select><select id="who" aria-label="Who flagged it"><option value="">Flagged by anyone</option><option value="book">Tagged as borrowed already</option><option value="mine">Flagged by Claude, unconfirmed</option></select><label class="small"><input type="checkbox" id="alt" style="min-height:0"> Has a Brahui word ready</label></div>
-<div id="list"></div>
-<div class="bar"><button id="prev">Previous</button><span id="pos" class="small soft"></span><button id="next">Next</button><button id="bulk" style="margin-left:auto"></button><button id="undo" hidden>Undo that</button><button id="exp">Save a copy of my answers</button><button id="imp">Open a saved copy</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+.row input.ur{width:100%;margin:0;padding:0 14px 10px;height:68px;line-height:58px}
+.pager{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 16px}
+.pager .copies{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+@media(max-width:900px){.row{grid-template-columns:minmax(0,1fr)}.find select{max-width:none;flex:1 1 100%}.v button{flex:1;padding:0 8px}.pager .copies{margin-left:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#list">Go to the list</a>
+<script src="studio-top.js" data-page="words"></script>
+<main class="page">
+  <div class="lead">
+    <div><h1>Words</h1><p class="soft">Mark each word, check its Urdu, or add one that is missing. Short questions about grammar are on <a href="http://localhost:4310/check.html" id="chk">Please check</a>.</p></div>
+    <div class="gauge"><span id="pt"></span><progress id="pg" aria-label="Checked"></progress><span id="st" role="status"></span></div>
+  </div>
+  <section class="card" aria-label="Which words">
+    <div class="seg" id="tabs" role="group" aria-label="Lists"></div>
+    <div class="find"><input type="search" id="q" placeholder="Search Brahui or English" aria-label="Search"><select id="src" aria-label="Language it may come from"></select><select id="who" aria-label="Who flagged it"><option value="">Flagged by anyone</option><option value="book">Tagged as borrowed already</option><option value="mine">Flagged by Claude, unconfirmed</option></select><label class="small"><input type="checkbox" id="alt">Has a Brahui word ready</label></div>
+  </section>
+  <p class="soft" id="help"></p>
+  <div id="list"></div>
+  <div class="card pager"><button id="prev">Previous</button><span id="pos" class="small soft"></span><button id="next">Next</button><button id="bulk"></button><button id="undo" hidden>Undo that</button><span class="copies"><button id="exp">Save a copy of my answers</button><button id="imp">Open a saved copy</button></span><input type="file" id="file" accept=".json,application/json" hidden></div>
 </main>
 <script src="data/studio-data.js"></script><script src="data/urdu-guesses.js"></script><script src="common.js"></script>
 <script>
@@ -93,5 +121,5 @@ $('#imp').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const a=JSON.parse(await f.text());let n=0;for(const[k,v]of Object.entries(a)){if(!v||typeof v!=='object'||!('v'in v))throw 0;if(!S[k]||(v.t||0)>(S[k].t||0)){S[k]=v;dirty[k]=v;n++}}store();shown=[];draw();$('#st').textContent=n?`${n} answers loaded`:'Nothing newer in that copy'}catch{$('#st').innerHTML='<span class="warn">That file is not a saved copy of your answers.</span>'}};
 addEventListener('keydown',e=>{if(e.target.matches('input,select')||e.ctrlKey||e.metaKey||e.altKey||tab==='fresh')return;const v=(shown[cur]?.u?{c:'correct',e:'change',s:'skip'}:{b:'brahui',n:'not',u:'unsure'})[e.key.toLowerCase()];
   if(v){e.preventDefault();answer(cur,v)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cur=Math.max(0,Math.min(shown.length-1,cur+(e.key==='ArrowDown'?1:-1)));document.querySelectorAll('.row').forEach((x,j)=>x.classList.toggle('on',j===cur));$('.row.on')?.scrollIntoView({block:'nearest'})}});
-(async()=>{if(SERVED){$('#rec').href='record.html';$('#chk').href='check.html';try{const r=await(await fetch('/api/state')).json();for(const[k,v]of Object.entries(r.decisions))if(!S[k]||v.t>S[k].t)S[k]=v;for(const k in S)if(!r.decisions[k]||S[k].t>r.decisions[k].t)dirty[k]=S[k];push()}catch{}}draw()})();
+(async()=>{if(SERVED){$('#chk').href='check.html';try{const r=await(await fetch('/api/state')).json();for(const[k,v]of Object.entries(r.decisions))if(!S[k]||v.t>S[k].t)S[k]=v;for(const k in S)if(!r.decisions[k]||S[k].t>r.decisions[k].t)dirty[k]=S[k];push()}catch{}}draw()})();
 </script></body></html>

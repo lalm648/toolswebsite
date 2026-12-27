@@ -1,14 +1,80 @@
-:root{--bg:#f5f7fb;--card:#fff;--ink:#14213a;--soft:#5a6780;--line:#dde3ee;--act:#0b6b4f;--act-soft:#e3f5ee;--no:#a8321f;--no-soft:#fdebe7;--mid:#7a5a00;--mid-soft:#fff4d6;--r:10px}
-@media(prefers-color-scheme:dark){:root{--bg:#10151f;--card:#19202d;--ink:#eaf0fb;--soft:#a3b0c7;--line:#2c3649;--act:#4fd3a5;--act-soft:#143a2e;--no:#ff9c8a;--no-soft:#43201a;--mid:#f0cd6a;--mid-soft:#3b300f}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
-header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;gap:8px 24px;align-items:center;flex-wrap:wrap}
-h1{font-size:20px;margin:0}h2{font-size:18px;margin:0 0 8px}header nav{display:flex;gap:16px}a{color:var(--act)}
-main{max-width:1180px;margin:0 auto;padding:20px}
-button,select,input{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:8px 12px;min-height:40px}
-button{cursor:pointer}button:hover{border-color:var(--act)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--act);outline-offset:2px}
-.main{background:var(--act);color:var(--card);border-color:var(--act);font-weight:600}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.bar input[type=search]{flex:1 1 220px}
-.tabs button[aria-pressed=true],.pick[aria-pressed=true]{background:var(--act-soft);border-color:var(--act);color:var(--act);font-weight:600}
-.soft{color:var(--soft)}.small{font-size:14px}.ur{font:22px/1.6 "Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting","Segoe UI",serif}
-.status{margin-left:auto;font-size:14px;color:var(--soft)}.warn{color:var(--no)}
-progress{width:180px;accent-color:var(--act)}
+/* What every studio page shares: colours, type, the header, and plain controls. Madder red and the stitched
+   band come from Brahui embroidery; everything else stays quiet. Red is ours and "no", green is "right". */
+:root{
+  --bg:#edf0ef;--card:#fff;--pane:#f6f8f7;--ink:#16201e;--soft:#53605c;--line:#d3dbd8;--edge:#7c8a85;
+  --act:#9b1f3a;--act-ink:#fff;--act-soft:#fbeaee;--ok:#17694a;--ok-soft:#e2f3eb;--warn:#7d4b00;--warn-soft:#fff2d9;
+  --t1:#9b1f3a;--t2:#f4ecdf;--t3:#17694a;
+  --r:16px;--r-s:10px;--shadow:0 1px 2px rgb(22 32 30/.06),0 8px 24px rgb(22 32 30/.06);
+  --ui:"Segoe UI",system-ui,-apple-system,sans-serif;--nast:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Urdu Typesetting",serif;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0f1413;--card:#182020;--pane:#131a19;--ink:#e9f0ee;--soft:#a5b4af;--line:#2d3937;--edge:#74827d;
+  --act:#ff93a9;--act-ink:#2a0510;--act-soft:#3a1a22;--ok:#74d9ac;--ok-soft:#14342a;--warn:#f3c670;--warn-soft:#3a2c10;
+  --t1:#6d1b2e;--t2:#c9beac;--t3:#1d5a43;--shadow:none}}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ui)}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+a{color:var(--act)}
+svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:16px;z-index:10;background:var(--card);padding:12px 16px;border-radius:var(--r-s)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Words */
+.nast,.ur{font-family:var(--nast);line-height:2.1}.ur{font-size:21px;font-weight:400}
+.soft{color:var(--soft)}.small{font-size:14px}.warn{color:var(--act)}
+
+/* Controls */
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input:not([type=checkbox]){min-height:44px;padding:0 16px;border:1px solid var(--edge);border-radius:var(--r-s);background:var(--card)}
+button{cursor:pointer;font-weight:600;touch-action:manipulation;transition:background-color .15s,border-color .15s,color .15s}
+button:hover:not(:disabled){border-color:var(--act);color:var(--act)}
+button:active:not(:disabled){background:var(--act-soft)}
+button:disabled{opacity:.45;cursor:default}
+button.main,.solid{background:var(--act);border-color:var(--act);color:var(--act-ink)}
+button.main:hover:not(:disabled),.solid:hover:not(:disabled){color:var(--act-ink);filter:brightness(1.08)}
+button.main:active:not(:disabled),.solid:active:not(:disabled){background:var(--act);filter:brightness(.94)}
+input::placeholder{color:var(--soft);opacity:1}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--act);vertical-align:-4px;margin:0 6px 0 0}
+label:has(>input[type=checkbox]){display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
+progress{width:100%;height:8px;border:0;border-radius:4px;overflow:hidden;background:var(--line);accent-color:var(--ok)}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--ok)}progress::-moz-progress-bar{background:var(--ok)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg :is(button,a){display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:0;border-radius:var(--r-s);background:none;color:var(--soft);font-weight:600;text-decoration:none;transition:background-color .15s,color .15s}
+.seg :is(button,a):hover{background:var(--pane);color:var(--ink)}
+.seg :is([aria-pressed=true],[aria-current]){background:var(--act-soft);color:var(--act);box-shadow:inset 0 -2px 0 var(--act)}
+.icon{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--soft)}
+.icon.bare{border-color:transparent;background:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);min-width:0}
+
+/* Top of every page, drawn by studio-top.js */
+.top{background:var(--card)}
+.top>div{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:8px 32px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;border-radius:var(--r-s)}
+.brand>svg{width:36px;height:36px;stroke:none}
+.brand b{display:block;font-size:19px;line-height:1.3}
+.brand .nast{display:block;font-size:15px;line-height:1.9;color:var(--soft)}
+.top nav{display:flex;gap:4px;margin-left:auto}
+.top nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--r-s);color:var(--soft);text-decoration:none;font-weight:500}
+.top nav a:hover{background:var(--pane);color:var(--ink)}
+.top nav a[aria-current]{color:var(--act);background:var(--act-soft);font-weight:600}
+.band{display:block;width:100%;height:12px;stroke:none}
+
+/* A page of work: its name, how far it is, and what to do */
+.page{max-width:1240px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px 48px;align-items:end}
+.lead h1{font-size:28px;line-height:1.25;font-weight:700;margin-bottom:4px}
+.lead p{max-width:70ch}
+.gauge{display:grid;gap:8px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.gauge #pt{color:var(--ink);font-weight:600}
+.gauge #st{min-height:22px}
+
+@media(max-width:760px){
+  .top>div{padding:12px 16px 8px}.top nav{margin:0 -8px;width:calc(100% + 16px);justify-content:space-between}.top nav a{padding:0 12px}
+  .page{padding:16px 12px 48px;gap:16px}.lead{grid-template-columns:minmax(0,1fr);padding:0 4px}.lead h1{font-size:24px}
+  .seg :is(button,a){padding:0 12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
