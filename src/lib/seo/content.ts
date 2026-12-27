@@ -219,12 +219,12 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
   "brahui-dictionary": {
     intro: [
       "Brahui is a Dravidian language spoken by several million people, mostly in Balochistan, and it is surrounded by Indo-Iranian languages rather than related ones. That isolation is what makes it interesting and also what makes it badly served online: most Brahui word lists you find are short, unsourced, and inconsistent about how the language is spelled.",
-      "This dictionary takes a different starting point. Its 3,473 headwords are extracted from the glossary of a published academic edition, and 3,261 of them carry example sentences pulled from that edition's own interlinear texts, each one citing the text and printed page it came from. A further 236 entries — numerals, copula forms and a speaker's own words the glossary leaves out — bring the total to 3,709.",
+      "This dictionary takes a different starting point. Its 3,473 headwords are extracted from the glossary of a published academic edition, and 3,261 of them carry example sentences pulled from that edition's own interlinear texts, each one citing the text and printed page it came from. A further 231 entries — numerals, copula forms and a speaker's own words the glossary leaves out — bring that to 3,704. Another 1,627 words come from Denys Bray's Brahui dictionary of 1934; those are marked as his, carry no example sentence, and may be old or said only in some places.",
       "The lookup, the pronunciation, and the vocabulary decks all read from that same set of entries, so what you study is what you can verify."
     ],
     highlights: [
       "Search in English, in romanised Brahui, or in Urdu script — results match across all three.",
-      "Every entry shows its senses, part of speech, loanword source, corpus frequency, and glossary page.",
+      "Every entry shows its meanings and where it comes from; words from the texts also show part of speech, frequency, and glossary page.",
       "Example sentences appear in Brahui script, romanisation, morpheme-by-morpheme gloss, and English translation.",
       "Hear words spoken from 1,000 prepared recordings, with a device voice as the fallback.",
       "Learn decks are ordered by how often each word actually occurs in the source texts, so the most useful words come first.",
@@ -239,7 +239,7 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
     faq: [
       {
         question: "Where do the Brahui entries come from?",
-        answer: "From the glossary and 28 interlinear texts of Ali, Liaquat & Masato Kobayashi (2024), Brahui Texts: Glossed and Translated Short Stories and Folktales, Asian and African Lexicon 66, ILCAA, Tokyo University of Foreign Studies. It is published under CC BY 4.0, which is what allows the extraction to be redistributed with attribution. Nothing was transliterated or invented."
+        answer: "From the glossary and 28 interlinear texts of Ali, Liaquat & Masato Kobayashi (2024), Brahui Texts: Glossed and Translated Short Stories and Folktales, Asian and African Lexicon 66, ILCAA, Tokyo University of Foreign Studies. It is published under CC BY 4.0, which is what allows the extraction to be redistributed with attribution. Another 1,627 words are from Denys Bray, The Brahui Language, Part III (Delhi, 1934): his headwords in this dictionary's spelling, with the meanings shortened. Nothing was invented."
       },
       {
         question: "Which spelling system does it use?",

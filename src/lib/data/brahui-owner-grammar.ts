@@ -8,7 +8,7 @@
 */
 
 /** English word → the Brahui word to offer first. */
-export const preferredWords: Record<string, string> = { and: "o", he: "o", she: "o", they: "o-fk", food: "iraģ", giant: "deb", fever: "iļ", door: "darváza", work: "kárem", "to work": "kárem kann-ińg", "to speak": "hít kann-ińg",
+export const preferredWords: Record<string, string> = { and: "o", he: "o", she: "o", they: "o-fk", food: "iraģ", giant: "deb", fever: "iļ", door: "darváza", work: "kárem", mind: "ust", "to work": "kárem kann-ińg", "to speak": "hít kann-ińg",
   // The 96 grammar questions, 26 December 2026. Where the owner said "all are right" there is no line here.
   or: "yá", but: "vale", if: "aga", because: "antae ki", then: "guŕá", otherwise: "na to", neither: "na", nor: "na", until: "tán ki", therefore: "handá xátirán", like: "bár", "as if": "bár", only: "bíra",
   maybe: "navá", perhaps: "navá", who: "der", how: "amar", above: "zíá", below: "keraģán", "in front": "moná", near: "xuŕk", without: "bedis", before: "must", after: "pad", never: "asul", sometimes: "vaxtvaxt",

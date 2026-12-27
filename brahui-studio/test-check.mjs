@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import path from 'node:path';
 import {questions,fileText,translate} from './build_check.mjs';
-const Q=questions().filter(q=>!q.no),of=k=>Q.filter(q=>q.kind===k),text=readFileSync(path.join(import.meta.dirname,'data/check-list.js'),'utf8');
+const Q=questions().filter(q=>!q.no),of=k=>Q.filter(q=>q.kind===k),text=readFileSync(path.join(import.meta.dirname,'data/check-list.js'),'utf8').replace(/\r\n/g,'\n');
 test('the list file is up to date',()=>assert.equal(text,fileText(questions()),'run: node brahui-studio/build_check.mjs'));
 test('it is short, and every question has its own id',()=>{assert.ok(Q.filter(q=>q.kind!=='phrase').length<=60);assert.equal(new Set(Q.map(q=>q.id)).size,Q.length);assert.ok(Q.every(q=>['choose','form','meaning','phrase'].includes(q.kind)))});
 test('a choice is only between forms the texts really use, with a sentence for each',()=>{for(const q of of('choose')){assert.ok(q.options.length>1,q.en);for(const o of q.options){assert.ok(o.n>0,`${q.en}: ${o.b}`);assert.ok(o.x[0]&&o.x[1],o.b)}}});

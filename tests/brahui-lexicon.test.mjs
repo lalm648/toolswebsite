@@ -19,6 +19,9 @@ const FIXTURE = `
 <article class="lexrow" id="w-broken" data-p="n." data-c="noun"><span class="lex-ur ur" dir="rtl">؟</span></article>
 `;
 
+// Denys Bray's dictionary of 1934, beside the 3,473 words of Brahui Texts.
+const bray = JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../src/lib/data/brahui-bray-1934.json"), "utf8")).words;
+
 test("parseBrahuiEntries reads attributes regardless of their order", () => {
   const entries = parseBrahuiEntries(FIXTURE);
   const abad = entries.find((e) => e.id === "w-abad");
@@ -87,7 +90,7 @@ test("the real lexicon file parses to the full corpus", () => {
   const html = readFileSync(path.join(projectRoot, "public/brahui/index.html"), "utf8");
   const entries = parseBrahuiEntries(html);
 
-  assert.equal(entries.length, 3473);
+  assert.equal(entries.length, 3473 + bray.length);
   assert.ok(entries.every((e) => e.latin.length > 0 && e.gloss.length > 0));
 
   // Spot-check words a Brahui speaker confirmed, so a future regeneration that
@@ -96,6 +99,13 @@ test("the real lexicon file parses to the full corpus", () => {
   assert.equal(byLatin.get("balla").gloss, "grandmother; old woman");
   assert.equal(byLatin.get("píra").gloss, "grandfather");
   assert.equal(byLatin.get("sálum").gloss, "son-in-law");
+});
+
+test("the number of words the pages give is the number there is", () => {
+  const total = (3473 + bray.length).toLocaleString("en-US");
+  for (const file of ["src/app/tools/dictionary/brahui-dictionary/page.tsx", "src/components/tool/BrahuiDictionaryTool.tsx", "src/lib/data/tools.ts", "src/lib/data/tool-experience.ts", "public/brahui/manifest.webmanifest"]) assert.ok(source(file).includes(total), `${file}: ${total}`);
+  assert.ok(source("src/lib/seo/content.ts").includes(bray.length.toLocaleString("en-US")));
+  assert.match(source("public/brahui/index.html"), new RegExp(`<title>Brahui Dictionary — ${3473 + bray.length} Brahui words`));
 });
 
 test("the removed Urdu kinship loanwords have not come back", () => {

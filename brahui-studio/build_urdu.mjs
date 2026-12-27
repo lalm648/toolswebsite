@@ -23,7 +23,7 @@ export function urduGuesses(){
   const seeds=new Map(box.window.STUDIO.words.filter(w=>w.id.startsWith('seed-')).map(w=>[w.b.replace(/[-=]/g,'').replace(/\.(?=\S)/g,' '),w.id]));
   const out={};
   for(const [latin,,pos,gloss,,,,id] of entries){
-    const key=id||seeds.get(latin);if(!key)continue;
+    const key=id||seeds.get(latin);if(!key||id.startsWith('w-b34-'))continue; // Bray 1934 is not on the marking page
     const found=urduForWord(urdu,latin,pos,gloss);
     /* One word for every meaning first: the site shows only the first three. */
     out[key]=[...new Set([...found.map(u=>u[0]),...found.flatMap(u=>u.slice(1))])].join('، ');

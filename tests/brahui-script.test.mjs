@@ -11,9 +11,12 @@ const html = readFileSync(path.resolve(import.meta.dirname, "../public/brahui/in
 const { line } = loadBrahuiEngine(html);
 const spell = (word) => line(word, { sukun: false });
 
+// Denys Bray's dictionary of 1934, beside the 3,473 words of Brahui Texts.
+const bray = JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../src/lib/data/brahui-bray-1934.json"), "utf8")).words;
+
 test("the stored word list is spelled by the app's own rule", () => {
   const { rows, changed } = syncScript(html);
-  assert.equal(rows, 3473);
+  assert.equal(rows, 3473 + bray.length);
   assert.deepEqual(changed, [], "run: node scripts/sync-brahui-script.mjs");
 });
 

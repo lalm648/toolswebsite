@@ -71,7 +71,7 @@ test("in a sentence each xalk is written by what it means there", () => {
 });
 
 test("a link straight to a word waits for the sentence file", () => {
-  assert.match(html, /readyState==='loading'\)\n\s*return DETAIL_PENDING=new Promise/);
+  assert.match(html, /readyState==='loading'\)\r?\n\s*return DETAIL_PENDING=new Promise/);
 });
 
 test("the owner's words for giant and fever", () => {

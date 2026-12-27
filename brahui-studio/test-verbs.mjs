@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 import {verbs,fileText,WAYS} from './build_verbs.mjs';
 const V=verbs(),cells=V.flatMap(v=>v.forms.map(f=>({...f,verb:v})));
 const form=(b,way)=>cells.find(c=>c.verb.b===b&&c.way===way);
-test('the list file is up to date',()=>assert.equal(readFileSync(path.join(import.meta.dirname,'data/verb-list.js'),'utf8'),fileText(V),'run: node brahui-studio/build_verbs.mjs'));
+test('the list file is up to date',()=>assert.equal(readFileSync(path.join(import.meta.dirname,'data/verb-list.js'),'utf8').replace(/\r\n/g,'\n'),fileText(V),'run: node brahui-studio/build_verbs.mjs'));
 test('the commands the owner named are all there',()=>assert.deepEqual(V.map(v=>v.b),['kunińg','binińg','hunnińg','bannińg','laggińg','dannińg','xácińg','baş mannińg','maxxińg','hatińg','kannińg']));
 test('every form has its number, its Urdu and an id of its own',()=>{assert.deepEqual(cells.map(c=>c.no),cells.map((_,i)=>i+1));assert.equal(new Set(cells.map(c=>c.id)).size,cells.length);for(const c of cells)assert.match(c.ur,/[\u0600-\u06ff]/)});
 test('a form says whether the texts have it or it is made by rule, and an unknown one is empty',()=>{assert.equal(form('kunińg','IMP').from,'text');assert.equal(form('kunińg','IMP').b,'kun');assert.equal(form('kunińg','PLPF.1SG').from,'owner','made by rule, then called right');assert.equal(form('binińg','FOR').from,'rule');assert.equal(form('bannińg','CAUSE').b,'');assert.ok(cells.every(c=>c.b?c.s&&['text','rule','owner'].includes(c.from):c.from==='none'))});

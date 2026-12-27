@@ -429,8 +429,13 @@ export function createTranslator(data: TranslatorData) {
     const list = map.get(key);
     if (list) list.push(value); else map.set(key, [value]);
   };
+  /* Bray's dictionary of 1934 does not say what is a noun and what describes, so all but its
+     verbs stay out of sentences. They answer a word asked for by itself, after the others. */
+  const alone = new Map<string, Hit[]>();
+  const isAlone = (entry: TranslatorEntry) => entry[7].startsWith("w-b34-") && !entry[2].startsWith("v");
   for (const entry of data.entries) {
     senses(entry[3]).forEach((sense, place) => {
+      if (isAlone(entry)) return push(alone, sense, { entry, place, sense });
       push(byEnglish, sense, { entry, place, sense });
       // "open" the adjective outranks "to open" when only "open" was typed.
       if (withoutTo(sense) !== sense) push(byEnglish, withoutTo(sense), { entry, place: place + 0.5, sense });
@@ -465,7 +470,7 @@ export function createTranslator(data: TranslatorData) {
   const older = new Set(data.older.map((at) => data.entries[at]));
   const toMatch = (entry: TranslatorEntry, note = "", sense = ""): Match => ({
     latin: entry[0], script: entry[1], english: entry[3], urdu: urduFor(entry),
-    note: older.has(entry) ? [note, "From Bray’s grammar of 1909; it may be old, or said only in some places"].filter(Boolean).join(". ") : note,
+    note: older.has(entry) ? [note, `From Bray’s ${entry[7].startsWith("w-b34-") ? "dictionary of 1934" : "grammar of 1909"}; it may be old, or said only in some places`].filter(Boolean).join(". ") : note,
     borrowedFrom: entry[5], audio: entry[6], id: entry[7], pos: entry[2], sense,
   });
   /* Brahui's own word first, then the entry whose main meaning this is, then the
@@ -499,7 +504,7 @@ export function createTranslator(data: TranslatorData) {
     return matches.slice(0, 6);
   };
   for (const [word, sense] of Object.entries(similarWords)) if (!byEnglish.has(word) && byEnglish.has(sense)) byEnglish.set(word, byEnglish.get(sense)!);
-  const byName = new Map(data.entries.map((entry) => [entry[0], entry]));
+  const byName = new Map(data.entries.filter((entry) => !entry[7].startsWith("w-b34-")).map((entry) => [entry[0], entry]));
   const little = (word: string): Match[] => {
     const own = Object.hasOwn(data.little, word) ? data.little[word] : undefined;
     if (!own) return [];
@@ -841,6 +846,14 @@ export function createTranslator(data: TranslatorData) {
   const urduNames = new Map(Object.entries(NAMES).map(([latin, script]) => [urduKey(script), latin]));
   const isUrduNoun = (word: string) => urduNames.has(word) || (byUrdu.get(word) ?? []).some(({ sense }) => isNoun(sense));
 
+  /** What only Bray's dictionary of 1934 has for this, when nothing else is in the sentence. */
+  function byItself(text: string, direction: Direction): Match[] {
+    const asked = direction === "en"
+      ? englishForms(text.toLowerCase().replace(/^(a|an|the) /, "")).flatMap((form) => alone.get(form) ?? [])
+      : urduForms(urduKey(text)).flatMap((form) => (byUrdu.get(form) ?? []).flatMap(({ sense, headword }) => (alone.get(sense) ?? []).filter(({ entry }) => !headword || entry[0] === headword)));
+    return asked.length ? rank(asked) : [];
+  }
+
   function urdu(chunk: string): Match[] {
     if (Object.hasOwn(URDU_AS_ENGLISH, chunk)) return english(URDU_AS_ENGLISH[chunk]);
     if (chunk.includes("@")) return chunk.includes(" ") ? [] : little(chunk.slice(1).split("|")[0].replace("-", " "));
@@ -983,7 +996,7 @@ export function createTranslator(data: TranslatorData) {
     // Two words are one entry only if that entry is two words: "iļ e" is not alláí.
     const apart = (latin: string) => !chunk.includes(" ") || latin.includes(" ");
     const own = ((arabic ? byScript : byLatin).get(key) ?? []).filter((entry) => apart(entry[0]));
-    const matches = [...own].sort((a, b) => b[4] - a[4]).map((entry) => toMatch(entry));
+    const matches = [...own].sort((a, b) => Number(older.has(a)) - Number(older.has(b)) || b[4] - a[4]).map((entry) => toMatch(entry));
     const forms = ((arabic ? formsByScript : formsByLatin).get(key) ?? []).filter((form) => apart(form[0]))
       .map(([latin, script, meaning, note]): Match => ({
         latin, script, english: meaning, urdu: urduOf.get(meaning)?.[0]?.urdu ?? urduOf.get(`to ${meaning}`)?.[0]?.urdu ?? "",
@@ -1568,6 +1581,11 @@ export function createTranslator(data: TranslatorData) {
       }];
     }
     const words = composed(clean, direction, asked);
+    if (direction !== "brh" && (words.length === 1 || words.some((word) => !word.matches.length))) {
+      const rest = byItself(clean, direction).filter((match) => words.length > 1 || !words[0].matches.some((first) => first.latin === match.latin));
+      if (rest.length && words.length > 1) return [{ source: clean, matches: rest }];
+      if (rest.length) words[0] = { ...words[0], matches: [...words[0].matches, ...rest].slice(0, 6) };
+    }
     // One alone is asiŧ; asi stands before a thing. The owner wrote اسٹ for it.
     if (clean === "ایک" || clean.toLowerCase() === "one") words[0].matches.sort((a, b) => Number(b.latin === "asiŧ") - Number(a.latin === "asiŧ"));
     const also = direction === "brh" ? undefined : severalPeople(clean, direction);

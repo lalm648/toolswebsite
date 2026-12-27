@@ -120,6 +120,7 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
   /* Words the owner wants another word offered before (data-r). */
   const replacedBy = new Map<number, string>();
   const seen = new Set<string>();
+  const later: Array<{ latin: string; gloss: string; pos: string; from: string; id: string }> = [];
   const add = (latin: string, pos: string, gloss: string, uses: number, borrowed: string, id: string) => {
     const word = engine.canon(latin);
     const key = engine.audioKey(word);
@@ -131,6 +132,11 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
     const latin = read("data-b");
     // "what; Q": the lone Q marks a question particle in the book's notation.
     const gloss = read("data-e").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/; Q$/, "");
+    /* Denys Bray's dictionary of 1934 comes after everything else, below. */
+    if (read("data-q") === "BRAY") {
+      later.push({ latin, gloss, pos: read("data-p"), from: read("data-t"), id: read("id") });
+      continue;
+    }
     if (latin) seen.add(engine.canon(latin));
     if (/^[a-z ]+[-.](NEG\.)?(PST|PRS|IMP|SBJV|PRF)\b/.test(gloss)) {
       for (const verb of detail[read("id").replace(/^w-/, "")]?.x ?? []) if (/i[ńn]g$/.test(verb)) verbLinks.push([latin.toLowerCase(), gloss, verb]);
@@ -170,7 +176,8 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
 
   for (const [latin, pos, gloss] of [...ownerWords, ...brayWords, ...timeWords]) {
     const line = entries.find((entry) => entry[0] === bare(latin) && entry[2] === pos);
-    if (!line) add(latin, pos, gloss, 0, "", "");
+    // Arabic بغير. Bray does not say so; the owner asked for it on 27 December 2026.
+    if (!line) add(latin, pos, gloss, 0, latin === "baģair" ? "Arabic" : "", "");
     else for (const sense of gloss.split("; ")) if (!line[3].split(/[;,]/).some((has) => has.trim() === sense)) line[3] += `; ${sense}`;
   }
 
@@ -179,6 +186,10 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
   for (const { latin, gloss } of brayVerbs) {
     if (entries.some((entry) => entry[0] === bare(brayAlias[latin] ?? latin))) continue;
     add(latin, "v.", gloss, 0, "", "");
+    older.push(entries.length - 1);
+  }
+  for (const { latin, gloss, pos, from, id } of later) {
+    add(latin, pos, gloss, 0, from, id);
     older.push(entries.length - 1);
   }
 
@@ -389,7 +400,7 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
     const stem = latin.replace(/i[ńn]g$/, "");
     const forms = Object.fromEntries(gloss.split(/[;,]/).map((sense) => sense.trim().replace(/^to /, "")).reverse()
       .flatMap((sense) => Object.entries(verbs[`${at}|to ${sense}`] ?? {}).map(([tag, form]) => [tag, form[0]])));
-    const twins = entries.filter((entry) => entry[0] === latin).length > 1;
+    const twins = entries.filter((entry) => entry[0] === latin && !entry[7].startsWith("w-b34-")).length > 1;
     const listed = brayVerbs.find((verb) => bare(brayAlias[verb.latin] ?? verb.latin) === latin && (!twins || gloss.split(/[;,]/).some((sense) => sense.trim() === verb.gloss)));
     const parts: VerbParts = partsOf(forms);
     /* §215: "the past stem of by far the largest number of verbs is formed by -á". Only for

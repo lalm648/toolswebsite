@@ -1,6 +1,6 @@
 /*
   The Brahui dictionary is one self-contained 2.3 MB HTML document — its own CSS,
-  its own engine, 3,473 pre-rendered word rows and a JSON block of senses and
+  its own engine, 5,100 pre-rendered word rows and a JSON block of senses and
   examples, with no external dependency of any kind. It is served whole from
   public/brahui/index.html and framed here rather than rewritten as React, so the
   transliterator, the speech ranking and the spaced-repetition scheduler stay the
@@ -36,7 +36,7 @@ export default function BrahuiDictionaryTool() {
     <div className="space-y-2">
       <div className="grid overflow-hidden rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)] shadow-[var(--shadow-soft)]">
         <p className="col-start-1 row-start-1 self-center justify-self-center px-6 text-center text-sm text-[var(--muted-foreground)]">
-          Loading 3,473 Brahui entries…
+          Loading 5,100 Brahui entries…
         </p>
 
         <iframe
@@ -70,7 +70,8 @@ export default function BrahuiDictionaryTool() {
 
       <p className="px-2 text-center text-[11px] leading-5 text-[var(--muted-foreground)] sm:text-xs">
         Entries extracted from Ali &amp; Kobayashi (2024), <em>Brahui Texts</em>,
-        ILCAA Asian and African Lexicon 66, published under CC BY 4.0.{" "}
+        ILCAA Asian and African Lexicon 66, published under CC BY 4.0, and from Denys
+        Bray’s Brahui dictionary of 1934.{" "}
         <a
           href={APP_SRC}
           target="_blank"

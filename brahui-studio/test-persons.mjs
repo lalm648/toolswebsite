@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import path from 'node:path';
 import {verbs,persons,personsText} from './build_verbs.mjs';
 const V=persons(),cells=V.flatMap(v=>v.forms.map(f=>({...f,verb:v.b}))),at=(b,way)=>cells.find(c=>c.verb===b&&c.way===way);
-test('the list file is up to date',()=>assert.equal(readFileSync(path.join(import.meta.dirname,'data/verb-persons.js'),'utf8'),personsText(V),'run: node brahui-studio/build_verbs.mjs'));
+test('the list file is up to date',()=>assert.equal(readFileSync(path.join(import.meta.dirname,'data/verb-persons.js'),'utf8').replace(/\r\n/g,'\n'),personsText(V),'run: node brahui-studio/build_verbs.mjs'));
 test('the same eleven verbs, seven tenses, five persons, and none of them I',()=>{assert.deepEqual(V.map(v=>v.b),verbs().map(v=>v.b));assert.ok(V.every(v=>v.forms.length===35));assert.ok(cells.every(c=>!/1SG/.test(c.way)))});
 test('no id is shared with the first page, and the numbers run on by themselves',()=>{const old=new Set(verbs().flatMap(v=>v.forms.map(f=>f.id)));assert.deepEqual(cells.filter(c=>old.has(c.id)&&c.way!=='PST.3SG'),[]);assert.equal(new Set(cells.map(c=>c.id)).size,cells.length);assert.deepEqual(cells.map(c=>c.no),cells.map((_,i)=>i+1))});
 test('the meaning is the verb’s own, in the person it is about',()=>{

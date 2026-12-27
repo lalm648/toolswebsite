@@ -27,7 +27,7 @@ test("a synonym leads to a word the dictionary has, and never stands over the di
 });
 
 test("what is not the same thing stays a gap", () => {
-  for (const word of ["eagle", "tiger", "computer", "elbow"]) assert.equal(translate(word, "en").words[0].matches.length, 0, word);
+  for (const word of ["eagle", "tiger", "computer"]) assert.equal(translate(word, "en").words[0].matches.length, 0, word);
 });
 
 test("come out, take off, look for: two English words, one verb", () => {

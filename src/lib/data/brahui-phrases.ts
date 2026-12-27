@@ -17,6 +17,10 @@ export const phrases: Phrase[] = [
   { en: ["peace be upon you", "hello", "hi", "greetings"], ur: ["السلام علیکم"], brahui: ["salám alek", "salám alekum"] },
   { en: ["and upon you peace"], ur: ["وعلیکم السلام"], brahui: ["válekum salám"] },
   { en: ["God be with you"], ur: ["اللہ آپ کے ساتھ ہو"], brahui: ["alláh madat ná"] },
+  // The owner, in chat on 27 December 2026: "mannning kake" and "maning kappak". The texts: ant mannińg kek? "what can happen?", and mannińg kek "it may be", seven times.
+  // Bray, 1934: kasas neton mon-pa-mon mannińg kappak, "no one can stand up to you".
+  { en: ["possible", "it is possible", "it's possible", "can be", "it can be"], ur: ["ممکن", "ممکن ہے", "ہو سکتا ہے"], brahui: ["mann-ińg ke-k"] },
+  { en: ["impossible", "it is impossible", "it's impossible", "not possible", "it is not possible", "cannot be", "can not be", "it cannot be"], ur: ["ناممکن", "ناممکن ہے", "ممکن نہیں", "ممکن نہیں ہے", "نہیں ہو سکتا"], brahui: ["mann-ińg ka-ppak"] },
   { en: ["God willing"], ur: ["ان شاء اللہ"], brahui: ["inşálá"] },
   { en: ["congratulations"], ur: ["مبارک ہو"], brahui: ["mubárak mar-e ne"], typed: "mubarak marene" },
   // The texts: kaná randaŧ barisa kareka, he kept following me; hin randaŧ tá, follow them!
