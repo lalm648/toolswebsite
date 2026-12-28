@@ -30,7 +30,6 @@ const ICONS = {
   copy: "M9 9h11v11H9zM5 15H4V4h11v1",
   done: "m5 13 4 4L19 7",
   play: "M4 10v4h4l5 4V6l-5 4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11",
-  speaker: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M17 8a4 4 0 0 1 0 6M19.500 5.500a8 8 0 0 1 0 11",
   star: "m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z",
   share: "M12 15V4m-4 4 4-4 4 4M5 13v6h14v-6",
   keys: "M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8",
@@ -40,7 +39,6 @@ const ICONS = {
 const Icon = ({ name, filled = false }: { name: keyof typeof ICONS; filled?: boolean }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className={`size-5 shrink-0 stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round] ${filled ? "fill-current" : "fill-none"}`}><path d={ICONS[name]} /></svg>
 );
-const NO_VOICES: Record<string, string> = {};
 const FOCUS = "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring-soft)]";
 const ICON_BUTTON = `inline-flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent-50)] hover:text-[var(--accent-700)] disabled:opacity-40 ${FOCUS}`;
 const PILL = `inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-base font-semibold text-[var(--muted-foreground)] transition-colors hover:text-[var(--ink-900)] aria-pressed:bg-[var(--accent-50)] aria-pressed:text-[var(--accent-700)] ${FOCUS}`;
@@ -84,7 +82,7 @@ const subscribe = (tell: () => void) => {
 };
 const parseKept = (value: string): Kept[] => { try { const list = JSON.parse(value || "[]"); return Array.isArray(list) ? list : []; } catch { return []; } };
 
-type Load = { state: "loading" } | { state: "failed" } | { state: "ready"; translate: ReturnType<typeof createTranslator>; voices: Record<string, string> };
+type Load = { state: "loading" } | { state: "failed" } | { state: "ready"; translate: ReturnType<typeof createTranslator> };
 type View = "translate" | "phrases" | "saved";
 
 export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: { heading: ReactNode; from?: Direction; phrases: PhraseGroup[] }) {
@@ -114,7 +112,7 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
         return response.json() as Promise<TranslatorData>;
       })
       .then((data) => {
-        setLoad({ state: "ready", translate: createTranslator(data), voices: data.voices ?? {} });
+        setLoad({ state: "ready", translate: createTranslator(data) });
         const link = readShared(window.location.hash);
         // Someone who began typing before the words arrived keeps what they typed.
         if (link && !field.current?.value) { setDirection(link.from); setText(link.text); }
@@ -159,10 +157,10 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
     requestAnimationFrame(() => { box?.focus(); box?.setSelectionRange(start + letter.length, start + letter.length); });
   };
 
-  const play = (path: string) => {
+  const play = (key: string) => {
     audio.current?.pause();
     setSoundError(false);
-    const clip = new Audio(`/brahui/${path}.m4a`);
+    const clip = new Audio(`/brahui/audio/${key}.m4a`);
     audio.current = clip;
     clip.play().catch((error: DOMException) => {
       if (error.name !== "AbortError") setSoundError(true);
@@ -214,8 +212,7 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
     } catch { /* Closed without sharing. */ }
   };
 
-  const voices = load.state === "ready" ? load.voices : NO_VOICES;
-  const one = several ? undefined : found[0];
+  const oneSound = !several ? found[0]?.audio : "";
   const openWord = opened === null ? undefined : result?.words[opened];
   const recent = kept.filter((item) => !item.star).slice(0, 4);
   const views: Array<[View, string, keyof typeof ICONS]> = [["translate", "Translate", "text"], ["phrases", "Phrases", "book"], ["saved", "Saved", "star"]];
@@ -327,7 +324,7 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
                 </div>
                 {now ? (
                   <div className="flex min-h-12 items-center gap-1 px-2 pb-1 md:px-4">
-                    {one ? <Sounds match={one} play={play} voices={voices} /> : null}
+                    {oneSound ? <button type="button" onClick={() => play(oneSound)} aria-label="Listen" title="Listen" className={ICON_BUTTON}><Icon name="play" /></button> : null}
                     <span role="status" className="ml-auto text-sm text-[var(--accent-700)]">{shared ? "Link copied" : ""}</span>
                     <button type="button" aria-pressed={starred} onClick={() => star(now)} aria-label="Save this translation" title="Save this translation" className={`${ICON_BUTTON} aria-pressed:text-[var(--accent-700)]`}><Icon name="star" filled={starred} /></button>
                     <button type="button" onClick={share} aria-label="Share this translation" title="Share this translation" className={ICON_BUTTON}><Icon name="share" /></button>
@@ -366,14 +363,14 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
                 </div>
                 {openWord && picks[opened!] ? (
                   <div className="mt-3 grid gap-4 border-t border-[var(--outline-soft)] pt-4 md:grid-cols-2 md:gap-8">
-                    <div><Word match={picks[opened!]!} play={play} voices={voices} /></div>
+                    <div><Word match={picks[opened!]!} play={play} /></div>
                     {openWord.matches.length > 1 ? (
                       <div>
                         <h3 className="text-sm font-semibold text-[var(--muted-foreground)]">Other meanings or words</h3>
                         <ul className="divide-y divide-[var(--outline-soft)]">
                           {openWord.matches.slice(0, 4).map((other, choice) => choice === (chosen[opened!] ?? 0) ? null : (
                             <li key={`${other.id}-${other.latin}-${choice}`} className="flex items-start gap-2 py-3">
-                              <div className="min-w-0 flex-1"><Word match={other} play={play} voices={voices} /></div>
+                              <div className="min-w-0 flex-1"><Word match={other} play={play} /></div>
                               <Button type="button" size="sm" variant="secondary" onClick={() => setChosen((picked) => ({ ...picked, [opened!]: choice }))} aria-label={`Use ${other.latin} for ${openWord.source}`}>Use</Button>
                             </li>
                           ))}
@@ -387,7 +384,7 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
               <section aria-labelledby={`${fieldId}-words`} className={`${CARD} p-4 md:px-6`}>
                 <h2 id={`${fieldId}-words`} className="text-base font-semibold text-[var(--ink-900)]">Meanings</h2>
                 <ul className="grid gap-x-8 md:grid-cols-2">
-                  {result.words[0].matches.slice(0, 6).map((match, index) => <li key={`${match.id}-${match.latin}-${index}`} className="border-t border-[var(--outline-soft)] py-3 first:border-t-0 md:[&:nth-child(2)]:border-t-0"><Word match={match} play={play} voices={voices} /></li>)}
+                  {result.words[0].matches.slice(0, 6).map((match, index) => <li key={`${match.id}-${match.latin}-${index}`} className="border-t border-[var(--outline-soft)] py-3 first:border-t-0 md:[&:nth-child(2)]:border-t-0"><Word match={match} play={play} /></li>)}
                 </ul>
                 <BrahuiOtherLanguages matches={result.words[0].matches} />
               </section>
@@ -469,24 +466,11 @@ function KeptList({ items, open, star }: { items: Kept[]; open: (item: Kept) => 
   );
 }
 
-type SoundProps = { match: Match; play: (path: string) => void; voices: Record<string, string> };
-
-/** A real speaker first, where there is one, then the computer voice. */
-function Sounds({ match, play, voices }: SoundProps) {
-  const voice = Object.hasOwn(voices, match.latin) ? voices[match.latin] : "";
-  return (
-    <>
-      {voice ? <button type="button" onClick={() => play(`voice/${voice}`)} aria-label={`Hear a speaker say ${match.latin}`} title="A real speaker" className={`${ICON_BUTTON} text-[var(--accent-700)]`}><Icon name="speaker" /></button> : null}
-      {match.audio ? <button type="button" onClick={() => play(`audio/${match.audio}`)} aria-label={`Listen to ${match.latin} in a computer voice`} title="Computer voice" className={ICON_BUTTON}><Icon name="play" /></button> : null}
-    </>
-  );
-}
-
-function Word({ match, play, voices }: SoundProps) {
+function Word({ match, play }: { match: Match; play: (key: string) => void }) {
   return (
     <>
       <div className="flex items-center gap-2">
-        <span className="-my-1.5 -ml-2.5 flex shrink-0 empty:hidden"><Sounds match={match} play={play} voices={voices} /></span>
+        {match.audio ? <button type="button" onClick={() => play(match.audio)} aria-label={`Listen to ${match.latin}`} title="Listen" className={`${ICON_BUTTON} -my-1.5 -ml-2.5`}><Icon name="play" /></button> : null}
         {match.latin === match.script ? null : <b lang="brh" className="min-w-0 break-words text-lg font-semibold text-[var(--ink-900)]">{match.latin}</b>}
         <span lang="brh" dir="rtl" className="ml-auto text-xl leading-9 text-[var(--ink-900)]">{match.script}</span>
       </div>

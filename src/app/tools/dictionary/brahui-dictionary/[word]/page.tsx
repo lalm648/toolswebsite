@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import BrahuiSound from "@/components/tool/BrahuiSound";
 import { readWordPages } from "@/lib/data/brahui-source";
-import voices from "@/lib/data/brahui-voices.json";
 import type { WordPage, Written } from "@/lib/data/brahui-word-pages";
 import { buildMetadata, siteUrl } from "@/lib/seo/metadata";
 
@@ -27,14 +26,12 @@ const find = async (params: Props["params"]) => {
 };
 const meaning = (page: WordPage) => page.senses.slice(0, 3).join(", ");
 
-const voiceOf = (latin: string) => (voices.words as Record<string, string>)[latin];
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await find(params);
   if (!page) return {};
   const urdu = page.urdu.length ? ` In Urdu: ${page.urdu.slice(0, 2).join("، ")}.` : "";
   const count = page.examples.length;
-  const offers = [count && `see it in ${count} Brahui ${count === 1 ? "sentence" : "sentences"} with English`, voiceOf(page.latin) ? "hear a real speaker say it" : page.audio && "hear how it sounds"].filter(Boolean).join(", and ");
+  const offers = [count && `see it in ${count} Brahui ${count === 1 ? "sentence" : "sentences"} with English`, page.audio && "hear how it sounds"].filter(Boolean).join(", and ");
   return buildMetadata(
     `${page.latin}${page.typed === page.latin ? "" : ` (${page.typed})`} in Brahui means “${page.senses[0]}” | Webutilia`,
     `The Brahui word ${page.latin} (${page.script}) means ${meaning(page)}.${urdu}${offers ? ` ${offers[0].toUpperCase()}${offers.slice(1)}.` : ""}`,
@@ -91,7 +88,7 @@ export default async function BrahuiWordPage({ params }: Props) {
                 <span lang="brh">{page.latin}</span>{" "}
                 <Script className="text-3xl sm:text-4xl">{page.script}</Script>
               </h1>
-              {page.audio || voiceOf(page.latin) ? <BrahuiSound audio={page.audio} voice={voiceOf(page.latin)} word={page.latin} /> : null}
+              {page.audio ? <BrahuiSound audio={page.audio} word={page.latin} /> : null}
             </div>
             <p className="mt-4 text-lg leading-8 text-[var(--ink-900)]">
               <span className="text-[var(--muted-foreground)]">Brahui {page.kind}: </span>

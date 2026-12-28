@@ -32,9 +32,6 @@ export function tamilInLatin(text: string): string {
   }).join("");
 }
 
-/** A real speaker where there is one, else the computer voice: the path under /brahui/. */
-const clipOf = (data: Pick<TranslatorData, "voices">, latin: string, audio: string) => (data.voices?.[latin] ? `voice/${data.voices[latin]}` : audio && `audio/${audio}`);
-
 export function tamilFor(tamil: TamilData, latin: string, pos: string, gloss: string): string | null {
   if (Object.hasOwn(tamil.own, latin)) return tamil.own[latin];
   const meaning = gloss.split(/[;,]/)[0].replace(/[.!?]/g, "").trim().toLowerCase();
@@ -45,23 +42,23 @@ export function tamilFor(tamil: TamilData, latin: string, pos: string, gloss: st
   return key && (!pos || key.startsWith("to ") === (kind === "v")) ? tamil.meanings[key] : null;
 }
 
-export function tamilRows(data: Pick<TranslatorData, "entries" | "urdu" | "voices">, tamil: TamilData): TamilRow[] {
+export function tamilRows(data: Pick<TranslatorData, "entries" | "urdu">, tamil: TamilData): TamilRow[] {
   const rows = new Map<string, TamilRow>();
   for (const [latin, script, pos, gloss, , , audio] of data.entries) {
     const word = tamilFor(tamil, latin, pos, gloss);
     if (!word) continue;
     const english = gloss.split(/[;,]/)[0].trim();
     const key = `${latin}|${english}`;
-    if (!rows.has(key)) rows.set(key, { latin, script, english, urdu: urduForWord(data.urdu, latin, pos, gloss)[0]?.[0] ?? "", tamil: word, sound: tamilInLatin(word), audio: clipOf(data, latin, audio) });
+    if (!rows.has(key)) rows.set(key, { latin, script, english, urdu: urduForWord(data.urdu, latin, pos, gloss)[0]?.[0] ?? "", tamil: word, sound: tamilInLatin(word), audio });
   }
   return [...rows.values()].sort((a, b) => plainLatin(a.latin).localeCompare(plainLatin(b.latin), "en") || a.latin.localeCompare(b.latin, "en"));
 }
 
 /** The words DravLex counts as one origin. A headword that is no longer in the dictionary stops the build. */
-export function relatedRows(data: Pick<TranslatorData, "entries" | "urdu" | "voices">, tamil: TamilData): TamilRow[] {
+export function relatedRows(data: Pick<TranslatorData, "entries" | "urdu">, tamil: TamilData): TamilRow[] {
   return tamil.related.map(([latin, word, english]) => {
     const entry = data.entries.find((item) => item[0] === latin && item[3].split(/[;,]/).some((sense) => sense.trim() === english));
     if (!entry) throw new Error(`Not in the dictionary: ${latin}, ${english}`);
-    return { latin, script: entry[1], english, urdu: urduForWord(data.urdu, latin, entry[2], english)[0]?.[0] ?? "", tamil: word, sound: tamilInLatin(word), audio: clipOf(data, latin, entry[6]) };
+    return { latin, script: entry[1], english, urdu: urduForWord(data.urdu, latin, entry[2], english)[0]?.[0] ?? "", tamil: word, sound: tamilInLatin(word), audio: entry[6] };
   });
 }
