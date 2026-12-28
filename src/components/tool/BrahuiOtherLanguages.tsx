@@ -38,8 +38,8 @@ export default function BrahuiOtherLanguages({ matches }: { matches: Match[] }) 
   ].filter((group) => group.rows.length);
 
   return (
-    <section aria-label="In other languages">
-      <h2 className="text-base font-semibold text-[var(--ink-900)]">“{result.meaning}” in other languages</h2>
+    <details className="border-t border-[var(--outline-soft)]">
+      <summary className="flex min-h-12 cursor-pointer items-center text-base font-semibold text-[var(--ink-900)]">“{result.meaning}” in other languages</summary>
       <div className="mt-3 grid gap-x-8 gap-y-5 sm:grid-cols-2">
         {groups.map((group) => (
           <div key={group.title}>
@@ -67,6 +67,6 @@ export default function BrahuiOtherLanguages({ matches }: { matches: Match[] }) 
         <a href="https://github.com/lexibank/northeuralex" className="underline underline-offset-2">NorthEuraLex</a> (Dellert et al., 2020) and{" "}
         <a href="https://github.com/lexibank/dravlex" className="underline underline-offset-2">DravLex</a> (Kolipakam et al., 2018), both CC BY 4.0.
       </p>
-    </section>
+    </details>
   );
 }

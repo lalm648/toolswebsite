@@ -252,14 +252,6 @@ const categoryStepNames: Partial<Record<ToolCategorySlug, [string, string, strin
 };
 
 export function getToolSteps(tool: ToolDefinition) {
-  if (tool.slug === "brahui-translator") {
-    return [
-      { name: "Choose a direction", text: "Pick English to Brahui, Urdu to Brahui, or Brahui to English and Urdu." },
-      { name: "Type a word or short sentence", text: "Brahui can be typed in Latin letters or in Urdu script, and plain spelling such as 'khal' for 'xal' is understood." },
-      { name: "Compare, listen, and copy", text: "Read the meaning of each match, play the recording, choose another word where several fit, and copy the result." },
-    ];
-  }
-
   const names = categoryStepNames[tool.category];
 
   return categorySteps[tool.category].map((text, index) => ({
@@ -278,14 +270,6 @@ export function getToolTips(tool: ToolDefinition) {
   // The generic tips are written for a file-in, file-out utility. A dictionary has
   // no input file, no output size and nothing to publish, so the fallbacks below
   // would have printed three sentences of nonsense on the page.
-  if (tool.slug === "brahui-translator") {
-    return [
-      "Translate one word at a time when it matters. Single words are far more reliable than sentences.",
-      "Read the published sentences under the result: they show how Brahui really orders its words and adds its endings.",
-      "Where a word is marked as borrowed, look for another match beside it. Brahui's own word is listed first when there is one.",
-    ];
-  }
-
   if (tool.category === "dictionary") {
     return [
       "Search with plain ASCII if the diacritics are awkward to type — 'tuus' finds 'tús'.",

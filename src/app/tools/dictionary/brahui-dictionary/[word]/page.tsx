@@ -165,7 +165,8 @@ export default async function BrahuiWordPage({ params }: Props) {
             </ul>
             <p className="mt-5 text-base leading-7 text-[var(--muted-foreground)]">
               Search every word in the <Link href={HOME} className={link}>Brahui dictionary</Link>, or write a sentence in the{" "}
-              <Link href="/tools/dictionary/brahui-translator" className={link}>Brahui translator</Link>.
+              <Link href="/tools/dictionary/brahui-translator" className={link}>Brahui translator</Link>. Greetings and numbers are on the{" "}
+              <Link href="/tools/dictionary/brahui-phrases" className={link}>Brahui phrases</Link> page.
             </p>
           </section>
 

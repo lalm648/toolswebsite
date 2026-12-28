@@ -122,7 +122,10 @@ The owner asked for the first two on 24 December. Both are built.
   - Numbers as figures or words, and "twenty-first", "fortieth" (`src/lib/tools/brahui-numbers.ts`). An ordinal made by the rule says so.
   - *Asiŧ, iraŧ, musiŧ* when no thing follows the number: *oftián asiŧ bas*.
   - This fills particular holes. It does not widen general coverage: of 1,597 sentences from the texts, 994 come out whole, 993 before.
-- [x] **The website's translator page** has the studio page's layout since 28 December 2026, in the site's own colours (`src/components/tool/BrahuiTranslatorTool.tsx`).
+- [x] **The website's translator page is an app** (the owner, 28 December 2026: it read like "a long book"). `src/components/tool/BrahuiTranslatorTool.tsx`: Translate, Phrases and Saved, a row of Brahui letters, recent translations, and a link to a translation. Saved ones stay in the browser (`src/lib/tools/brahui-kept.ts`), and the text of a shared link stands after the `#`, so no server sees it.
+  - The long lists went to pages of their own, for searches with their own purpose: `/tools/dictionary/brahui-phrases` (phrases, numbers, first words) and `/tools/dictionary/urdu-to-brahui` (in Urdu). `src/lib/data/brahui-topics.ts` has the phrases by subject and the links between the pages; `BrahuiPage.tsx` the frame and structured data.
+  - The Urdu prose on the Urdu page is an AI's. **The owner has not read it.**
+  - No search volumes were found for any Brahui query. The subjects were chosen from what rival pages offer and what their readers ask for, not from numbers. Search Console is the place to look once the pages have been seen.
 
 ## Waiting for the owner
 

@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import BrahuiOtherLanguages from "@/components/tool/BrahuiOtherLanguages";
 import { Button } from "@/components/ui/button";
+import type { PhraseGroup } from "@/lib/data/brahui-topics";
 import { sentenceLines } from "@/lib/tools/brahui-sentences";
+import { addSaved, readShared, sharedLink, type Kept } from "@/lib/tools/brahui-kept";
 import {
   createTranslator,
   isArabicScript,
@@ -14,11 +16,13 @@ import {
 
 const WORDS_URL = "/tools/dictionary/brahui-translator/words.json";
 
-const directions: Array<{ id: Direction; name: string; into: string; placeholder: string; examples: string[] }> = [
-  { id: "en", name: "English", into: "Brahui", placeholder: "Type a word or a sentence", examples: ["where is your house", "who did you come with", "I was not ill"] },
-  { id: "ur", name: "Urdu", into: "Brahui", placeholder: "اردو لفظ یا جملہ لکھیں", examples: ["آپ کا نام کیا ہے", "میں گھر جا رہا ہوں", "ان کے لیے"] },
-  { id: "brh", name: "Brahui", into: "Urdu and English", placeholder: "Brahui, in Latin or Urdu letters", examples: ["kaná ílum", "ná pin ant e", "نا ارا اراڑیک اے"] },
+const directions: Array<{ id: Direction; name: string; placeholder: string; examples: string[] }> = [
+  { id: "en", name: "English", placeholder: "Type in English", examples: ["where is your house", "how are you", "I was not ill"] },
+  { id: "ur", name: "Urdu", placeholder: "اردو میں لکھیں", examples: ["آپ کا نام کیا ہے", "میں گھر جا رہا ہوں", "ان کے لیے"] },
+  { id: "brh", name: "Brahui", placeholder: "Type in Brahui", examples: ["kaná ílum", "ná pin ant e", "نا ارا اراڑیک اے"] },
 ];
+/* Letters that English and Urdu keyboards lack. */
+const LETTERS = { latin: [..."áíúŧđŕģļşźń"], script: [..."ڷٹڈڑغخگچپژںے"] };
 
 const ICONS = {
   swap: "M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4",
@@ -26,12 +30,20 @@ const ICONS = {
   copy: "M9 9h11v11H9zM5 15H4V4h11v1",
   done: "m5 13 4 4L19 7",
   play: "M4 10v4h4l5 4V6l-5 4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11",
+  star: "m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z",
+  share: "M12 15V4m-4 4 4-4 4 4M5 13v6h14v-6",
+  keys: "M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8",
+  text: "M5 6h14M12 6v13M9 19h6",
+  book: "M5 4h13v16H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11",
 };
-const Icon = ({ name }: { name: keyof typeof ICONS }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 shrink-0 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]"><path d={ICONS[name]} /></svg>
+const Icon = ({ name, filled = false }: { name: keyof typeof ICONS; filled?: boolean }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className={`size-5 shrink-0 stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round] ${filled ? "fill-current" : "fill-none"}`}><path d={ICONS[name]} /></svg>
 );
 const FOCUS = "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring-soft)]";
-const ICON_BUTTON = `inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--muted-foreground)] transition-colors hover:text-[var(--accent-700)] disabled:opacity-40 disabled:hover:text-[var(--muted-foreground)] ${FOCUS}`;
+const ICON_BUTTON = `inline-flex size-11 shrink-0 items-center justify-center rounded-full text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent-50)] hover:text-[var(--accent-700)] disabled:opacity-40 ${FOCUS}`;
+const PILL = `inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-base font-semibold text-[var(--muted-foreground)] transition-colors hover:text-[var(--ink-900)] aria-pressed:bg-[var(--accent-50)] aria-pressed:text-[var(--accent-700)] ${FOCUS}`;
+const CHIP = `min-h-11 rounded-full border border-[var(--outline-soft)] bg-[var(--surface-card)] px-4 text-base text-[var(--ink-900)] transition-colors hover:border-[var(--accent-500)] hover:text-[var(--accent-700)] aria-pressed:border-[var(--accent-500)] aria-pressed:bg-[var(--accent-50)] aria-pressed:text-[var(--accent-700)] ${FOCUS}`;
+const CARD = "rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)]";
 
 /** One line of the answer, large, with its own copy button. */
 function Line({ text, lang, small = false }: { text: string; lang: string; small?: boolean }) {
@@ -53,18 +65,44 @@ function Line({ text, lang, small = false }: { text: string; lang: string; small
   );
 }
 
-type Load = { state: "loading" } | { state: "failed" } | { state: "ready"; translate: ReturnType<typeof createTranslator> };
+/* Saved and recent translations live in this browser only. */
+const KEPT = "webutilia-brahui";
+const listeners = new Set<() => void>();
+let inMemory = "";
+const readKept = () => { try { return localStorage.getItem(KEPT) ?? inMemory; } catch { return inMemory; } };
+const writeKept = (list: Kept[]) => {
+  inMemory = JSON.stringify(list);
+  try { localStorage.setItem(KEPT, inMemory); } catch { /* A private window: kept until the page closes. */ }
+  listeners.forEach((tell) => tell());
+};
+const subscribe = (tell: () => void) => {
+  listeners.add(tell);
+  window.addEventListener("storage", tell);
+  return () => { listeners.delete(tell); window.removeEventListener("storage", tell); };
+};
+const parseKept = (value: string): Kept[] => { try { const list = JSON.parse(value || "[]"); return Array.isArray(list) ? list : []; } catch { return []; } };
 
-export default function BrahuiTranslatorTool() {
-  const [direction, setDirection] = useState<Direction>("en");
+type Load = { state: "loading" } | { state: "failed" } | { state: "ready"; translate: ReturnType<typeof createTranslator> };
+type View = "translate" | "phrases" | "saved";
+
+export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: { heading: ReactNode; from?: Direction; phrases: PhraseGroup[] }) {
+  const [view, setView] = useState<View>("translate");
+  const [direction, setDirection] = useState<Direction>(from);
   const [text, setText] = useState("");
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [chosen, setChosen] = useState<Record<string, number>>({});
+  const [opened, setOpened] = useState<number | null>(null);
+  const [letters, setLetters] = useState(false);
+  const [group, setGroup] = useState(0);
+  const [shared, setShared] = useState(false);
   const [soundError, setSoundError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const audio = useRef<HTMLAudioElement | null>(null);
+  const field = useRef<HTMLTextAreaElement | null>(null);
   const fieldId = useId();
   const current = directions.find((item) => item.id === direction)!;
+  const keptText = useSyncExternalStore(subscribe, readKept, () => "");
+  const kept = useMemo(() => parseKept(keptText), [keptText]);
 
   useEffect(() => {
     const stop = new AbortController();
@@ -73,7 +111,12 @@ export default function BrahuiTranslatorTool() {
         if (!response.ok) throw new Error(String(response.status));
         return response.json() as Promise<TranslatorData>;
       })
-      .then((data) => setLoad({ state: "ready", translate: createTranslator(data) }))
+      .then((data) => {
+        setLoad({ state: "ready", translate: createTranslator(data) });
+        const link = readShared(window.location.hash);
+        // Someone who began typing before the words arrived keeps what they typed.
+        if (link && !field.current?.value) { setDirection(link.from); setText(link.text); }
+      })
       .catch(() => {
         if (!stop.signal.aborted) setLoad({ state: "failed" });
       });
@@ -87,9 +130,16 @@ export default function BrahuiTranslatorTool() {
     [load, text, direction],
   );
 
+  const show = (value: string, language: Direction) => {
+    setText(value);
+    setDirection(language);
+    setChosen({});
+    setOpened(null);
+  };
   const type = useCallback((value: string) => {
     setText(value);
     setChosen({});
+    setOpened(null);
     /* Urdu typed into the English box can only be Urdu, and the reverse. Brahui is
        written in both scripts, so that box is left alone. */
     setDirection((now) => {
@@ -98,6 +148,14 @@ export default function BrahuiTranslatorTool() {
       return now;
     });
   }, []);
+  const insert = (letter: string) => {
+    const box = field.current;
+    const [start, end] = [box?.selectionStart ?? text.length, box?.selectionEnd ?? text.length];
+    const next = text.slice(0, start) + letter + text.slice(end);
+    if (next.length > 400) return;
+    type(next);
+    requestAnimationFrame(() => { box?.focus(); box?.setSelectionRange(start + letter.length, start + letter.length); });
+  };
 
   const play = (key: string) => {
     audio.current?.pause();
@@ -114,180 +172,297 @@ export default function BrahuiTranslatorTool() {
   // Brahui typed under "Urdu to Brahui" is read as Brahui.
   const toBrahui = (result?.read ?? direction) !== "brh";
   const several = (result?.words.length ?? 0) > 1;
-  const long = (result?.words.length ?? 0) > 12;
 
   const lines = result ? sentenceLines(result, picks, toBrahui) : [];
   const complete = lines.filter((item) => item.latin);
   /* What the box would hold the other way round. A word-by-word reading is no sentence to turn. */
-  const turned = lines.length && lines.every((item) => item.script && (toBrahui || !item.byWord || several === false)) ? lines.map((item) => item.script).join(" ").slice(0, 400) : "";
-  const turn = () => { setDirection(toBrahui ? "brh" : "ur"); setText(turned); setChosen({}); };
+  const turned = lines.length && lines.every((item) => item.script && (toBrahui || !item.byWord || !several)) ? lines.map((item) => item.script).join(" ").slice(0, 400) : "";
+  const turn = () => show(turned, toBrahui ? "brh" : turned ? "ur" : from === "brh" ? "en" : from);
   const hasForm = several && found.some((pick) => pick.verb === "attested");
   const hasRule = several && toBrahui && found.some((pick) => pick.verb === "rule");
   const plainVerbs = several && toBrahui ? [...new Set(found.filter((pick) => pick.verb === "dictionary").map((pick) => pick.latin))] : [];
 
+  /* What would be kept: only a text that came out whole. */
+  const now = useMemo<Kept | null>(() => {
+    if (!result || !lines.length || lines.some((item) => !item.latin)) return null;
+    return { text: text.trim(), from: direction, latin: lines.map((item) => item.latin).join(" "), script: lines.map((item) => item.script).join(" ").trim(), star: false };
+    // `lines` is made anew on every render from these three.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result, chosen, text, direction]);
+  const same = (item: Kept) => item.text === now?.text && item.from === now?.from;
+  const starred = kept.some((item) => item.star && same(item));
+
+  /* Recent: what stood still for two seconds, so half-typed words are not kept. */
+  useEffect(() => {
+    if (!now) return;
+    const wait = setTimeout(() => writeKept(addSaved(parseKept(readKept()), now)), 2000);
+    return () => clearTimeout(wait);
+  }, [now]);
+
+  const star = (item: Kept) => writeKept(addSaved(parseKept(readKept()), item, true));
+  const share = async () => {
+    const url = sharedLink(window.location.href, { from: direction, text: text.trim() });
+    try {
+      if (navigator.share) await navigator.share({ title: "Brahui translation", url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setShared(true);
+        setTimeout(() => setShared(false), 2000);
+      }
+    } catch { /* Closed without sharing. */ }
+  };
+
+  const oneSound = !several ? found[0]?.audio : "";
+  const openWord = opened === null ? undefined : result?.words[opened];
+  const recent = kept.filter((item) => !item.star).slice(0, 4);
+  const views: Array<[View, string, keyof typeof ICONS]> = [["translate", "Translate", "text"], ["phrases", "Phrases", "book"], ["saved", "Saved", "star"]];
+
   return (
-    <div className="space-y-6">
-      <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)] shadow-[var(--shadow-soft)]">
-        <div className="grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-2 border-b border-[var(--outline-soft)] p-2 md:grid-cols-[minmax(0,1fr)_2.75rem_minmax(0,1fr)] md:px-4 md:py-3">
-          <div role="group" aria-label="Translate from" className="flex gap-1">
-            {directions.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={item.id === direction}
-                onClick={() => { setDirection(item.id); setText(""); setChosen({}); }}
-                className={`min-h-11 rounded-[var(--radius-sm)] border-b-2 border-transparent px-3 text-base font-semibold text-[var(--muted-foreground)] transition-colors hover:text-[var(--ink-900)] sm:px-4 aria-pressed:border-[var(--accent-500)] aria-pressed:bg-[var(--accent-50)] aria-pressed:text-[var(--accent-700)] ${FOCUS}`}
-              >
-                {item.name}
-              </button>
-            ))}
-          </div>
-          <button type="button" onClick={turn} disabled={!turned} aria-label="Turn the translation round" title="Turn the translation round" className={`${ICON_BUTTON} border border-[var(--outline-soft)]`}><Icon name="swap" /></button>
-          <p className="hidden pl-3 text-base font-semibold text-[var(--ink-900)] md:block">{toBrahui ? "Brahui" : "Urdu and English"}</p>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <div>{heading}</div>
+        <div role="group" aria-label="Translator" className="flex w-full gap-1 rounded-full border border-[var(--outline-soft)] bg-[var(--surface-card)] p-1 sm:w-auto">
+          {views.map(([id, name, icon]) => (
+            <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)} className={`${PILL} min-w-0 flex-1 px-2 sm:flex-none sm:px-5`}><span className="hidden sm:block"><Icon name={icon} /></span>{name}</button>
+          ))}
         </div>
-
-        <div className="grid md:grid-cols-2">
-          <div className="flex flex-col md:min-h-72">
-            <label htmlFor={fieldId} className="sr-only">{current.name} text</label>
-            <textarea
-              id={fieldId}
-              value={text}
-              maxLength={400}
-              spellCheck={false}
-              dir={text ? (isArabicScript(text) ? "rtl" : "ltr") : direction === "ur" ? "rtl" : "ltr"}
-              lang={direction}
-              placeholder={current.placeholder}
-              onChange={(event) => type(event.target.value)}
-              className={`min-h-32 w-full flex-1 resize-none border-0 bg-transparent px-4 pb-1 pt-4 text-[var(--ink-900)] placeholder:text-[var(--muted-foreground)] [outline-offset:-3px]!  md:px-6 md:pt-5 ${isArabicScript(text) || (!text && direction === "ur") ? "text-2xl leading-[2]" : "text-2xl leading-9"}`}
-            />
-            <div className="flex min-h-12 items-center justify-between pb-1 pl-4 pr-2 text-sm tabular-nums text-[var(--muted-foreground)] md:pl-6">
-              <span>{text.length} of 400 letters</span>
-              {text ? <button type="button" onClick={() => type("")} aria-label="Clear the text" title="Clear the text" className={ICON_BUTTON}><Icon name="clear" /></button> : null}
-            </div>
-          </div>
-
-          <div className="min-h-44 border-t border-[var(--outline-soft)] bg-[var(--surface-panel)] py-4 pl-4 pr-2 md:border-l md:border-t-0 md:pl-6 md:pr-3">
-            <h2 className="sr-only">{toBrahui ? "Brahui" : "Urdu and English"}</h2>
-            <div aria-live="polite">
-              {load.state === "failed" ? (
-                <div className="space-y-3 text-base text-[var(--ink-900)]">
-                  <p>The word list did not load. Check your connection and try again.</p>
-                  <Button type="button" size="sm" variant="secondary" onClick={() => { setLoad({ state: "loading" }); setAttempt((n) => n + 1); }}>Try again</Button>
-                </div>
-              ) : !text.trim() ? (
-                <>
-                  <p className="text-base leading-7 text-[var(--muted-foreground)]">The translation appears here as you type. Or try one:</p>
-                  <div className="mt-3 flex flex-col items-start gap-2">
-                    {current.examples.map((example) => (
-                      <button
-                        key={example}
-                        type="button"
-                        dir="auto"
-                        onClick={() => { setText(example); setChosen({}); }}
-                        className={`min-h-11 rounded-[var(--radius-sm)] border border-[var(--outline-soft)] bg-[var(--surface-card)] px-4 text-base text-[var(--ink-900)] transition-colors hover:border-[var(--accent-500)] hover:text-[var(--accent-700)] ${FOCUS}`}
-                      >
-                        {example}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              ) : !result ? (
-                <p className="text-base text-[var(--muted-foreground)]">Loading the word list…</p>
-              ) : (
-                <div className="space-y-4">
-                  {result.read ? <p className="inline-block rounded-[var(--radius-sm)] bg-[var(--accent-50)] px-3 py-1.5 text-sm font-medium text-[var(--accent-700)]">This is Brahui, so here it is in Urdu and English</p> : null}
-                  {!found.length ? (
-                    <p className="text-base leading-7 text-[var(--ink-900)]">No match yet. Try a simpler word, or its singular form.</p>
-                  ) : lines.map((item, index) => (
-                    <div key={index} className={index ? "border-t border-[var(--outline-soft)] pt-4" : ""}>
-                      {item.latin ? (
-                        <>
-                          {item.script ? <Line text={item.script} lang={toBrahui ? "brh" : "ur"} /> : null}
-                          <Line text={item.latin} lang={toBrahui ? "brh" : "en"} />
-                          {!toBrahui && item.byWord && several ? <p className="mt-2 inline-block rounded-[var(--radius-sm)] bg-[var(--warning-surface)] px-3 py-1.5 text-sm font-medium text-[var(--warning-foreground)]">Word by word, not a whole sentence yet</p> : null}
-                          {item.other ? (
-                            <div className="mt-3 border-l-[3px] border-[var(--outline-soft)] pl-4">
-                              <p className="text-sm text-[var(--muted-foreground)]">{item.other.note}</p>
-                              <Line small text={`${item.other.script}${item.mark === "?" ? "؟" : item.mark ? "۔" : ""}`} lang="brh" />
-                              <Line small text={`${item.other.latin}${item.mark}`} lang="brh" />
-                            </div>
-                          ) : null}
-                        </>
-                      ) : (
-                        <p className="text-base leading-7 text-[var(--ink-900)]">{lines.length > 1 ? `Sentence ${index + 1}: n` : "N"}o whole translation, because only {item.known} of {item.words} words are known.</p>
-                      )}
-                    </div>
-                  ))}
-                  {result.missing.length ? (
-                    <p className="flex flex-wrap items-center gap-2 text-sm text-[var(--muted-foreground)]">
-                      Not in the dictionary:
-                      {result.missing.map((word) => <b key={word} dir="auto" className="rounded-lg border border-dashed border-[var(--outline-strong)] px-2.5 py-0.5 text-base font-medium text-[var(--ink-900)]">{word}</b>)}
-                    </p>
-                  ) : null}
-                </div>
-              )}
-              {soundError ? <p className="mt-2 text-sm text-[var(--ink-900)]">That recording did not play. Check your connection and try again.</p> : null}
-            </div>
-          </div>
-        </div>
-
-        {several && complete.length ? (
-          <p className="border-t border-[var(--outline-soft)] px-4 py-3 text-sm leading-6 text-[var(--muted-foreground)] md:px-6">
-            {toBrahui
-              ? `${hasForm ? "Verb forms come from Brahui texts and a Brahui speaker. " : ""}${hasRule ? "Some verb forms are made with Brahui’s regular endings, because we have not found them in a text yet; the words below say which. " : ""}${plainVerbs.length ? `${plainVerbs.join(" and ")} ${plainVerbs.length > 1 ? "are" : "is"} in the dictionary form, because the form needed here is not known yet. ` : ""}Ask a speaker before you rely on a sentence.`
-              : lines.some((item) => item.byWord) ? "This is word by word. Word order is not changed." : "Put together from the words and checked by turning it back into Brahui. Ask a speaker before you rely on it."}
-          </p>
-        ) : null}
       </div>
 
-      {result && found.length ? (
-        <section aria-labelledby={`${fieldId}-words`}>
-          <h2 id={`${fieldId}-words`} className="mb-3 text-lg font-bold text-[var(--ink-900)]">{several ? "Word by word" : "Meanings"}</h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {result.words.flatMap((word, index) => {
-              const shown = word.matches.slice(0, several ? 4 : 6);
-              const at = several ? chosen[index] ?? 0 : -1;
-              // One word asked for shows every meaning as a card; in a sentence each word is a card.
-              return (several ? shown.slice(at, at + 1) : shown).map((match, option) => (
-                <li key={`${index}-${match.id}-${match.latin}-${option}`} className="flex min-w-0 flex-col gap-1 rounded-[var(--radius-md)] border border-[var(--outline-soft)] bg-[var(--surface-card)] p-4">
-                  {several && toBrahui ? <p dir="auto" className="text-left text-sm text-[var(--muted-foreground)]">{word.source}</p> : null}
-                  <Word match={match} play={play} />
-                  {several && !long && shown.length > 1 ? (
-                    <details className="mt-auto text-sm">
-                      <summary className={`flex min-h-11 cursor-pointer items-center font-semibold text-[var(--accent-700)] ${FOCUS}`}>{shown.length - 1} other {shown.length > 2 ? "meanings or words" : "meaning or word"}</summary>
-                      <ul>
-                        {shown.map((other, choice) => choice === at ? null : (
-                          <li key={`${other.id}-${other.latin}-${choice}`} className="flex items-start gap-2 border-t border-[var(--outline-soft)] py-3">
-                            <div className="min-w-0 flex-1"><Word match={other} play={play} /></div>
-                            <Button type="button" size="sm" variant="secondary" onClick={() => setChosen((now) => ({ ...now, [index]: choice }))} aria-label={`Use ${other.latin} for ${word.source}`}>Use</Button>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  ) : null}
-                </li>
-              ));
-            })}
-          </ul>
-          {result.words.length === 1 ? <div className="mt-6"><BrahuiOtherLanguages matches={result.words[0].matches} /></div> : null}
-        </section>
+      {view === "translate" ? (
+        <>
+          <div className={`${CARD} overflow-hidden shadow-[var(--shadow-lift)]`}>
+            <div className="grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-1 border-b border-[var(--outline-soft)] px-2 py-1.5 md:grid-cols-[minmax(0,1fr)_2.75rem_minmax(0,1fr)] md:px-3">
+              <div role="group" aria-label="Translate from" className="flex">
+                {directions.map((item) => (
+                  <button key={item.id} type="button" aria-pressed={item.id === direction} onClick={() => { show(item.id === direction ? text : "", item.id); field.current?.focus(); }} className={`${PILL} px-3 sm:px-4`}>{item.name}</button>
+                ))}
+              </div>
+              <button type="button" onClick={turn} aria-label="Swap languages" title="Swap languages" className={ICON_BUTTON}><Icon name="swap" /></button>
+              <p className="hidden pl-4 text-base font-semibold text-[var(--accent-700)] md:block">{toBrahui ? "Brahui" : "Urdu and English"}</p>
+            </div>
+
+            <div className="grid md:min-h-[clamp(17rem,calc(100svh-25rem),27rem)] md:grid-cols-2">
+              <div className="flex min-w-0 flex-col">
+                <label htmlFor={fieldId} className="sr-only">{current.name} text</label>
+                <textarea
+                  id={fieldId}
+                  ref={field}
+                  value={text}
+                  maxLength={400}
+                  spellCheck={false}
+                  dir={text ? (isArabicScript(text) ? "rtl" : "ltr") : direction === "ur" ? "rtl" : "ltr"}
+                  lang={direction}
+                  placeholder={current.placeholder}
+                  onChange={(event) => type(event.target.value)}
+                  className={`min-h-32 w-full flex-1 resize-none border-0 bg-transparent px-4 pb-1 pt-4 text-[var(--ink-900)] placeholder:text-[var(--muted-foreground)] [outline-offset:-3px]! md:px-6 md:pt-5 ${isArabicScript(text) || (!text && direction === "ur") ? "text-2xl leading-[2]" : "text-2xl leading-9"}`}
+                />
+                {text ? null : (
+                  <div role="group" aria-label="Try one" className="flex flex-wrap gap-2 px-4 pb-2 md:px-6">
+                    {current.examples.map((example) => <button key={example} type="button" dir="auto" onClick={() => show(example, direction)} className={CHIP}>{example}</button>)}
+                  </div>
+                )}
+                {letters ? (
+                  <div role="group" aria-label="Brahui letters" className="flex flex-wrap gap-1.5 border-t border-[var(--outline-soft)] px-3 py-2 md:px-5">
+                    {[...LETTERS.latin, ...LETTERS.script].map((letter) => (
+                      <button key={letter} type="button" onClick={() => insert(letter)} className={`size-11 rounded-[var(--radius-sm)] border border-[var(--outline-soft)] bg-[var(--surface-panel)] text-xl text-[var(--ink-900)] hover:border-[var(--accent-500)] ${FOCUS}`}>{letter}</button>
+                    ))}
+                  </div>
+                ) : null}
+                <div className="flex min-h-12 items-center gap-1 px-2 pb-1 text-sm tabular-nums text-[var(--muted-foreground)] md:px-4">
+                  <button type="button" aria-pressed={letters} onClick={() => setLetters(!letters)} className={`${PILL} px-3 text-sm`}><Icon name="keys" />Brahui letters</button>
+                  <span className="ml-auto pr-2"><span className="sr-only">Letters used: </span>{text.length} / 400</span>
+                  {text ? <button type="button" onClick={() => { type(""); field.current?.focus(); }} aria-label="Clear the text" title="Clear the text" className={ICON_BUTTON}><Icon name="clear" /></button> : null}
+                </div>
+              </div>
+
+              <div className="flex min-h-40 min-w-0 flex-col border-t border-[var(--outline-soft)] bg-[var(--surface-panel)] md:border-l md:border-t-0">
+                <h2 className="sr-only">{toBrahui ? "Brahui" : "Urdu and English"}</h2>
+                <div aria-live="polite" className="flex-1 py-4 pl-4 pr-2 md:pl-6 md:pr-3 md:pt-5">
+                  {load.state === "failed" ? (
+                    <div className="space-y-3 text-base text-[var(--ink-900)]">
+                      <p>The word list did not load. Check your connection and try again.</p>
+                      <Button type="button" size="sm" variant="secondary" onClick={() => { setLoad({ state: "loading" }); setAttempt((n) => n + 1); }}>Try again</Button>
+                    </div>
+                  ) : !text.trim() ? (
+                    <p className="text-2xl leading-9 text-[var(--muted-foreground)]">Translation</p>
+                  ) : !result ? (
+                    <p className="text-base text-[var(--muted-foreground)]">Loading the word list…</p>
+                  ) : (
+                    <div className="space-y-4">
+                      {result.read ? <p className="inline-block rounded-[var(--radius-sm)] bg-[var(--accent-50)] px-3 py-1.5 text-sm font-medium text-[var(--accent-700)]">This is Brahui, so here it is in Urdu and English</p> : null}
+                      {!found.length ? (
+                        <p className="text-base leading-7 text-[var(--ink-900)]">No match yet. Try a simpler word, or its singular form.</p>
+                      ) : lines.map((item, index) => (
+                        <div key={index} className={index ? "border-t border-[var(--outline-soft)] pt-4" : ""}>
+                          {item.latin ? (
+                            <>
+                              {item.script ? <Line text={item.script} lang={toBrahui ? "brh" : "ur"} /> : null}
+                              <Line text={item.latin} lang={toBrahui ? "brh" : "en"} />
+                              {!toBrahui && item.byWord && several ? <p className="mt-2 inline-block rounded-[var(--radius-sm)] bg-[var(--warning-surface)] px-3 py-1.5 text-sm font-medium text-[var(--warning-foreground)]">Word by word, not a whole sentence yet</p> : null}
+                              {item.other ? (
+                                <div className="mt-3 border-l-[3px] border-[var(--outline-soft)] pl-4">
+                                  <p className="text-sm text-[var(--muted-foreground)]">{item.other.note}</p>
+                                  <Line small text={`${item.other.script}${item.mark === "?" ? "؟" : item.mark ? "۔" : ""}`} lang="brh" />
+                                  <Line small text={`${item.other.latin}${item.mark}`} lang="brh" />
+                                </div>
+                              ) : null}
+                            </>
+                          ) : (
+                            <p className="text-base leading-7 text-[var(--ink-900)]">{lines.length > 1 ? `Sentence ${index + 1}: n` : "N"}o whole translation, because only {item.known} of {item.words} words are known.</p>
+                          )}
+                        </div>
+                      ))}
+                      {result.missing.length ? (
+                        <p className="flex flex-wrap items-center gap-2 text-sm text-[var(--muted-foreground)]">
+                          Not in the dictionary:
+                          {result.missing.map((word) => <b key={word} dir="auto" className="rounded-lg border border-dashed border-[var(--outline-strong)] px-2.5 py-0.5 text-base font-medium text-[var(--ink-900)]">{word}</b>)}
+                        </p>
+                      ) : null}
+                    </div>
+                  )}
+                  {soundError ? <p className="mt-2 text-sm text-[var(--ink-900)]">That recording did not play. Check your connection and try again.</p> : null}
+                </div>
+                {now ? (
+                  <div className="flex min-h-12 items-center gap-1 px-2 pb-1 md:px-4">
+                    {oneSound ? <button type="button" onClick={() => play(oneSound)} aria-label="Listen" title="Listen" className={ICON_BUTTON}><Icon name="play" /></button> : null}
+                    <span role="status" className="ml-auto text-sm text-[var(--accent-700)]">{shared ? "Link copied" : ""}</span>
+                    <button type="button" aria-pressed={starred} onClick={() => star(now)} aria-label="Save this translation" title="Save this translation" className={`${ICON_BUTTON} aria-pressed:text-[var(--accent-700)]`}><Icon name="star" filled={starred} /></button>
+                    <button type="button" onClick={share} aria-label="Share this translation" title="Share this translation" className={ICON_BUTTON}><Icon name="share" /></button>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            {several && complete.length ? (
+              <p className="border-t border-[var(--outline-soft)] px-4 py-2.5 text-sm leading-6 text-[var(--muted-foreground)] md:px-6">
+                {toBrahui
+                  ? `${hasForm ? "Verb forms come from Brahui texts and a Brahui speaker. " : ""}${hasRule ? "Some verb forms are made with Brahui’s regular endings, because we have not found them in a text yet; the words below say which. " : ""}${plainVerbs.length ? `${plainVerbs.join(" and ")} ${plainVerbs.length > 1 ? "are" : "is"} in the dictionary form, because the form needed here is not known yet. ` : ""}Ask a speaker before you rely on a sentence.`
+                  : lines.some((item) => item.byWord) ? "This is word by word. Word order is not changed." : "Put together from the words and checked by turning it back into Brahui. Ask a speaker before you rely on it."}
+              </p>
+            ) : null}
+          </div>
+
+          {!text && recent.length ? (
+            <section aria-label="Recent translations" className={`${CARD} px-4 py-2 md:px-6`}>
+              <h2 className="pt-2 text-sm font-semibold text-[var(--muted-foreground)]">Recent, on this device only</h2>
+              <KeptList items={recent} open={(item) => show(item.text, item.from)} star={star} />
+            </section>
+          ) : null}
+
+          {result && found.length ? (
+            several ? (
+              <section aria-labelledby={`${fieldId}-words`} className={`${CARD} p-4 md:px-6`}>
+                <h2 id={`${fieldId}-words`} className="text-base font-semibold text-[var(--ink-900)]">Word by word</h2>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {result.words.map((word, index) => picks[index] ? (
+                    <button key={index} type="button" aria-expanded={opened === index} aria-pressed={opened === index} onClick={() => setOpened(opened === index ? null : index)} className={`${CHIP} rounded-[var(--radius-sm)] px-3 py-1.5 text-left`}>
+                      <span dir="auto" className="block text-sm text-[var(--muted-foreground)]">{toBrahui ? word.source : picks[index]!.english.split(/[;,]/)[0]}</span>
+                      <b lang="brh" className="block font-semibold">{picks[index]!.latin}</b>
+                    </button>
+                  ) : null)}
+                </div>
+                {openWord && picks[opened!] ? (
+                  <div className="mt-3 grid gap-4 border-t border-[var(--outline-soft)] pt-4 md:grid-cols-2 md:gap-8">
+                    <div><Word match={picks[opened!]!} play={play} /></div>
+                    {openWord.matches.length > 1 ? (
+                      <div>
+                        <h3 className="text-sm font-semibold text-[var(--muted-foreground)]">Other meanings or words</h3>
+                        <ul className="divide-y divide-[var(--outline-soft)]">
+                          {openWord.matches.slice(0, 4).map((other, choice) => choice === (chosen[opened!] ?? 0) ? null : (
+                            <li key={`${other.id}-${other.latin}-${choice}`} className="flex items-start gap-2 py-3">
+                              <div className="min-w-0 flex-1"><Word match={other} play={play} /></div>
+                              <Button type="button" size="sm" variant="secondary" onClick={() => setChosen((picked) => ({ ...picked, [opened!]: choice }))} aria-label={`Use ${other.latin} for ${openWord.source}`}>Use</Button>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : <p className="mt-3 text-sm text-[var(--muted-foreground)]">Choose a word to hear it, or to pick another meaning.</p>}
+              </section>
+            ) : (
+              <section aria-labelledby={`${fieldId}-words`} className={`${CARD} p-4 md:px-6`}>
+                <h2 id={`${fieldId}-words`} className="text-base font-semibold text-[var(--ink-900)]">Meanings</h2>
+                <ul className="grid gap-x-8 md:grid-cols-2">
+                  {result.words[0].matches.slice(0, 6).map((match, index) => <li key={`${match.id}-${match.latin}-${index}`} className="border-t border-[var(--outline-soft)] py-3 first:border-t-0 md:[&:nth-child(2)]:border-t-0"><Word match={match} play={play} /></li>)}
+                </ul>
+                <BrahuiOtherLanguages matches={result.words[0].matches} />
+              </section>
+            )
+          ) : null}
+
+          {result && found.length && result.phrases.length ? (
+            <details className={`${CARD} group`}>
+              <summary className={`flex min-h-12 cursor-pointer items-center px-4 text-base font-semibold text-[var(--ink-900)] md:px-6 ${FOCUS}`}>Example sentences from Brahui texts ({result.phrases.length})</summary>
+              <ul className="divide-y divide-[var(--outline-soft)] border-t border-[var(--outline-soft)]">
+                {result.phrases.map(([english, latin, script]) => (
+                  <li key={latin} className="px-4 py-3 text-base leading-7 md:px-6">
+                    <p lang="brh" dir="rtl" className="text-xl leading-10 text-[var(--ink-900)]">{script}</p>
+                    <p lang="brh" className="font-semibold text-[var(--ink-900)]">{latin}</p>
+                    <p className="text-[var(--muted-foreground)]">{english}</p>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+        </>
       ) : null}
 
-      {result && found.length && result.phrases.length ? (
-        <section aria-labelledby={`${fieldId}-texts`}>
-          <h2 id={`${fieldId}-texts`} className="mb-3 text-lg font-bold text-[var(--ink-900)]">From Brahui texts</h2>
-          <ul className="divide-y divide-[var(--outline-soft)] rounded-[var(--radius-md)] border border-[var(--outline-soft)] bg-[var(--surface-card)]">
-            {result.phrases.map(([english, latin, script]) => (
-              <li key={latin} className="px-4 py-4 text-base leading-7 md:px-6">
-                <p lang="brh" dir="rtl" className="text-xl leading-10 text-[var(--ink-900)]">{script}</p>
-                <p lang="brh" className="font-semibold text-[var(--ink-900)]">{latin}</p>
-                <p className="text-[var(--muted-foreground)]">{english}</p>
+      {view === "phrases" ? (
+        <div className={`${CARD} overflow-hidden shadow-[var(--shadow-lift)]`}>
+          <div role="group" aria-label="Kind of phrase" className="flex gap-2 overflow-x-auto border-b border-[var(--outline-soft)] p-3 md:flex-wrap md:px-6">
+            {phrases.map((item, index) => <button key={item.id} type="button" aria-pressed={index === group} onClick={() => setGroup(index)} className={`${CHIP} shrink-0`}>{item.title}</button>)}
+          </div>
+          <ul className="grid md:grid-cols-2">
+            {phrases[group].rows.map((row) => (
+              <li key={row.english} className="border-b border-[var(--outline-soft)]">
+                <button type="button" onClick={() => { setView("translate"); show(row.typed, "en"); }} className={`grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-4 px-4 py-3 text-left hover:bg-[var(--accent-50)] md:px-6 ${FOCUS}`}>
+                  <b lang="brh" className="text-lg font-semibold text-[var(--ink-900)]">{row.brahui[0][0]}</b>
+                  <span lang="brh" dir="rtl" className="text-xl leading-9 text-[var(--ink-900)]">{row.brahui[0][1]}</span>
+                  <span className="text-base text-[var(--muted-foreground)]">{row.english}</span>
+                  <span lang="ur" dir="rtl" className="text-base text-[var(--muted-foreground)]">{row.urdu}</span>
+                </button>
               </li>
             ))}
           </ul>
-        </section>
+        </div>
+      ) : null}
+
+      {view === "saved" ? (
+        <div className={`${CARD} px-4 py-3 shadow-[var(--shadow-lift)] md:px-6`}>
+          {kept.length ? (
+            <>
+              {([["Saved", kept.filter((item) => item.star)], ["Recent", kept.filter((item) => !item.star)]] as const).map(([name, items]) => items.length ? (
+                <section key={name} className="pb-3">
+                  <h2 className="pt-2 text-sm font-semibold text-[var(--muted-foreground)]">{name}</h2>
+                  <KeptList items={items} open={(item) => { setView("translate"); show(item.text, item.from); }} star={star} />
+                </section>
+              ) : null)}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--outline-soft)] pt-3 text-sm text-[var(--muted-foreground)]">
+                Kept in this browser only.
+                {kept.some((item) => !item.star) ? <Button type="button" size="sm" variant="secondary" onClick={() => writeKept(kept.filter((item) => item.star))}>Clear recent</Button> : null}
+              </div>
+            </>
+          ) : <p className="py-10 text-center text-base leading-7 text-[var(--muted-foreground)]">Nothing here yet. Translate something and press the star to keep it.</p>}
+        </div>
       ) : null}
     </div>
+  );
+}
+
+function KeptList({ items, open, star }: { items: Kept[]; open: (item: Kept) => void; star: (item: Kept) => void }) {
+  return (
+    <ul className="divide-y divide-[var(--outline-soft)]">
+      {items.map((item) => (
+        <li key={`${item.from}-${item.text}`} className="flex items-center gap-2 py-1">
+          <button type="button" onClick={() => open(item)} className={`min-h-11 min-w-0 flex-1 rounded-[var(--radius-sm)] py-1.5 text-left hover:text-[var(--accent-700)] ${FOCUS}`}>
+            <span dir="auto" className="block truncate text-sm text-[var(--muted-foreground)]">{item.text}</span>
+            <span className="block truncate text-base font-semibold">{item.latin}</span>
+          </button>
+          <button type="button" aria-pressed={item.star} onClick={() => star(item)} aria-label={item.star ? `Stop saving ${item.text}` : `Save ${item.text}`} className={`${ICON_BUTTON} aria-pressed:text-[var(--accent-700)]`}><Icon name="star" filled={item.star} /></button>
+        </li>
+      ))}
+    </ul>
   );
 }
 

@@ -1,12 +1,11 @@
 /*
   A plain table of everyday words, in the page's own HTML.
 
-  The translator needs a keypress before it shows anything, so without this the
-  page would hold no Brahui at all for a reader who is only looking, or for a
-  search engine. Every row is looked up in the dictionary at build: a word that is
+  The first words a learner wants, on the phrases page. Every row is looked up in the dictionary at build: a word that is
   not there stops the build instead of being typed in.
 */
 import Link from "next/link";
+import type { WordPage } from "@/lib/data/brahui-word-pages";
 import { urduForMeaning, type TranslatorData } from "@/lib/tools/brahui-translate";
 
 export const everydayWords: Array<[heading: string, words: string[]]> = [
@@ -36,17 +35,19 @@ export function resolveEverydayWords(data: TranslatorData) {
   }));
 }
 
-export default function BrahuiPhrasebook({ data }: { data: TranslatorData }) {
+export default function BrahuiPhrasebook({ data, pages }: { data: TranslatorData; pages: WordPage[] }) {
+  const addresses = new Map(pages.map((page) => [page.latin, page]));
+  const linked = (latin: string, english: string) => {
+    const page = addresses.get(latin);
+    return page?.senses.includes(english) ? page.slug : undefined;
+  };
   return (
-    <section aria-labelledby="everyday-brahui" className="rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)] p-5 shadow-[var(--shadow-soft)] sm:p-7">
-      <h2 id="everyday-brahui" className="text-2xl font-bold tracking-[-0.025em] text-[var(--ink-900)] sm:text-3xl">Everyday Brahui words in English and Urdu</h2>
+    <section aria-labelledby="everyday-brahui" className="scroll-mt-24 rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)] p-5 sm:p-7">
+      <h2 id="everyday-brahui" className="text-xl font-bold tracking-[-0.02em] text-[var(--ink-900)] sm:text-2xl">Everyday Brahui words in English and Urdu</h2>
       <p className="mt-2 max-w-3xl text-base leading-7 text-[var(--muted-foreground)]">
-        A short list to start with. The{" "}
+        A short list to start with. A linked word has its own page, with sentences and sound. The{" "}
         <Link href="/tools/dictionary/brahui-dictionary" className="font-semibold text-[var(--accent-700)] underline underline-offset-2">Brahui dictionary</Link>{" "}
-        has every word, with example sentences and practice.
-      </p>
-      <p lang="ur" dir="rtl" className="mt-4 max-w-3xl text-lg leading-10 text-[var(--ink-900)]">
-        اردو سے براہوی ترجمہ: اوپر کے خانے میں اردو لفظ یا جملہ لکھیں اور براہوی لفظ لاطینی اور اردو رسم الخط میں دیکھیں۔ براہوی سے اردو ترجمہ بھی ممکن ہے۔
+        has every word.
       </p>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         {resolveEverydayWords(data).map(({ heading, rows }) => (
@@ -60,7 +61,7 @@ export default function BrahuiPhrasebook({ data }: { data: TranslatorData }) {
                 <tr key={row.english + row.latin}>
                   <td className="py-2 pr-3">{row.english}</td>
                   <td className="py-2 pr-3" lang="ur" dir="rtl">{row.urdu}</td>
-                  <td className="py-2 pr-3 font-semibold" lang="brh">{row.latin}</td>
+                  <td className="py-2 pr-3 font-semibold" lang="brh">{linked(row.latin, row.english) ? <Link prefetch={false} href={`/tools/dictionary/brahui-dictionary/${linked(row.latin, row.english)}`} className="text-[var(--accent-700)] underline underline-offset-2">{row.latin}</Link> : row.latin}</td>
                   <td className="py-2 text-lg" lang="brh" dir="rtl">{row.script}</td>
                 </tr>
               ))}

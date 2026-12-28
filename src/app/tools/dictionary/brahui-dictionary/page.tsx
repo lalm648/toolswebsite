@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import BrahuiDictionaryTool from "@/components/tool/BrahuiDictionaryTool";
+import { BrahuiPageLinks } from "@/components/tool/BrahuiPage";
 import BrahuiWordIndex from "@/components/tool/BrahuiWordIndex";
 import BrahuiWordLinks from "@/components/tool/BrahuiWordLinks";
 import ToolShell from "@/components/tool/ToolShell";
@@ -35,6 +36,7 @@ export default function BrahuiDictionaryPage() {
       afterContent={<><BrahuiWordLinks pages={readWordPages()} /><BrahuiWordIndex groups={wordGroups} /></>}
     >
       <BrahuiDictionaryTool />
+      <BrahuiPageLinks current="/tools/dictionary/brahui-dictionary" />
     </ToolShell>
   );
 }

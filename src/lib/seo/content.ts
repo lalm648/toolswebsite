@@ -262,24 +262,17 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
   },
   "brahui-translator": {
     intro: [
-      "This Brahui translator turns English to Brahui, Urdu to Brahui, and Brahui to English and Urdu. Brahui is also spelled Brahvi, Brohi or Barahui, and in its own script it is براہوئی or براہوی. It is a Dravidian language spoken mainly in Balochistan, so it is not related to the Balochi, Pashto, Sindhi and Urdu around it, although it has borrowed many words from them.",
-      "The Brahui here comes from published books and from a Brahui speaker: the glossary and texts behind our dictionary, and three grammars. A verb form that is in none of them is made with Brahui's regular endings, and is marked so. The Urdu meanings are mostly our own addition.",
-      "Single words are where it is strongest. In short sentences it also handles ownership, such as kaná pin (my name) and ílumná urá (brother's house), puts \"is\" at the end as Brahui does, and gives the verb the form that published Brahui texts use for that person and time, such as káva (I go) and bas (he came). When the texts do not have a form, the page says so and shows the dictionary form. In, to, from, with and for become endings on the noun, as in uráŧí (in the house) and kanto (with me). A certain thing that something is done to takes -e, as in hullíe (the horse), and \"a\" is -as, as in şohánas (a shepherd). It is still not a full translator, because no reliable automatic one for Brahui grammar exists. When a word is missing, the page says so instead of showing a mixed sentence."
+      "Type English or Urdu and read it in Brahui, or type Brahui and read it in Urdu and English. Brahui is also spelled Brahvi, Brohi or Barahui, and براہوئی or براہوی in its own script. It is a Dravidian language spoken mainly in Balochistan.",
+      "Single words are where it is strongest, then short, simple sentences. The words come from published books and a Brahui speaker. When a word is not known, the page says so and does not guess.",
     ],
     highlights: [
       "English to Brahui, Urdu to Brahui, and Brahui to English and Urdu in one place.",
       "Results in Latin letters and in Urdu-style script, ready to copy.",
       "Play a recording for most words. The current recordings use a computer voice.",
-      "Understands thousands of word forms found in Brahui texts, such as 'xanoŧ', not only dictionary headings.",
-      "Shows published Brahui sentences that use the same words, with their English translation.",
-      "Marks words the source lists as borrowed, and puts Brahui's own word first.",
-      "For about 600 common meanings, shows the word in related and nearby languages such as Tamil, Kurukh, Pashto, Farsi and Hindi."
     ],
     useCases: [
       "Find the Brahui word for something you know in English or Urdu.",
       "Read a Brahui message or line of text word by word.",
-      "Check how a Brahui word is said and written before you use it.",
-      "Learn first words for family, food, time and travel."
     ],
     faq: [
       {
@@ -288,7 +281,7 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
       },
       {
         question: "Can I translate Urdu to Brahui?",
-        answer: "Yes. Choose Urdu to Brahui, or simply type in Urdu. About 1,000 common Urdu words are covered, and a word that Brahui shares with Urdu is recognised by its spelling. Those Urdu meanings were added by Webutilia and are not part of the published glossary."
+        answer: "Yes. Choose Urdu to Brahui, or simply type in Urdu. Nearly every word from the published texts has an Urdu meaning, and a word that Brahui shares with Urdu is recognised by its spelling. Those Urdu meanings were added by Webutilia and are not part of the published glossary."
       },
       {
         question: "How do you say my, your, his and their in Brahui?",
