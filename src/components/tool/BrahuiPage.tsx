@@ -15,7 +15,7 @@ export const brahuiHeading = "text-xl font-bold tracking-[-0.02em] text-[var(--i
 
 export function BrahuiPageLinks({ current }: { current?: string }) {
   return (
-    <nav aria-label="Brahui pages" className="grid gap-3 sm:grid-cols-3">
+    <nav aria-label="Brahui pages" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {brahuiPages.filter((page) => page.href !== current).map((page) => (
         <Link key={page.href} href={page.href} className="rounded-[var(--radius-md)] border border-[var(--outline-soft)] bg-[var(--surface-card)] px-4 py-3 transition-colors hover:border-[var(--accent-500)]">
           <span className="block text-base font-semibold text-[var(--accent-700)]">{page.label}</span>

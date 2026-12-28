@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { otherLanguages, type LanguageData } from "@/lib/tools/brahui-languages";
 import type { Match } from "@/lib/tools/brahui-translate";
 
@@ -65,7 +66,8 @@ export default function BrahuiOtherLanguages({ matches }: { matches: Match[] }) 
       <p className="mt-3 text-sm leading-6 text-[var(--muted-foreground)]">
         Matched by English meaning. Speakers of these languages have not checked this list. The small letters show the sound in phonetic spelling. Sources:{" "}
         <a href="https://github.com/lexibank/northeuralex" className="underline underline-offset-2">NorthEuraLex</a> (Dellert et al., 2020) and{" "}
-        <a href="https://github.com/lexibank/dravlex" className="underline underline-offset-2">DravLex</a> (Kolipakam et al., 2018), both CC BY 4.0.
+        <a href="https://github.com/lexibank/dravlex" className="underline underline-offset-2">DravLex</a> (Kolipakam et al., 2018), both CC BY 4.0.{" "}
+        <Link href="/tools/dictionary/brahui-tamil-words" className="underline underline-offset-2">See the Brahui and Tamil word list</Link>.
       </p>
     </details>
   );
