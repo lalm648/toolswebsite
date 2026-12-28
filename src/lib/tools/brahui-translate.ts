@@ -72,6 +72,8 @@ export type TranslatorData = {
   pronounCases: Record<string, [latin: string, script: string]>;
   /** "39" and "39th". The last says whether the word itself is on record, or only its ending. */
   numbers: Record<string, [latin: string, script: string, onRecord: boolean]>;
+  /** Words with a clip of a real speaker, and its file name. Left out where nobody plays sound. */
+  voices?: Record<string, string>;
   /** Endings that lean on a word: ríşta, "his beard". */
   leaning: Array<[latin: string, script: string, english: string, whom: string, urdu: string]>;
 };

@@ -39,7 +39,7 @@ export default function BrahuiTamilFinder({ total, listClass, children }: { tota
     if (!key) return;
     setProblem("");
     clip.current?.pause();
-    clip.current = new Audio(`/brahui/audio/${key}.m4a`);
+    clip.current = new Audio(`/brahui/${key}.m4a`);
     clip.current.play().catch((error: DOMException) => {
       if (error.name !== "AbortError") setProblem("The sound could not be played. Please try again.");
     });

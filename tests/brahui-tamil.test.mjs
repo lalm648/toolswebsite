@@ -20,7 +20,7 @@ test("the Tamil list is large, all Tamil letters, and every sound file exists", 
   for (const row of [...rows, ...relatedRows(data, tamil)]) {
     assert.match(row.tamil, /^[\u0b80-\u0bff ]+$/, row.latin);
     assert.ok(row.script && row.english && row.sound, row.latin);
-    if (row.audio) assert.ok(existsSync(path.join(app, "audio", `${row.audio}.m4a`)), row.latin);
+    if (row.audio) assert.ok(existsSync(path.join(app, `${row.audio}.m4a`)), row.latin);
   }
 });
 
