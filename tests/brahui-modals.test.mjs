@@ -64,8 +64,8 @@ test("have in questions, in the past, and with two things", () => {
   assert.equal(said("میرے پاس دو گھوڑے ہیں", "ur"), "kanto irá hullí are");
 });
 
-test("is not, for someone the texts never say it of, is left open", () => {
-  for (const text of ["I was not happy", "we are not happy"]) assert.ok(translate(text, "en").words.some((word) => !word.matches.length), text);
+test("was not and are not, for the persons only the 2020 paper gives", () => {
+  all({ "I was not happy": "í cúr allavaŧ", "we are not happy": "nan cúr affan", "you all were not happy": "num cúr allavere" });
 });
 
 test("the other persons, which the owner read and called right, say so", () => {

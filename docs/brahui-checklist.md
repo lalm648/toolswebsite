@@ -26,7 +26,7 @@ The owner is a Brahui speaker. Their goal is a large, trustworthy Brahui dataset
 - **"If" is shown both ways** (the owner, 26 December), the one without *aga* first: *o bas guŕá í káva*, then *aga o barek í káva*. The condition goes into the past, "is" becomes *mas* (*o nájoŕ mas guŕá í káva*), and it comes first. The texts and Ali & Kobayashi's paper on these sentences agree. Where the condition cannot be put so, *aga* stands alone. `tests/brahui-if.test.mjs`.
 - **Everyday sentences** (the owner, 26 December: put in all the books and grammar have). `src/lib/tools/brahui-everyday.ts`, `src/lib/data/brahui-similar.ts`, tests in `tests/brahui-everyday.test.mjs`.
   - Of 1,715 short sentences with a published translation, 910 now come out whole without looking the sentence up, against 570 before. The words we give agree with the text's about as often as before (0.44), so this is wider, not looser. It is still not the way a speaker would always say it.
-  - Everyday English and Urdu words are led to a word the dictionary has: "tale" to "story", کھڑکی to "window". Only true synonyms. "Eagle", "tiger" and "computer" stay gaps.
+  - Everyday English and Urdu words are led to a word the dictionary has: "tale" to "story", کھڑکی to "window". Only true synonyms. "Eagle" and "computer" stay gaps ("tiger" was one until 28 December, when the 2020 paper gave *rastar*).
   - From Bray's grammar, read off the pages: *enaxo* this year, *xado* last year, *losál* next year, *begái* tonight, *mulxudo* the day before yesterday, *hastín* everywhere, *anná* still, *baģair* and *savá* except, *-aŧ* for "by" (§63), *hamo … ki* for "who" and "which" (§§425–429).
   - *tená* when the owner is the one the sentence is about: *o tená hullíe bahá kare* (Bray §120; the texts 74 times against 16).
   - From the texts: *kane zar bakár e* I need money, *dúnaŧí dír af* there is no water in the well, *kas batav* nobody came, *navá o bare* he may come.
@@ -77,7 +77,7 @@ The owner asked for the first two on 24 December. Both are built.
   - A sentence with a verb the reader does not understand ("he made me laugh") is left in English order.
 - [x] **3d. In, to, from, with and for as endings on the noun.** "He is in the house" is *o uráŧí e*. `caseOf` in `src/lib/tools/brahui-translate.ts` holds the rules, counted over the glossed texts; words the texts write differently are carried as exceptions, and pronouns (*kanto*, *neton*, *oŕkin*) come only from the texts.
   - "To" is *-á* or *-ģá* for a place, but *-e* for someone given or told something. "At home" is *uráŧí*, "home" with a verb of going is *uráģá*.
-  - Not in the texts, so not shown: "for them" and "with whom".
+  - "For them" (*oftekin*) and "with whom" (*derton*) are not in the texts. They came from the 2020 paper on 28 December.
 - [x] **3e. The ending -e on the thing something is done to.** Checked against the texts on 26 December: a certain thing takes it (**the** bucket *caŕah-e*, **his** hand *oná dú-e*, **this** X, and *dád-e* for "this" alone); something not pointed out stays plain (*dír kuńg*, drank water). Of two joined by "and", only the last takes it (22 against 2).
   - From Urdu it follows کو, and میری / یہ before the noun. میں کتاب پڑھتا ہوں stays plain, because Urdu does not say which book.
 - [x] **3f. "A something" with -as.** Decided by the owner on 26 December: *í şohánas uŧ*. The texts have it about 620 times. It is *-s* after *á*, and other endings follow it on *-ase-*: *uráseŧí*, "in a house". A describing word beside it takes *-o* where the texts show that form (85 words): *bʰallo bandaģas*. Urdu ایک gives *asi … -as*.
@@ -87,7 +87,7 @@ The owner asked for the first two on 24 December. Both are built.
   - **Must, have to** is a form in *-oí*, and the one who must takes *-e*: *kane hinoí e*. The texts have it for go, do/make, see, take and put only (and once "something to eat", *kunoío*, which is not used). Other verbs show the dictionary form.
   - **Should** is a form of its own: *o káe*.
   - **Have** is *are*, by the owner on 26 December, and *assaka* for "had". A thing is with one: *kanto urás are* (the texts: gold, water, a handkerchief). A person or work is to one: *kane ílumas are* (the texts: friends, work, rights). "Not" is *af* and *allavaka*. The texts also say *kaná irá már o*, "my two sons are"; the owner on 26 December: both are right for several people. *Kane irá ílum are* comes first, and *kaná irá ílum o* (the texts: *dá bádşáná irá záífa assur*) is shown beside it.
-- [x] **3i. All of "is" and "was"**: *uŧ, us, e, un, ure, o; assuŧ, assus, as, assun, assur*, and for "not" *affuŧ, affes, af, affas, allav, allavas*. The texts have no "I was not", "you were not" or "we are not", so those are shown as gaps.
+- [x] **3i. All of "is" and "was"**: *uŧ, us, e, un, ure, o; assuŧ, assus, as, assun, assur*, and for "not" *affuŧ, affes, af, affas, allav, allavas*. The texts have no "I was not", "you were not" or "we are not"; those come from the 2020 paper (28 December): *allavaŧ, allaves, affan*.
 - [x] **4. Common phrases.** The owner went through 111 on 26 December and corrected about 50. `src/lib/data/brahui-phrases.ts` holds those said as a whole, each beside what the owner typed; the translator matches them before it takes a sentence apart. A skipped phrase that was already filled in was taken as nothing to correct.
   - Learnt from them: food is *iraģ*, door is *darváza*, speak is *hít kannińg* (or *pánińg* for a language), love is *mehr kannińg* with *-ton*.
   - Still empty: good morning, good night.
@@ -117,6 +117,12 @@ The owner asked for the first two on 24 December. Both are built.
   - Urdu for them, about 3,600 lines at the end of `brahui-urdu.ts`, is an AI's and unread. They are not on the marking page.
   - The meanings are ours in short, and words we already had under other English were left out.
 - [x] **Possible, mind, without** (the owner, 27 December). *Majál* is "possible": Bray and all three sentences have it in questions that mean nobody could; "impossible" is gone. For "can be, possible" the owner gave *mannińg kek* (the texts: seven times), and for "cannot be, impossible" *mannińg kappak* (word for word in Bray, 1934). *Ust* now comes first for ذہن. *Be*, *biná* and *baģair* are labelled as borrowed; *bedis* stays first.
+- [x] **Grammar from "Two Brahui Texts"** (Barjasteh Delforooz 2020), 28 December 2026. The owner sent the PDF and asked for what the translator still lacked. All 34 pages were read. Forms and single words only, in `src/lib/data/brahui-two-texts.ts`; tests in `tests/brahui-two-texts.test.mjs`. **No speaker has read them.**
+  - "Was not", "are not" and "had been" for the persons the texts lacked; "exist"; endings on *who, what* and the pronouns ("with whom" *derton*, "until", "at my place" *kaneisk*).
+  - Numbers as figures or words, and "twenty-first", "fortieth" (`src/lib/tools/brahui-numbers.ts`). An ordinal made by the rule says so.
+  - *Asiŧ, iraŧ, musiŧ* when no thing follows the number: *oftián asiŧ bas*.
+  - This fills particular holes. It does not widen general coverage: of 1,597 sentences from the texts, 994 come out whole, 993 before.
+- [x] **The website's translator page** has the studio page's layout since 28 December 2026, in the site's own colours (`src/components/tool/BrahuiTranslatorTool.tsx`).
 
 ## Waiting for the owner
 

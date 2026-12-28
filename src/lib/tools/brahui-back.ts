@@ -31,6 +31,7 @@ const ASK: Record<string, [urdu: string, english: string]> = { ant: ["کیا", "
 const IS: Record<string, Array<[person: string, not?: boolean, past?: boolean]>> = {
   are: [["3SG"]], uŧ: [["1SG"]], us: [["2SG"]], e: [["3SG"]], un: [["1PL"]], ure: [["2PL"]], o: [["3PL"]], affuŧ: [["1SG", true]], affes: [["2SG", true]], af: [["3SG", true]], affas: [["3PL", true]],
   assuŧ: [["1SG", false, true]], assus: [["2SG", false, true]], as: [["3SG", false, true]], assun: [["1PL", false, true]], assur: [["3PL", false, true]], allav: [["3SG", true, true]], allavas: [["3PL", true, true]],
+  affan: [["1PL", true]], affere: [["2PL", true]], assure: [["2PL", false, true]], allavaŧ: [["1SG", true, true]], allaves: [["2SG", true, true]], allavan: [["1PL", true, true]], allavere: [["2PL", true, true]],
 };
 const URDU_IS: Record<string, string> = { "1SG": "ہوں", "2SG": "ہو", "3SG": "ہے", "1PL": "ہیں", "2PL": "ہو", "3PL": "ہیں" };
 const several = (person: string) => person !== "1SG" && person !== "3SG";

@@ -17,6 +17,7 @@ import more from "./brahui-more-sentences.json" with { type: "json" };
 import { paperForms, paperVerbs } from "./brahui-verb-paper.ts";
 import { ahmadzaiMeanings, ahmadzaiWords } from "./brahui-ahmadzai.ts";
 import { brayAlias, brayVerbs, brayWords, timeWords } from "./brahui-bray.ts";
+import { beingForms, leaning, numberOf, ordinalOf, pronounEndings, taleMeanings, taleWords } from "./brahui-two-texts.ts";
 import { conjugate, partsOf, type VerbParts } from "../tools/brahui-conjugate.ts";
 import { isHome, sentenceScript, withQaf } from "./brahui-two-spellings.ts";
 import { moreMeanings, textVerbs } from "./brahui-text-verbs.ts";
@@ -162,13 +163,13 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
     verbRows.push({ at: entries.length - 1, latin, gloss });
   }
 
-  for (const [headword, meaning] of [...ahmadzaiMeanings, ...ownerNouns]) {
+  for (const [headword, meaning] of [...ahmadzaiMeanings, ...ownerNouns, ...taleMeanings]) {
     const entry = entries.find((item) => item[0] === headword && item[2] === "n.");
     // A verb with its own line elsewhere is here only for its Urdu.
     if (!entry) continue;
     if (!entry[3].split(/[;,]/).some((sense) => sense.trim() === meaning)) entry[3] += `; ${meaning}`;
   }
-  for (const [latin, pos, gloss] of ahmadzaiWords) {
+  for (const [latin, pos, gloss] of [...ahmadzaiWords, ...taleWords]) {
     if (entries.some((entry) => entry[0] === bare(latin) && entry[3] === gloss)) continue;
     add(latin, pos, gloss, 0, "", "");
     if (pos.startsWith("v")) verbRows.push({ at: entries.length - 1, latin, gloss });
@@ -239,6 +240,9 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
     if (same) same[2] = `${same[2]}; ${english}`;
     else if (!headwords.has(bare(token))) forms.unshift([bare(token), script(token), english, ""]);
   }
+
+  // The rest of "is", "was" and "had been", from the paper; the texts go before it.
+  for (const [english, form] of Object.entries(beingForms)) little[`#${english}`] = [bare(form), script(form)];
 
   /* -ná or -aná follows a rule (see possessiveOf), but the texts overrule it: real
      Brahui says draxtná and huccaná. Only the words that differ are carried. */
@@ -313,6 +317,8 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
     if (forms.get(token)! > usual) cases[key] = [bare(token), script(token)];
   }
   const pronounCases = Object.fromEntries([...pronouns].map(([key, forms]) => [key, [bare(commonest(forms)!), script(commonest(forms)!)] as [string, string]]));
+
+  for (const [key, form] of Object.entries(pronounEndings)) pronounCases[key] ??= [bare(form), script(form)];
 
   /* Beside "a something" a describing word takes -o: bʰallun, but bʰall-o bandaģ-as.
      Only the words the texts show that way. */
@@ -449,20 +455,27 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
   // Báyad and the form for what used to be: "should have". Ahmadzai, pp. 138–140.
   little["should have"] = ["báyad", script("báyad")];
 
+  const numbers: TranslatorData["numbers"] = {};
+  for (let value = 1; value <= 100; value++) {
+    const [plain, nth] = [numberOf(value), ordinalOf(value)];
+    if (plain) numbers[value] = [plain, script(plain), true];
+    if (nth) numbers[`${value}th`] = [bare(nth[0]), script(nth[0]), nth[1]];
+  }
+
   /* Matched whole, so the spelling here is the translator's own way of comparing. */
   const sayings: TranslatorData["sayings"] = everyday.map(({ en, ur, brahui }) => [
     [...en.map((text) => sayingKey(text, "en")), ...ur.map((text) => sayingKey(text, "ur"))], en[0], ur[0], brahui.map((text) => [bare(text), script(text)] as [string, string]),
   ]);
 
   return {
-    sayings, verbs, ruled, older, plurals, preferred, firstForms: firstForms.map(bare), confirmed: confirmedForms.map(bare), cases, doubles, pronounCases, describing, definite,
+    sayings, verbs, ruled, older, plurals, preferred, firstForms: firstForms.map(bare), confirmed: confirmedForms.map(bare), cases, doubles, pronounCases, describing, definite, numbers, leaning,
     readings: readings.map(([latin, english, urdu]) => [latin, script(latin), english, urdu] as [string, string, string, string]),
     entries, forms, little, phrases, possessives, checked, accepted, instead,
     urdu: [
       ...urdu.map(({ sense, headword, urdu: words, later }) => [sense, words, headword ? bare(headword) : "", ...(later ? [1] : [])] as TranslatorData["urdu"][number]),
-      ...[...ahmadzaiMeanings, ...ownerNouns].map(([headword, meaning, word]) => [meaning, [word], headword] as [string, string[], string]),
+      ...[...ahmadzaiMeanings, ...ownerNouns, ...taleMeanings].map(([headword, meaning, word]) => [meaning, [word], headword] as [string, string[], string]),
       ...[...ownerWords, ...brayWords, ...timeWords].map(([latin, , gloss, word]) => [gloss.split(";")[0], word.split(","), bare(latin)] as [string, string[], string]),
-      ...ahmadzaiWords.map(([latin, , gloss, words]) => [gloss.split(";")[0], words.split(","), bare(latin)] as [string, string[], string]),
+      ...[...ahmadzaiWords, ...taleWords.filter((word) => word[3])].map(([latin, , gloss, words]) => [gloss.split(";")[0], words.split(","), bare(latin)] as [string, string[], string]),
     ],
   };
 }

@@ -171,6 +171,13 @@ export function readEnglishVerbs(tokens: string[], words: EnglishWords): VerbRea
     while (ADVERB.has(tokens[at])) at++;
     const word = tokens[at];
     if (!word) return false;
+    // "I used not to eat", "he did not use to go".
+    const never = word === "used" && tokens[at + 1] === "not" && tokens[at + 2] === "to" ? 3 : word === "did" && tokens[at + 1] === "not" && /^used?$/.test(tokens[at + 2] ?? "") && tokens[at + 3] === "to" ? 4 : 0;
+    if (never) {
+      const base = kind(at + never, "base");
+      if (base) out.push({ at, size: never + 1, base, tags: [person("NEG.IPF", who)] });
+      return Boolean(base);
+    }
     if (word === "used" && tokens[at + 1] === "to") {
       const base = kind(at + 2, "base");
       if (base) out.push({ at, size: 3, base, tags: [person("IPF", who)] });
@@ -333,6 +340,8 @@ export function readEnglishVerbs(tokens: string[], words: EnglishWords): VerbRea
     } else if (words.isNoun(word) || words.isPlural(word)) {
       const verbs = kindsOf(tokens[next] ?? "", words.isVerb).map(([k]) => k);
       const helped = AUXILIARY.has(tokens[next] ?? "");
+      // "Which road did he take": he takes it, not the road.
+      if (tokens.slice(0, at).some((token) => /^(which|what|whose|how)$/.test(token)) && /^(do|does|did)$/.test(tokens[next] ?? "") && (/^(i|you|he|she|it|we|they)$/.test(tokens[next + 1] ?? "") || DETERMINER.has(tokens[next + 1]))) continue;
       /* "The king and his brother came": two people, unless a verb already stands before
          the "and", which then joins two sentences. */
       const and = tokens.lastIndexOf("and", at);

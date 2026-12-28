@@ -22,6 +22,7 @@ const NOT = /^(not|never|nobody|nothing)$/;
 /** Several words that are one, longest first. "#" marks a key of our own. */
 const TOGETHER: Array<[RegExp, string]> = ([
   ["in order to", "to"], ["out of", "from"], ["because of", "#because-of"], ["due to", "#because-of"], ["for the sake of", "for"], ["on account of", "#because-of"], ["next to", "#beside"], ["by the side of", "#beside"], ["close to", "near"], ["near to", "near"],
+  ["on the top of", "on top of"], ["at the top of", "on top of"], ["(?:with|to|from|among) (?:each other|one another)", "#among-us"], ["(?:among|between) (?:themselves|ourselves|yourselves)", "#among-us"], ["as far as", "until"],
   ["at all", ""], ["as well as", "and"], ["as well", "also"], ["one another", "each other"], ["a few", "some"], ["the few", "some"], ["a couple of", "two"], ["a bit", "a little"], ["a lot", "many"], ["let us", "#letus"], ["let 's", "#letus"], ["no longer", "not now"], ["no more", "not now"],
   ["right now", "now"], ["just now", "now"], ["these days", "nowadays"], ["at the moment", "now"], ["at this time", "now"], ["all of a sudden", "suddenly"], ["at first", "at first"], ["at last", "finally"], ["in the end", "finally"], ["all the time", "always"], ["all day long", "all day"], ["of course", "certainly"],
   ["no one", "nobody"], ["not anyone", "nobody"], ["by day", "#by-day"], ["by night", "#by-night"], ["at night", "#by-night"], ["during the night", "#by-night"], ["in the night", "#by-night"], ["beside", "#beside"], ["ever since", "since"], ["need to", "have to"], ["needs to", "has to"], ["needed to", "had to"], ["ought to", "should"], ["would rather", "would like to"],
@@ -72,6 +73,28 @@ export function plainEnglish(words: string[], { isDescribing, isVerb, isPlace }:
     out.push(word);
   }
   return out.filter(Boolean);
+}
+
+/**
+ * Kinds of question and sentence that Brahui puts together from the same pieces in another
+ * order: "who is this for" is "for whom is this". `isOneVerb` keeps "what are you looking for".
+ */
+export function plainOrder(text: string, isOneVerb: (word: string, with_: string) => boolean): string {
+  const HELPER = "(?:is|are|am|was|were|do|does|did|will|can|could|should|has|have|had)";
+  const asked = text.match(new RegExp(`^(who|whom|what|(?:which|what) (?!is\\b|are\\b|was\\b|were\\b|do\\b|does\\b|did\\b|will\\b|can\\b|has\\b|have\\b|had\\b)[a-z]+) (${HELPER} .+) (with|for|from|to|by)$`));
+  let out = asked && !isOneVerb(asked[2].split(" ").pop()!, asked[3]) ? `${asked[3]} ${asked[1] === "who" ? "whom" : asked[1]} ${asked[2]}` : text;
+  // "Who did you see": the one asked about is not the one who sees.
+  out = out.replace(/^who (?=(?:did|do|does|will|can|could|should|have|has|had) (?:i|you|he|she|it|we|they|the|my|your|his|her|our|their)\b)/, "whom ");
+  out = out.replace(/\b(am|is|are) (?:obliged|required|forced) to\b/g, (_, be) => (be === "is" ? "has to" : "have to")).replace(/\b(?:was|were) (?:obliged|required|forced) to\b/g, "had to");
+  // "Lest he come": navá o bare, "may he not come". The paper's word for it is navá too.
+  out = out.replace(/\blest (i|you|he|she|it|we|they|(?:the|my|your|his|her|our|their) [a-z]+) (?:should |might |may )?/g, "$1 may ");
+  out = out.replace(/\b(?:do|does) not exist\b/g, "#exist not").replace(/(?<=[a-z] )exists?\b/g, "#exist");
+  out = out.replace(/\bat (my|your|his|her|our|their) place\b/g, "#at|$1").replace(/\bto (my|your|his|her|our|their) place\b/g, (_, whose: string) => `to ${({ my: "me", your: "you", his: "him", her: "him", our: "us", their: "them" } as Record<string, string>)[whose]}`);
+  out = out.replace(/\b(one|two|three|each|each one|every one|everyone) of (them|us|you|these|those)\b/g, (_, many: string, whom: string) => `from ${/^th.se$/.test(whom) ? "them" : whom} #of|${/^e/.test(many) ? "every" : many}`);
+  // "O tigress": ē rastar in the paper, which is the ae the dictionary has.
+  out = out.replace(/^o (?=[a-z])/, "#o ").replace(/^oh (?=[a-z])/, "hey ");
+  // "It is up to you" and "looked up to him" are not about how far.
+  return out.replace(/\bup to (?!(?:me|you|him|her|us|them)\b)/g, "until ");
 }
 
 /** Everyday English words the dictionary lacks. With a capital at the start of a sentence they are still not names. */

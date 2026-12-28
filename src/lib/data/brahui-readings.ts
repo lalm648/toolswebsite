@@ -10,6 +10,7 @@ export const readings: Array<[latin: string, english: string, urdu: string, glos
   ["dáná", "of this; his, her, its", "اس کا", "this-GEN 25 times, he- and she-GEN 9; wise twice"], ["dáde", "this; him, her", "اسے", "this-D/A 21 times, he- and she-D/A 12; look! once"],
   ["e", "is", "ہے", "COP.PRS.3SG, 423 times of 454"],
   ["nume", "you (several people)", "تم لوگوں کو", "2PL-D/A, 15 times"], ["kanton", "with me", "میرے ساتھ", "1SG-COM, 11 times"], ["neto", "with you", "تمہارے ساتھ", "2SG-COM, 9 times"], ["kanki", "for me", "میرے لیے", "1SG-BEN, 4 times"],
+  ["ariŧ", "two", "دو", "asiŧ ariŧ, one or two, in Barjasteh Delforooz 2020"],
   ["de", "day", "دن", "day 39 times, sun 9; who 11, before a verb"], ["vá", "again; then", "پھر", "again 6 times, then 3; never once"],
 ];
 

@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Please check</title><link rel="stylesheet" href="studio.css">
 <style>
-section{margin-bottom:32px}.q{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}.q.done{border-color:var(--ok)}
-.top{display:flex;gap:4px 16px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}.top b{font-size:19px}
+#list section{margin-bottom:32px}#list section>.bar{margin-bottom:12px}#list section:last-child{margin:0}.q{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}.q.done{border-color:var(--ok)}
+.ask{display:flex;gap:4px 16px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}.ask b{font-size:19px}
 .opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.opts button{text-align:left}.opts b{font-size:19px;margin-right:10px}.opts small{display:block;font-size:14px;color:var(--soft)}
 button[aria-pressed=true]{background:var(--act-soft);border-color:var(--act);color:var(--act)}button[data-v=skip][aria-pressed=true]{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
 .own{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.own input{flex:1 1 220px;max-width:360px;font-size:18px}
@@ -25,7 +25,7 @@ const own=(q,label,show)=>{const s=S[id(q)]||{};return show?`<div class="own"><l
 const sentence=x=>x?`<small><span lang="brh">${esc(x[0])}</span><br>${esc(x[1])}</small>`:'';
 /* A number for each choice too, so an answer can be spoken. */
 const nth=(q,i)=>q.no&&q.options.length>1?`<span class="nth">${i+1}</span>`:'';
-function card(q){const s=S[id(q)]||{},top=`<div class="top">${q.no?`<b class="no">${q.no}</b>`:''}<b>${esc(q.kind==='meaning'?q.b:q.en)}</b><span class="ur" dir="rtl">${esc(q.kind==='meaning'?q.s:q.ur)}</span>`;
+function card(q){const s=S[id(q)]||{},top=`<div class="ask">${q.no?`<b class="no">${q.no}</b>`:''}<b>${esc(q.kind==='meaning'?q.b:q.en)}</b><span class="ur" dir="rtl">${esc(q.kind==='meaning'?q.s:q.ur)}</span>`;
   if(q.kind==='choose')return top+`<span class="small soft">${esc(q.note)}</span></div><div class="opts">${q.options.map((o,i)=>btn(q,'pick',`${nth(q,i)}<b lang="brh">${esc(o.b)}</b><span class="ur" dir="rtl" lang="brh">${esc(o.s)}</span><small>${!o.n?FROM.word:(o.n===1?'once':o.n+' times')+' in the texts'}</small>${sentence(o.x)}`,o.b)).join('')}</div><div class="own">${q.options.length>1?btn(q,'all','All are right'):''}${btn(q,'skip','Skip')}</div>${own(q,'Something else',true)}`;
   if(q.kind==='phrase')return top+`</div>${q.ask?`<p>${esc(q.ask)}</p>`:''}${q.options.length?`<div class="opts">${q.options.map((o,i)=>btn(q,'pick',`${nth(q,i)}<b lang="brh">${esc(o.b)}</b><span class="ur" dir="rtl" lang="brh">${esc(o.s)}</span><small>${FROM[o.from]}</small>`,o.b)).join('')}</div>`:''}${own(q,q.options.length?'I say it differently':'How do you say it?',true)}<div class="own">${btn(q,'skip','Skip')}</div>`;
   if(q.kind==='form')return top+`<span class="small soft">from <span lang="brh">${esc(q.verb)}</span>${q.known.length?'. Known: '+q.known.map(k=>`${esc(k[0])} <b style="font-size:inherit" lang="brh">${esc(k[1])}</b>`).join(', '):''}</span></div>${q.ask?`<p>${esc(q.ask)}</p>`:''}${own(q,'Brahui',true)}<div class="own">${btn(q,'skip','Skip')}</div>`;
