@@ -8,8 +8,8 @@ import { buildMetadata } from "@/lib/seo/metadata";
 import { sayingKey } from "@/lib/tools/brahui-translate";
 
 const PATH = "/tools/dictionary/brahui-phrases";
-const description = "Everyday Brahui (Brahvi) phrases with English and Urdu meaning: hello, how are you, thank you, family, home, and numbers from 1 to 100.";
-export const metadata: Metadata = buildMetadata("Brahui Phrases, Words & Numbers in English & Urdu | Webutilia", description, { path: PATH, category: "Dictionary" });
+const description = "Everyday Brahui (Brahvi) words and phrases with Urdu and English meaning: hello, how are you, thank you, family, home, and numbers from 1 to 100.";
+export const metadata: Metadata = buildMetadata("Brahui Language Words, Phrases & Numbers in Urdu | Webutilia", description, { path: PATH, category: "Dictionary" });
 
 const data = readTranslatorData();
 const groups = phraseGroups(data, (text) => sayingKey(text, "en"));
@@ -35,7 +35,7 @@ export default function BrahuiPhrasesPage() {
       about={{ "@type": "LearningResource", name: "Brahui phrases and numbers", description, learningResourceType: "Phrase list", teaches: "Everyday Brahui phrases, words and numbers", inLanguage: ["en", "ur", "brh"], isAccessibleForFree: true }}
     >
       <header className="space-y-3 pt-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink-900)] sm:text-3xl">Brahui phrases, words and numbers</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink-900)] sm:text-3xl">Brahui language words, phrases and numbers</h1>
         <p className="max-w-3xl text-base leading-7 text-[var(--muted-foreground)]">
           The phrases were settled with a Brahui speaker. Each has its meaning in English and Urdu. For anything else, use the{" "}
           <Link href="/tools/dictionary/brahui-translator" className="font-semibold text-[var(--accent-700)] underline underline-offset-2">Brahui translator</Link>.

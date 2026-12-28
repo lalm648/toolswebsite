@@ -196,5 +196,5 @@ test("the page keeps its words out of the script bundle and names both languages
   const metadata = readFileSync(path.join(root, "src/lib/seo/metadata.ts"), "utf8");
   assert.doesNotMatch(page, /"use client"/);
   assert.doesNotMatch(tool, /brahui-translator-data|brahui-urdu|brahui-source/);
-  assert.match(metadata, /Brahui Translator: English & Urdu to Brahui \| Webutilia/);
+  assert.match(metadata, /Brahui Language Translator: Urdu & English \| Webutilia/);
 });

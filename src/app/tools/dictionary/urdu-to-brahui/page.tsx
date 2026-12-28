@@ -8,8 +8,8 @@ import { sentenceLines } from "@/lib/tools/brahui-sentences";
 import { createTranslator, sayingKey } from "@/lib/tools/brahui-translate";
 
 const PATH = "/tools/dictionary/urdu-to-brahui";
-const description = "اردو سے براہوی ترجمہ مفت کریں۔ Free Urdu to Brahui (Brahvi) translation: type Urdu words or short sentences and get Brahui in Urdu script and Latin letters.";
-export const metadata: Metadata = buildMetadata("Urdu to Brahui Translation – اردو سے براہوی ترجمہ | Webutilia", description, { path: PATH, category: "Dictionary" });
+const description = "اردو سے براہوی ترجمہ مفت کریں۔ Free Urdu to Brahui and Brahvi to Urdu translation of words and short sentences, in Urdu script and Latin letters.";
+export const metadata: Metadata = buildMetadata("Urdu to Brahui & Brahvi to Urdu Translation | Webutilia", description, { path: PATH, category: "Dictionary" });
 
 const data = readTranslatorData();
 const phrases = phraseGroups(data, (text) => sayingKey(text, "en"));
