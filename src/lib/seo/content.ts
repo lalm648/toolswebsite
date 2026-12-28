@@ -268,7 +268,7 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
     highlights: [
       "English to Brahui, Urdu to Brahui, and Brahui to English and Urdu in one place.",
       "Results in Latin letters and in Urdu-style script, ready to copy.",
-      "Play a recording for most words. The current recordings use a computer voice.",
+      "Hear most words in a Brahui AI voice. It is not a recording of a person.",
     ],
     useCases: [
       "Find the Brahui word for something you know in English or Urdu.",

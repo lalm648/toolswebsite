@@ -127,6 +127,10 @@ The owner asked for the first two on 24 December. Both are built.
   - The Urdu prose on the Urdu page is an AI's. **The owner has not read it.**
   - No search volumes were found for any Brahui query. Google's suggestions (read 28 December 2026, Pakistan and US) say what people type, not how often: "brahui language translator" (also "in urdu", "app", "voice"), "brahui to urdu translation", "brahvi to urdu translation", "brahui language words", "brahui numbers", "how are you" and "i love you in brahui". The titles follow these. Typed too, with no page yet: "brahui keyboard", "brahui dictionary pdf". Search Console is the place for real numbers.
 - [x] **Brahui and Tamil words** (the owner, 28 December 2026: "pick a huge number of them"), at `/tools/dictionary/brahui-tamil-words`. 22 related words from DravLex, then 2,930 with Tamil through their first English meaning, with search and sound. Data and its notes: `src/lib/data/brahui-tamil.json`; rules: `src/lib/data/brahui-tamil.ts`. The Tamil is an AI's: **no Tamil speaker has read it.** Only the 22 are called related.
+- [x] **One clean Brahui voice** (the owner chose it by ear, 28 December 2026: "2 is a gem"). 5,299 words now use [qkhawaja's Brahui AI voice](https://huggingface.co/qkhawaja/brahui-tts-vits-browser); before, 6,676 clips were a Hindi computer voice. A word was made up to 12 times and kept only when a Brahui speech reader heard our spelling (4,950 letter for letter, 349 with letters that sound alike). The list is `src/lib/data/brahui-voice.json`. The 1,358 words that did not pass keep their older clip if they had one, and all example sentences are unchanged.
+  - **Licence: CC BY-NC 4.0, non-commercial, with credit.** With ads or anything for sale on the site, its maker's permission is needed first. The site must keep calling it an AI voice.
+  - BrahuiSpeech-70H-V2 (real speakers) was tried too: 578 words could be cut out cleanly. Not used: uneven, and its page leaves the rights to the source media open.
+  - No speaker has listened to all of them.
 
 ## Waiting for the owner
 
@@ -163,7 +167,7 @@ The owner asked for the first two on 24 December. Both are built.
 ## Putting the owner's recordings on the site
 
 - [ ] Not built yet. Recordings are saved in `brahui-studio/recordings/` with an index. A script has to copy each clip to `public/brahui/audio/<key>.m4a`, where the key comes from the app's own `audioKey(canon(word))`, add the key to `AUDIOKEYS`, and change `AUDIOREV` when it replaces an existing clip. `scripts/render-words.mjs` shows all three steps.
-- [ ] The current clips are computer voices. The translator page says so. Change that text once real recordings are live.
+- [ ] The current clips are AI voices, and the pages say so (`BrahuiVoiceCredit.tsx`). Change that text once real recordings are live.
 
 ## Done
 

@@ -124,9 +124,10 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
   const later: Array<{ latin: string; gloss: string; pos: string; from: string; id: string }> = [];
   const add = (latin: string, pos: string, gloss: string, uses: number, borrowed: string, id: string) => {
     const word = engine.canon(latin);
-    const key = engine.audioKey(word);
+    /* The clip of the word as it is shown. An older one can be filed under its book spelling, with the joining marks. */
+    const key = [bare(latin), latin].map((text) => engine.audioKey(engine.canon(text))).find((name) => recorded.has(name)) ?? "";
     seen.add(word);
-    entries.push([bare(latin), isHome(latin, gloss) ? withQaf(script(latin)) : script(latin), pos, gloss, uses, borrowed, recorded.has(key) ? key : "", id]);
+    entries.push([bare(latin), isHome(latin, gloss) ? withQaf(script(latin)) : script(latin), pos, gloss, uses, borrowed, key, id]);
   };
   for (const row of html.match(/<article class="lexrow"[^>]*>/g) ?? []) {
     const read = (name: string) => row.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1] ?? "";

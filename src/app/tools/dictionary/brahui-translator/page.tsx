@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import BrahuiPage, { brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
+import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
 import BrahuiTranslatorTool from "@/components/tool/BrahuiTranslatorTool";
 import { readTranslatorData, readWordPages } from "@/lib/data/brahui-source";
 import { phraseGroups } from "@/lib/data/brahui-topics";
@@ -58,6 +59,7 @@ export default function BrahuiTranslatorPage() {
         <h2 id="about" className={brahuiHeading}>English to Brahui, Urdu to Brahui, and back</h2>
         <div className="mt-3 max-w-3xl space-y-3 text-base leading-7 text-[var(--muted-foreground)]">
           {content.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          <p>The sound of a word is an <BrahuiVoiceCredit /></p>
         </div>
       </section>
     </BrahuiPage>

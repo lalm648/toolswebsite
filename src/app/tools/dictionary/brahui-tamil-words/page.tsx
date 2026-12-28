@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import BrahuiPage, { brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
+import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
 import BrahuiTamilFinder from "@/components/tool/BrahuiTamilFinder";
 import { readTranslatorData } from "@/lib/data/brahui-source";
 import tamil from "@/lib/data/brahui-tamil.json";
@@ -96,7 +97,7 @@ export default function BrahuiTamilPage() {
         <p className="mt-2 max-w-3xl text-base leading-7 text-[var(--muted-foreground)]">
           The similar words follow{" "}
           <a href="https://github.com/lexibank/dravlex" className="font-semibold text-[var(--accent-700)] underline underline-offset-2">DravLex</a>{" "}
-          (Kolipakam and others, 2018, CC BY 4.0). The Tamil in the A–Z list was written by AI from the English meaning, and no Tamil speaker has checked it yet. The Latin letters beside it follow the Tamil spelling. The Brahui sound is a computer voice.
+          (Kolipakam and others, 2018, CC BY 4.0). The Tamil in the A–Z list was written by AI from the English meaning, and no Tamil speaker has checked it yet. The Latin letters beside it follow the Tamil spelling. The Brahui sound is an <BrahuiVoiceCredit />
         </p>
       </section>
     </BrahuiPage>

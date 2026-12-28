@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import BrahuiSound from "@/components/tool/BrahuiSound";
+import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
 import { readWordPages } from "@/lib/data/brahui-source";
 import type { WordPage, Written } from "@/lib/data/brahui-word-pages";
 import { buildMetadata, siteUrl } from "@/lib/seo/metadata";
@@ -98,6 +99,7 @@ export default async function BrahuiWordPage({ params }: Props) {
             <p className="mt-3 text-sm leading-6 text-[var(--muted-foreground)]">
               {page.typed !== page.latin ? <>In plain letters: <b className="text-[var(--ink-900)]">{page.typed}</b>. </> : null}
               A Brahui speaker has confirmed this word.
+              {page.audio ? <> The sound is an <BrahuiVoiceCredit /></> : null}
             </p>
           </header>
 
