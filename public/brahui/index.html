@@ -8511,13 +8511,36 @@ function audioKey(s){
 }
 let clip=null;
 let clipToken=0;
+function saidAs(s){ return s.replace(/[-=]/g,'').replace(/\.(?=[^\s.”’)])/g,' ').replace(/\s+/g,' ').trim().replace(/[.?!]+$/,''); }
 /* A clip is filed under the text as it is read: kannińg, not the book's kann-ińg, and no stop
    at the end. asSaid() in src/lib/tools/brahui-sound.ts has the same rule. Older clips are
    under the book's spelling. */
 function clipKey(s){
-  const said=s.replace(/[-=]/g,'').replace(/\.(?=[^\s.”’)])/g,' ').replace(/\s+/g,' ').trim().replace(/[.?!]+$/,'');
+  const said=saidAs(s);
   for(const text of [said,canon(said)]){ const key=audioKey(text); if(AUDIOSET.has(key)) return key; }
   return audioKey(s);
+}
+/* What has no clip is spoken by the site when asked, in the same AI voice. Phones play sound only
+   from a tap, so the player starts on the tap with a moment of silence and then takes the real
+   sound. src/lib/tools/brahui-play.ts does the same for the translator. */
+const SILENCE='data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+function playLive(latin,onFail,reps){
+  if(clip){ clip.pause(); clip=null; }
+  const mine=++clipToken, a=new Audio(SILENCE);
+  let left=Math.max(1,reps||1);
+  clip=a; a.play().catch(()=>{});
+  const wait=setTimeout(()=>{ if(mine===clipToken) toast('Making the sound…'); },700);
+  const text=saidAs(latin.normalize('NFC').toLowerCase())+(/\?\s*$/.test(latin)?'?':'');
+  fetch('/api/brahui-voice?v=1&text='+encodeURIComponent(text)).then(r=>{ if(!r.ok) throw new Error(r.status); return r.blob(); }).then(sound=>{
+    clearTimeout(wait);
+    if(mine!==clipToken) return;
+    const url=URL.createObjectURL(sound), rate=document.getElementById('rate');
+    a.src=url;
+    a.preservesPitch=a.webkitPreservesPitch=true;
+    a.playbackRate=(rate&&parseFloat(rate.value))||1;
+    a.onended=()=>{ if(mine!==clipToken) return; if(--left>0) return void setTimeout(()=>{ if(mine===clipToken) a.play().catch(()=>{}); },120); clip=null; URL.revokeObjectURL(url); };
+    return a.play();
+  }).catch(()=>{ clearTimeout(wait); if(mine===clipToken) onFail(); });
 }
 function playClip(key,onFail,reps){
   if(clip){ clip.pause(); clip=null; }
@@ -8931,6 +8954,7 @@ function speak(txt,latin,literal){
   if(latin){
     const k=clipKey(latin.trim());
     if(AUDIOSET.has(k)){ msg(''); return playClip(k,()=>recordingUnavailable(latin,true)); }
+    msg(''); return playLive(latin,()=>recordingUnavailable(latin,false));
   }
   recordingUnavailable(latin||txt,false);
 }
@@ -8970,7 +8994,7 @@ function recordingUnavailable(label,failed){
     msg('The prepared recording could not load. Check that the audio folder was deployed. No device voice was used.');
     return;
   }
-  toast(`No recording yet for <b>${h(label||'this text')}</b>. Device voice is off, so nothing was guessed at.`);
+  toast(`<b>${h(label||'This text')}</b> could not be spoken just now. Check your connection and try again.`);
 }
 function drill(txt,reps,latin,literal){
   const n=reps||3;
@@ -8978,7 +9002,7 @@ function drill(txt,reps,latin,literal){
   if(engine==='recorded'&&latin){
     const key=clipKey(latin.trim());
     if(AUDIOSET.has(key)){ msg(''); return playClip(key,()=>recordingUnavailable(latin,true),n); }
-    return recordingUnavailable(latin,false);
+    msg(''); return playLive(latin,()=>recordingUnavailable(latin,false),n);
   }
   if(literal) return speak(Array(n).fill(txt).join('، '),null,true);
   if(latin) return speak(txt,Array(n).fill(latin).join(' '));

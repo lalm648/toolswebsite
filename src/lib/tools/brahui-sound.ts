@@ -6,6 +6,36 @@
 export const asSaid = (text: string) =>
   text.replace(/[-=]/g, "").replace(/\.(?=[^\s.”’)])/g, " ").replace(/\s+/g, " ").trim().replace(/[.?!]+$/, "");
 
+const VOICE_LETTERS: Record<string, string> = {
+  x: "kh", c: "ch", ş: "sh", ń: "n", ŧ: "ṭ", đ: "ḍ", ŕ: "ṛ", ģ: "gh", á: "ā", í: "ī", ú: "ū", v: "w", ź: "zh", ļ: "ḷ", "ʰ": "h", "ʼ": "'", "ₐ": "a", "،": ",", "…": ",", ";": ",", ":": ",",
+};
+/** The most the voice says at one time. */
+export const VOICE_LIMIT = 300;
+/**
+ * Brahui in our letters, written the way the AI voice reads it. Empty when it holds something the voice has no
+ * sound for, such as a digit or Urdu script: a sentence is spoken whole or not at all.
+ */
+export function voiceLetters(text: string): string {
+  const read = [...asSaid(text.normalize("NFC").toLowerCase()).replace(/[“”‘’"()\u0303]/g, "")].map((letter) => VOICE_LETTERS[letter] ?? letter).join("").trim();
+  return /[a-zāīū]/.test(read) && /^[a-zāīūḍḷṉṛṭ' ,.?!]+$/.test(read) ? read : "";
+}
+/** Where a sentence with no sound file is spoken. */
+export const voiceAddress = (text: string) => `/api/brahui-voice?v=1&text=${encodeURIComponent(asSaid(text.normalize("NFC").toLowerCase()) + (/\?\s*$/.test(text) ? "?" : ""))}`;
+
+const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, "").replace(/[^\p{L}]/gu, "");
+/**
+ * Brahui that was typed, in our letters: a word typed in Brahui script or without its marks is said as the
+ * dictionary writes it. Empty when a word in script is not known in that same form.
+ */
+export function typedInLetters(words: Array<{ source: string; stop?: string; comma?: boolean }>, picks: Array<{ latin: string; script: string } | undefined>): string {
+  const said = words.map(({ source, stop, comma }, index) => {
+    const pick = picks[index];
+    const word = pick && (plain(pick.latin) === plain(source) || plain(pick.script) === plain(source)) ? pick.latin : source;
+    return voiceLetters(word) && word + (comma ? "," : "") + (stop ?? "");
+  });
+  return said.every(Boolean) ? said.join(" ") : "";
+}
+
 /** FNV-1a, as audioKey() in the app has it. */
 export function soundKey(text: string): string {
   let hash = 0x811c9dc5;

@@ -297,7 +297,11 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
       },
       {
         question: "Is what I type sent anywhere?",
-        answer: "No. The word list is downloaded to your browser once and the translation happens there. Your text is not uploaded."
+        answer: "Not to translate it. The word list is downloaded to your browser once and the translation happens there. Only when you press Listen on a sentence that has no stored sound is its Brahui text sent to this website, which makes the sound and may keep it so that it plays faster next time."
+      },
+      {
+        question: "Can I hear the Brahui translation?",
+        answer: "Yes. Press the speaker under a translation to hear it. Words, phrases and new sentences are said by a Brahui AI voice, not a recording of a person, so a word can come out wrong."
       }
     ],
     keywords: ["brahui translator", "brahui language translator", "english to brahui translation", "urdu to brahui translation", "brahvi to urdu translation", "brahui to english"],

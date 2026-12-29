@@ -4,6 +4,20 @@ const nextConfig: NextConfig = {
   // Another package-lock.json can exist above this project on local machines.
   // Keep tracing scoped to this app instead of letting Next infer the parent folder.
   outputFileTracingRoot: process.cwd(),
+  // The Brahui voice reads its model, and onnxruntime its library, by a path that tracing cannot follow.
+  // The other systems' libraries would take the function over Vercel's 250 MB.
+  outputFileTracingIncludes: {
+    "/api/brahui-voice": ["./brahui-voice/model.onnx", "./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/libonnxruntime.so.1"],
+  },
+  outputFileTracingExcludes: {
+    "/api/brahui-voice": [
+      "./node_modules/onnxruntime-node/bin/napi-v6/darwin/**",
+      "./node_modules/onnxruntime-node/bin/napi-v6/win32/**",
+      "./node_modules/onnxruntime-node/bin/napi-v6/linux/arm64/**",
+      "./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/libonnxruntime_providers_*",
+      "./public/**",
+    ],
+  },
   // @jsquash/avif ships its encoder as a WebAssembly module. Turbopack currently
   // stalls building the emscripten glue, so the app is built with webpack
   // (see the `--webpack` flag in package.json scripts) with async WASM enabled.
