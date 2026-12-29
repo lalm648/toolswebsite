@@ -1,10 +1,11 @@
 # The Brahui AI voice
 
-`model.onnx` and `letters.json` are https://huggingface.co/qkhawaja/brahui-tts-vits-browser by qkhawaja, licence
+`reads.onnx`, `speaks.onnx` and `letters.json` are https://huggingface.co/qkhawaja/brahui-tts-vits-browser by qkhawaja, licence
 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): **non-commercial use only, with credit**.
 
-Change made: the weights are stored as 16-bit numbers, which halves the file (114 MB to 58 MB). They are turned back into
-32-bit numbers when the model loads.
+Changes made: the weights are stored as 16-bit numbers, which halves the size (114 MB to 58 MB), and are turned back into
+32-bit numbers on loading. The model is cut in two, where the letters have been read and before they are spoken, so that
+the long vowels e, o and á can be corrected in between and held longer. Its randomness is lowered from 0.667 to 0.5.
 
 The voice is modelled on a real speaker who agreed to its release. Its maker asks that it is never used to impersonate
 anyone, to deceive, or to put words in a real person's mouth, and that it is always called an AI voice.

@@ -1,5 +1,6 @@
 "use client";
 
+import { clipAddress } from "@/lib/tools/brahui-sound";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -10,7 +11,7 @@ export default function BrahuiSound({ audio, word, small = false }: { audio: str
 
   const play = () => {
     setFailed(false);
-    clip.current ??= new Audio(`/brahui/audio/${audio}.m4a`);
+    clip.current ??= new Audio(clipAddress(audio));
     clip.current.currentTime = 0;
     clip.current.play().catch((error: DOMException) => {
       if (error.name !== "AbortError") setFailed(true);

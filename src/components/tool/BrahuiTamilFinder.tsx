@@ -1,5 +1,6 @@
 "use client";
 
+import { clipAddress } from "@/lib/tools/brahui-sound";
 import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { plainLatin } from "@/lib/tools/brahui-plain";
 
@@ -39,7 +40,7 @@ export default function BrahuiTamilFinder({ total, listClass, children }: { tota
     if (!key) return;
     setProblem("");
     clip.current?.pause();
-    clip.current = new Audio(`/brahui/audio/${key}.m4a`);
+    clip.current = new Audio(clipAddress(key));
     clip.current.play().catch((error: DOMException) => {
       if (error.name !== "AbortError") setProblem("The sound could not be played. Please try again.");
     });
