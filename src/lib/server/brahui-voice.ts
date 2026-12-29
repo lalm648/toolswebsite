@@ -24,16 +24,49 @@ const voice = () => {
 };
 
 /*
-  Brahui e, o and á are always long and never change on the way: they, know, father. Left alone, the
-  model says o almost as ú (kuno like "zoo"), e near í, and all three short. So each o is moved away
-  from ú, each e away from í, and the three are held longer. The owner, a Brahui speaker, heard the
-  fault; the amounts are from measuring the vowels (docs/brahui-checklist.md).
+  How Brahui is said, as the owner, a Brahui speaker, corrected it. Left alone, the model gets all of
+  this wrong; the amounts are from measuring its vowels (docs/brahui-checklist.md).
+  - o is "know", never near ú; e is "say", never near í; u keeps its pesh, never a zabar. Each is moved
+    away from the vowel it slips into. e needs most where a word ends in it, or is only that.
+  - The long vowels are held: á, e, o most, then í and ú. The rest is said a little shorter, so that
+    speech is no slower for it: "relaxed vowels, not sound speed slower".
+  - A doubled consonant is held, so that it closes one part of the word and opens the next: mas-sur.
+  - ae glides from a to e, and is long.
+  - kʰ and gʰ are a clear k and g. The model's own "kh" is x and its "gh" is ģ (voiceLetters()).
 */
-const AWAY: Array<[letter: string, from: string, by: (before: string) => number]> = [
-  ["o", "ū", (before) => (/[mn]/.test(before) ? 0.9 : 0.8)],
-  ["e", "ī", () => 0.25],
+const SPACE = " .?!,";
+const AWAY: Array<[letter: string, from: string, by: (said: string[], at: number) => number]> = [
+  ["o", "ū", (said, at) => (/[mn]/.test(said[at - 1]) ? 1.2 : 0.9)],
+  ["e", "ī", (said, at) => {
+    const ends = SPACE.includes(said[at + 1]);
+    if (said[at - 1] === "a") return ends && said[at - 2] === " " ? 0.9 : 0.25;
+    return !ends ? 0.25 : /[ ']/.test(said[at - 1]) ? 0.9 : 0.8;
+  }],
+  ["u", "a", () => 0.4],
 ];
-const LONGER: Record<string, number> = { o: 1.6, e: 1.6, ā: 1.5 };
+/** How much longer, and the fewest beats (16 ms) for the letter and for the place after it: in one or two words, and in a sentence. */
+const LONGER: Record<string, [stretch: number, few: number, many: number]> = { ā: [1.5, 6, 5], e: [1.45, 5, 4], o: [1.45, 5, 4], ī: [1.2, 4, 3], ū: [1.2, 4, 3] };
+const OTHERS = 0.8;
+
+type Reading = { means: Tensor; spreads: Tensor; hidden: Tensor };
+
+/** Mixes places of one reading's means into another's. */
+function mix(into: Reading, from: Reading, places: number[], share = 1) {
+  const [there, here] = [into.means.data as Float32Array, from.means.data as Float32Array];
+  const wide = into.means.dims[2];
+  for (const place of places) for (let i = place * wide; i < (place + 1) * wide; i++) there[i] += share * (here[i] - there[i]);
+}
+
+async function read(line: string[]): Promise<Reading> {
+  const [reads] = await voice();
+  const size = line.length * 2 + 1;
+  // The model has an empty place before, between and after the letters: letter n is at 2n + 1.
+  const { means, spreads, hidden } = await reads.run({
+    input_ids: new Tensor("int64", BigInt64Array.from([0, ...line.flatMap((letter) => [ids[letter], 0])], BigInt), [1, size]),
+    attention_mask: new Tensor("int64", new BigInt64Array(size).fill(BigInt(1)), [1, size]),
+  });
+  return { means, spreads, hidden } as Reading;
+}
 
 /** Short enough to be said in one breath: a long sentence is split at its commas, or between words. */
 export function breaths(text: string, most = 140): string[] {
@@ -49,40 +82,73 @@ export function breaths(text: string, most = 140): string[] {
   return parts;
 }
 
-async function say(part: string): Promise<Float32Array> {
-  const text = /[?!]$/.test(part) ? ` ${part}` : ` ${part.replace(/[\s.,]+$/, "")} .`;
-  const said = [...text];
-  const size = said.length * 2 + 1;
-  const attention_mask = new Tensor("int64", new BigInt64Array(size).fill(BigInt(1)), [1, size]);
-  const [reads, speaks] = await voice();
-  // The model has an empty place before, between and after the letters.
-  const read = (line: string[]) =>
-    reads.run({ input_ids: new Tensor("int64", BigInt64Array.from([0, ...line.flatMap((letter) => [ids[letter], 0])], BigInt), [1, size]), attention_mask });
+/** The letters as the model reads them. */
+export const spelled = (part: string) => [...(/[?!]$/.test(part) ? ` ${part}` : ` ${part.replace(/[\s.,]+$/, "")} .`)
+  // "de e": the second e starts afresh, or the two run together.
+  .replace(/(?<=[aeiouāīū]) e(?=[ .?!,])/g, " 'e")];
 
-  const { means, spreads, hidden } = await read(said);
-  const plain = means.data as Float32Array;
-  const wide = plain.length / size;
-  const moved = plain.slice();
-  for (const [letter, from, by] of AWAY) {
-    if (!said.includes(letter)) continue;
-    const other = (await read(said.map((one) => (one === letter ? from : one)))).means.data as Float32Array;
+/** The fewest beats of each place, and how much longer than the model would each is held. */
+export function lengths(said: string[]): { stretch: Float32Array; least: Float32Array } {
+  const size = said.length * 2 + 1;
+  const stretch = new Float32Array(size).fill(OTHERS);
+  const least = new Float32Array(size);
+  const few = said.join("").trim().split(/\s+/).length <= 3;
+  const hold = (at: number, letter: number, after: number) => {
+    least[at * 2 + 1] = Math.max(least[at * 2 + 1], letter);
+    least[at * 2 + 2] = Math.max(least[at * 2 + 2], after);
+  };
+  said.forEach((letter, at) => {
+    const long = LONGER[letter];
+    if (long || /[aiu]/.test(letter)) stretch.fill(long?.[0] ?? 1, at * 2 + 1, at * 2 + 3);
+    if (long) hold(at, few ? long[1] : long[2], few ? long[1] : long[2]);
+    else if (!/[aiu .,?!']/.test(letter) && said[at + 1] === letter) hold(at, 4, few ? 3 : 2);
+    if (letter === "a" && said[at + 1] === "e") hold(at, 4, 3);
+    else if (letter === "a" && /[āīū]/.test(said[at - 1])) hold(at, 3, 3);
+  });
+  return { stretch, least };
+}
+
+async function say(part: string): Promise<Float32Array> {
+  const said = spelled(part);
+  const size = said.length * 2 + 1;
+  const [, speaks] = await voice();
+  const line = await read(said);
+  const plain = (line.means.data as Float32Array).slice();
+  const wide = line.means.dims[2];
+  const others = new Map<string, Float32Array>();
+  for (const [letter, from] of AWAY) {
+    if (said.includes(letter)) others.set(letter, (await read(said.map((one) => (one === letter ? from : one)))).means.data as Float32Array);
+  }
+
+  const gliding = said.flatMap((letter, at) => (letter === "a" && said[at + 1] === "e" ? [at] : []));
+  if (gliding.length) {
+    const open = await read(said.map((letter, at) => (gliding.includes(at - 1) ? " " : letter)));
+    mix(line, open, gliding.flatMap((at) => [at * 2, at * 2 + 1]));
+    mix(line, open, gliding.map((at) => at * 2 + 2), 0.5);
+  }
+  const vowel = (at: number) => [at * 2, at * 2 + 1, at * 2 + 2];
+  // An e of its own after a vowel is read as after a consonant, or it turns into í.
+  const apart = said.flatMap((letter, at) => (letter === "e" && said[at - 1] === "'" && SPACE.includes(said[at + 1]) ? [at] : []));
+  if (apart.length) mix(line, await read(said.map((letter, at) => (apart.includes(at + 2) ? "r" : apart.includes(at + 1) ? " " : letter))), apart.flatMap(vowel));
+  // It has a little of a in it, and so has ae as a word.
+  for (const at of [...apart, ...gliding.filter((one) => said[one - 1] === " " && said[one + 2] === " ").map((one) => one + 1)]) {
+    mix(line, await read(said.map((letter, one) => (one === at ? "a" : letter))), vowel(at), 0.42);
+  }
+
+  const moved = line.means.data as Float32Array;
+  for (const [letter, , by] of AWAY) {
+    const other = others.get(letter);
+    if (!other) continue;
     said.forEach((one, at) => {
       if (one !== letter) return;
-      const amount = by(said[at - 1] ?? "");
+      const amount = by(said, at);
       for (let i = Math.max(0, at * 2 - 1) * wide; i < Math.min(size, at * 2 + 4) * wide; i++) moved[i] += amount * (plain[i] - other[i]);
     });
   }
-  const stretch = new Float32Array(size).fill(1);
-  const least = new Float32Array(size);
-  const few = said.join("").trim().split(/\s+/).length <= 2;
-  said.forEach((letter, at) => {
-    if (!LONGER[letter]) return;
-    stretch.fill(LONGER[letter], at * 2 + 1, at * 2 + 3);
-    least.fill(few ? 5 : 4, at * 2 + 1, at * 2 + 3);
-  });
+  const { stretch, least } = lengths(said);
   const { waveform } = await speaks.run({
-    attention_mask, spreads, hidden,
-    means: new Tensor("float32", moved, means.dims),
+    ...line,
+    attention_mask: new Tensor("int64", new BigInt64Array(size).fill(BigInt(1)), [1, size]),
     stretch: new Tensor("float32", stretch, [1, 1, size]),
     least: new Tensor("float32", least, [1, 1, size]),
   }, ["waveform"]);

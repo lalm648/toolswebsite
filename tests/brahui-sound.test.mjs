@@ -7,7 +7,7 @@ import vm from "node:vm";
 import { buildTranslatorData, loadBrahuiEngine } from "../src/lib/data/brahui-translator-data.ts";
 import { parseUrduMeanings } from "../src/lib/data/brahui-urdu.ts";
 import { pitchOf, steady } from "../src/lib/server/brahui-steady.ts";
-import { breaths, speakBrahui } from "../src/lib/server/brahui-voice.ts";
+import { breaths, lengths, speakBrahui, spelled } from "../src/lib/server/brahui-voice.ts";
 import { asSaid, soundKey, typedInLetters, voiceAddress, voiceLetters } from "../src/lib/tools/brahui-sound.ts";
 
 const app = path.join(path.resolve(import.meta.dirname, ".."), "public/brahui");
@@ -44,14 +44,16 @@ test("phrases and whole sentences have their sound, but for the few listed as si
 test("our letters are written as the voice reads them, or not at all", () => {
   assert.equal(voiceLetters("í piŕíá daro hináŧ."), "ī piṛīā daro hināṭ");
   assert.equal(voiceLetters("Ant xan-ás?"), "ant khanās");
+  // The owner: "not hattar, its khat tar, kaaf is very visible". "kh" would be said as x.
+  assert.equal(voiceLetters("kʰaŧŧár gʰorí bʰallun"), "kaṭṭār gorī bhallun");
   for (const text of ["", "5 meļ", "نن مشا", "...", "a<b"]) assert.equal(voiceLetters(text), "", text);
   const cannot = [...data.phrases.map(([, latin]) => latin), ...data.entries.map(([latin]) => latin)].filter((text) => !voiceLetters(text));
   assert.deepEqual(cannot, []);
 });
 
 test("a question stays a question in the address", () => {
-  assert.equal(voiceAddress("Ní antae bataves?"), `/api/brahui-voice?v=2&text=${encodeURIComponent("ní antae bataves?")}`);
-  assert.equal(voiceAddress("dá kasar."), "/api/brahui-voice?v=2&text=d%C3%A1%20kasar");
+  assert.equal(voiceAddress("Ní antae bataves?"), `/api/brahui-voice?v=3&text=${encodeURIComponent("ní antae bataves?")}`);
+  assert.equal(voiceAddress("dá kasar."), "/api/brahui-voice?v=3&text=d%C3%A1%20kasar");
 });
 
 test("Brahui typed without marks or in script is said as the dictionary writes it", () => {
@@ -67,6 +69,16 @@ test("the voice speaks a new sentence", async () => {
   assert.equal(sound[0], 0xff, "an MP3 frame");
   // 48 kbit/s: between one and four seconds.
   assert.ok(sound.length > 6000 && sound.length < 24000, String(sound.length));
+});
+
+test("long vowels and doubled consonants are held, and nothing else is", () => {
+  const held = (text) => {
+    const said = spelled(text);
+    const { stretch, least } = lengths(said);
+    return { said: said.join(""), least: said.map((letter, at) => [letter, least[at * 2 + 1]]).filter(([, beats]) => beats).map(([letter]) => letter).join(""), quick: stretch[1] < 1 };
+  };
+  assert.deepEqual(held("massur kaṭṭār nan ka hinā"), { said: " massur kaṭṭār nan ka hinā .", least: "sṭāā", quick: true });
+  assert.equal(held("ae ki de e").said, " ae ki de 'e .");
 });
 
 test("a trembling voice that climbs is made steady and settles", () => {
