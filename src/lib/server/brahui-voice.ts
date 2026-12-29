@@ -36,13 +36,18 @@ const voice = () => {
 */
 const SPACE = " .?!,";
 const AWAY: Array<[letter: string, from: string, by: (said: string[], at: number) => number]> = [
-  ["o", "ū", (said, at) => (/[mn]/.test(said[at - 1]) ? 1.2 : 0.9)],
+  ["o", "ū", (said, at) => {
+    if (said[at - 1] === "m") return said[at + 1] === "n" ? 0.5 : 0.6;
+    return /[dn]/.test(said[at - 1]) || /[dm]/.test(said[at + 1]) ? 1 : 0.75;
+  }],
   ["e", "ī", (said, at) => {
     const ends = SPACE.includes(said[at + 1]);
     if (said[at - 1] === "a") return ends && said[at - 2] === " " ? 0.9 : 0.25;
     return !ends ? 0.25 : /[ ']/.test(said[at - 1]) ? 0.9 : 0.8;
   }],
   ["u", "a", () => 0.4],
+  // Less than nothing: a goes a little towards á. A true zabar, not a short e (nan, parí).
+  ["a", "ā", (said, at) => (said[at + 1] === "e" ? 0 : -0.3)],
 ];
 /** How much longer, and the fewest beats (16 ms) for the letter and for the place after it: in one or two words, and in a sentence. */
 const LONGER: Record<string, [stretch: number, few: number, many: number]> = { ā: [1.5, 6, 5], e: [1.45, 5, 4], o: [1.45, 5, 4], ī: [1.2, 4, 3], ū: [1.2, 4, 3] };
@@ -102,6 +107,9 @@ export function lengths(said: string[]): { stretch: Float32Array; least: Float32
     if (long || /[aiu]/.test(letter)) stretch.fill(long?.[0] ?? 1, at * 2 + 1, at * 2 + 3);
     if (long) hold(at, few ? long[1] : long[2], few ? long[1] : long[2]);
     else if (!/[aiu .,?!']/.test(letter) && said[at + 1] === letter) hold(at, 4, few ? 3 : 2);
+    // A doubled c is two letters to the model: macci.
+    if (said.slice(at, at + 4).join("") === "chch") hold(at, 4, 3);
+    if (said.slice(at - 2, at + 1).join("") === " hu") hold(at, 3, 3);
     if (letter === "a" && said[at + 1] === "e") hold(at, 4, 3);
     else if (letter === "a" && /[āīū]/.test(said[at - 1])) hold(at, 3, 3);
   });
@@ -134,6 +142,10 @@ async function say(part: string): Promise<Float32Array> {
   for (const at of [...apart, ...gliding.filter((one) => said[one - 1] === " " && said[one + 2] === " ").map((one) => one + 1)]) {
     mix(line, await read(said.map((letter, one) => (one === at ? "a" : letter))), vowel(at), 0.42);
   }
+
+  // hur, hullí: after an h that starts a word, u needs more of its pesh.
+  const pesh = said.flatMap((letter, at) => (letter === "u" && said[at - 1] === "h" && said[at - 2] === " " ? [at] : []));
+  if (pesh.length) mix(line, await read(said.map((letter) => (letter === "u" ? "ū" : letter))), pesh.flatMap(vowel), 0.5);
 
   const moved = line.means.data as Float32Array;
   for (const [letter, , by] of AWAY) {
