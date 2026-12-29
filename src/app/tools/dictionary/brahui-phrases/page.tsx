@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import BrahuiPage, { brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
+import BrahuiSound from "@/components/tool/BrahuiSound";
+import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
 import BrahuiPhrasebook from "@/components/tool/BrahuiPhrasebook";
 import { readTranslatorData, readWordPages } from "@/lib/data/brahui-source";
 import { phraseGroups } from "@/lib/data/brahui-topics";
@@ -37,7 +39,7 @@ export default function BrahuiPhrasesPage() {
       <header className="space-y-3 pt-2">
         <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink-900)] sm:text-3xl">Brahui language words, phrases and numbers</h1>
         <p className="max-w-3xl text-base leading-7 text-[var(--muted-foreground)]">
-          The phrases were settled with a Brahui speaker. Each has its meaning in English and Urdu. For anything else, use the{" "}
+          The phrases were settled with a Brahui speaker. Each has its meaning in English and Urdu. The sound is an <BrahuiVoiceCredit /> For anything else, use the{" "}
           <Link href="/tools/dictionary/brahui-translator" className="font-semibold text-[var(--accent-700)] underline underline-offset-2">Brahui translator</Link>.
         </p>
         <nav aria-label="On this page" className="flex flex-wrap gap-2">
@@ -53,11 +55,14 @@ export default function BrahuiPhrasesPage() {
             <h2 id={`${group.id}-title`} className={brahuiHeading}>{group.title}</h2>
             <ul className="mt-2 divide-y divide-[var(--outline-soft)]">
               {group.rows.map((row) => (
-                <li key={row.typed} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 py-3">
+                <li key={row.typed} className="flex items-center gap-2 py-3">
+                  {row.audio ? <BrahuiSound small audio={row.audio} word={row.brahui[0][0]} /> : null}
+                  <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-4">
                   <b lang="brh" className="text-lg font-semibold text-[var(--ink-900)]">{row.brahui.map(([latin]) => latin).join(" / ")}</b>
                   <span lang="brh" dir="rtl" className="text-xl leading-9 text-[var(--ink-900)]">{row.brahui[0][1]}</span>
                   <span className="text-base text-[var(--muted-foreground)]">{row.english}</span>
                   <span lang="ur" dir="rtl" className="text-base text-[var(--muted-foreground)]">{row.urdu}</span>
+                  </div>
                 </li>
               ))}
             </ul>

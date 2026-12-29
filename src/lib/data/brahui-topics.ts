@@ -3,9 +3,10 @@
   between the pages. The Brahui is never typed here. A phrase that is not among those
   settled with the owner stops the build.
 */
+import { asSaid, soundKey } from "../tools/brahui-sound.ts";
 import type { TranslatorData } from "../tools/brahui-translate";
 
-export type PhraseRow = { typed: string; english: string; urdu: string; brahui: Array<[latin: string, script: string]> };
+export type PhraseRow = { typed: string; english: string; urdu: string; brahui: Array<[latin: string, script: string]>; audio: string };
 export type PhraseGroup = { id: string; title: string; rows: PhraseRow[] };
 
 /** "asked for|shown as", where the two differ. */
@@ -19,14 +20,16 @@ const groups: Array<[id: string, title: string, asked: string[]]> = [
   ["time", "Time and weather", ["what time is it", "I will come in the evening", "it is cold", "it is hot", "it is raining"]],
 ];
 
-export function phraseGroups(data: Pick<TranslatorData, "sayings">, keyOf: (text: string) => string): PhraseGroup[] {
+export function phraseGroups(data: Pick<TranslatorData, "sayings" | "silent">, keyOf: (text: string) => string): PhraseGroup[] {
+  const silent = new Set(data.silent);
   return groups.map(([id, title, asked]) => ({
     id, title,
     rows: asked.map((item) => {
       const [typed, shown = typed] = item.split("|");
       const saying = data.sayings.find(([keys]) => keys.includes(keyOf(typed)));
       if (!saying) throw new Error(`Not among the settled phrases: ${typed}`);
-      return { typed, english: shown, urdu: saying[2], brahui: saying[3] };
+      const key = soundKey(asSaid(saying[3][0][0]));
+      return { typed, english: shown, urdu: saying[2], brahui: saying[3], audio: silent.has(key) ? "" : key };
     }),
   }));
 }

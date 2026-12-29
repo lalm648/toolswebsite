@@ -59,6 +59,8 @@ export type TranslatorData = {
   /** Everyday phrases said as a whole: how they are asked for, their meaning, and the Brahui. */
   /** Forms made with the regular endings that the owner read and called right. */
   confirmed: string[];
+  /** Phrases and sentences that have no sound file, by the name it would have: soundKey(). */
+  silent?: string[];
   sayings: Array<[keys: string[], english: string, urdu: string, brahui: Array<[latin: string, script: string]>]>;
   /** Nouns whose ending the texts write differently from caseOf(): "word|in|sg". */
   cases: Record<string, [latin: string, script: string]>;

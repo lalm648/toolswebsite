@@ -6,6 +6,7 @@
   engine out of public/brahui/index.html, because a second copy of those rules
   would drift and start naming recordings that do not exist.
 */
+import { asSaid, soundKey } from "../tools/brahui-sound.ts";
 import vm from "node:vm";
 import { caseOf, possessiveOf, sayingKey, type Case, type TranslatorData, type TranslatorEntry } from "../tools/brahui-translate.ts";
 import { phrases as everyday } from "./brahui-phrases.ts";
@@ -468,8 +469,10 @@ export function buildTranslatorData(html: string, detail: LexiconDetail, urdu: U
     [...en.map((text) => sayingKey(text, "en")), ...ur.map((text) => sayingKey(text, "ur"))], en[0], ur[0], brahui.map((text) => [bare(text), script(text)] as [string, string]),
   ]);
 
+  const silent = [...new Set([...phrases.map(([, latin]) => latin), ...sayings.flatMap(([, , , brahui]) => brahui.map(([latin]) => latin))].map((text) => soundKey(asSaid(text))))].filter((key) => !recorded.has(key));
+
   return {
-    sayings, verbs, ruled, older, plurals, preferred, firstForms: firstForms.map(bare), confirmed: confirmedForms.map(bare), cases, doubles, pronounCases, describing, definite, numbers, leaning,
+    silent, sayings, verbs, ruled, older, plurals, preferred, firstForms: firstForms.map(bare), confirmed: confirmedForms.map(bare), cases, doubles, pronounCases, describing, definite, numbers, leaning,
     readings: readings.map(([latin, english, urdu]) => [latin, script(latin), english, urdu] as [string, string, string, string]),
     entries, forms, little, phrases, possessives, checked, accepted, instead,
     urdu: [

@@ -3,7 +3,7 @@
 export default function BrahuiVoiceCredit() {
   return (
     <>
-      AI voice, not a recording of a person. Most words use the{" "}
+      AI voice, not a recording of a person. Most words and sentences use the{" "}
       <a href="https://huggingface.co/qkhawaja/brahui-tts-vits-browser" className="underline underline-offset-2">Brahui voice by qkhawaja</a> (CC BY-NC 4.0).
     </>
   );

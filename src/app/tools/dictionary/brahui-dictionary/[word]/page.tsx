@@ -109,7 +109,10 @@ export default async function BrahuiWordPage({ params }: Props) {
             <ul className="mt-4 divide-y divide-[var(--outline-soft)] empty:hidden">
               {page.examples.map((example) => (
                 <li key={example.latin} className="space-y-1 py-4 first:pt-0 last:pb-0">
-                  <p lang="brh" className="text-lg font-semibold leading-7 text-[var(--ink-900)]">{example.latin}</p>
+                  <div className="flex items-start justify-between gap-3">
+                    <p lang="brh" className="pt-2 text-lg font-semibold leading-7 text-[var(--ink-900)]">{example.latin}</p>
+                    {example.audio ? <BrahuiSound small audio={example.audio} word={example.latin} /> : null}
+                  </div>
                   <p lang="brh-Arab" dir="rtl" className="text-lg leading-9 text-[var(--ink-900)]">{example.script}</p>
                   <p className="text-base leading-7 text-[var(--muted-foreground)]">{example.english} <span className="whitespace-nowrap text-sm">(page {example.page})</span></p>
                 </li>
@@ -122,9 +125,12 @@ export default async function BrahuiWordPage({ params }: Props) {
               <h2 id="everyday" className={heading}>In everyday speech</h2>
               <ul className="mt-4 space-y-3">
                 {page.phrases.map((phrase) => (
-                  <li key={phrase.latin} className="text-lg leading-8 text-[var(--ink-900)]">
-                    <b lang="brh">{phrase.latin}</b> <Script>{phrase.script}</Script>
-                    <span className="block text-base text-[var(--muted-foreground)]">{phrase.english} · <span lang="ur" dir="rtl">{phrase.urdu}</span></span>
+                  <li key={phrase.latin} className="flex items-start justify-between gap-3 text-lg leading-8 text-[var(--ink-900)]">
+                    <div>
+                      <b lang="brh">{phrase.latin}</b> <Script>{phrase.script}</Script>
+                      <span className="block text-base text-[var(--muted-foreground)]">{phrase.english} · <span lang="ur" dir="rtl">{phrase.urdu}</span></span>
+                    </div>
+                    {phrase.audio ? <BrahuiSound small audio={phrase.audio} word={phrase.latin} /> : null}
                   </li>
                 ))}
               </ul>

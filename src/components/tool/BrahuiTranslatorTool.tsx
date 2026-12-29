@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExtern
 import BrahuiOtherLanguages from "@/components/tool/BrahuiOtherLanguages";
 import { Button } from "@/components/ui/button";
 import type { PhraseGroup } from "@/lib/data/brahui-topics";
+import { asSaid, soundKey } from "@/lib/tools/brahui-sound";
 import { sentenceLines } from "@/lib/tools/brahui-sentences";
 import { addSaved, readShared, sharedLink, type Kept } from "@/lib/tools/brahui-kept";
 import {
@@ -82,7 +83,11 @@ const subscribe = (tell: () => void) => {
 };
 const parseKept = (value: string): Kept[] => { try { const list = JSON.parse(value || "[]"); return Array.isArray(list) ? list : []; } catch { return []; } };
 
-type Load = { state: "loading" } | { state: "failed" } | { state: "ready"; translate: ReturnType<typeof createTranslator> };
+const spokenTexts = ({ silent, phrases, sayings }: TranslatorData) => {
+  const none = new Set(silent);
+  return new Set([...phrases.map(([, latin]) => latin), ...sayings.flatMap(([, , , brahui]) => brahui.map(([latin]) => latin))].map(asSaid).filter((said) => !none.has(soundKey(said))));
+};
+type Load = { state: "loading" } | { state: "failed" } | { state: "ready"; translate: ReturnType<typeof createTranslator>; sounds: Set<string> };
 type View = "translate" | "phrases" | "saved";
 
 export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: { heading: ReactNode; from?: Direction; phrases: PhraseGroup[] }) {
@@ -112,7 +117,7 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
         return response.json() as Promise<TranslatorData>;
       })
       .then((data) => {
-        setLoad({ state: "ready", translate: createTranslator(data) });
+        setLoad({ state: "ready", translate: createTranslator(data), sounds: spokenTexts(data) });
         const link = readShared(window.location.hash);
         // Someone who began typing before the words arrived keeps what they typed.
         if (link && !field.current?.value) { setDirection(link.from); setText(link.text); }
@@ -212,7 +217,9 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
     } catch { /* Closed without sharing. */ }
   };
 
-  const oneSound = !several ? found[0]?.audio : "";
+  /** A phrase or a whole sentence that has a sound file. */
+  const soundOf = (latin: string) => (load.state === "ready" && load.sounds.has(asSaid(latin)) ? soundKey(asSaid(latin)) : "");
+  const oneSound = toBrahui ? (!several && found[0]?.audio) || (now ? soundOf(now.latin) : "") : !several ? found[0]?.audio : soundOf(text);
   const openWord = opened === null ? undefined : result?.words[opened];
   const recent = kept.filter((item) => !item.star).slice(0, 4);
   const views: Array<[View, string, keyof typeof ICONS]> = [["translate", "Translate", "text"], ["phrases", "Phrases", "book"], ["saved", "Saved", "star"]];
@@ -320,7 +327,7 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
                       ) : null}
                     </div>
                   )}
-                  {soundError ? <p className="mt-2 text-sm text-[var(--ink-900)]">That recording did not play. Check your connection and try again.</p> : null}
+                  {soundError ? <p className="mt-2 text-sm text-[var(--ink-900)]">That sound did not play. Check your connection and try again.</p> : null}
                 </div>
                 {now ? (
                   <div className="flex min-h-12 items-center gap-1 px-2 pb-1 md:px-4">
@@ -398,7 +405,10 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
                 {result.phrases.map(([english, latin, script]) => (
                   <li key={latin} className="px-4 py-3 text-base leading-7 md:px-6">
                     <p lang="brh" dir="rtl" className="text-xl leading-10 text-[var(--ink-900)]">{script}</p>
-                    <p lang="brh" className="font-semibold text-[var(--ink-900)]">{latin}</p>
+                    <p lang="brh" className="flex items-center gap-1 font-semibold text-[var(--ink-900)]">
+                      {soundOf(latin) ? <button type="button" onClick={() => play(soundOf(latin))} aria-label={`Listen to ${latin}`} title="Listen" className={`${ICON_BUTTON} -ml-2.5`}><Icon name="play" /></button> : null}
+                      {latin}
+                    </p>
                     <p className="text-[var(--muted-foreground)]">{english}</p>
                   </li>
                 ))}
@@ -413,10 +423,12 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
           <div role="group" aria-label="Kind of phrase" className="flex gap-2 overflow-x-auto border-b border-[var(--outline-soft)] p-3 md:flex-wrap md:px-6">
             {phrases.map((item, index) => <button key={item.id} type="button" aria-pressed={index === group} onClick={() => setGroup(index)} className={`${CHIP} shrink-0`}>{item.title}</button>)}
           </div>
+          {soundError ? <p role="status" className="px-4 pt-3 text-base text-[var(--ink-900)] md:px-6">That sound did not play. Check your connection and try again.</p> : null}
           <ul className="grid md:grid-cols-2">
             {phrases[group].rows.map((row) => (
-              <li key={row.english} className="border-b border-[var(--outline-soft)]">
-                <button type="button" onClick={() => { setView("translate"); show(row.typed, "en"); }} className={`grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-4 px-4 py-3 text-left hover:bg-[var(--accent-50)] md:px-6 ${FOCUS}`}>
+              <li key={row.english} className="flex items-center border-b border-[var(--outline-soft)]">
+                {row.audio ? <button type="button" onClick={() => play(row.audio)} aria-label={`Listen to ${row.brahui[0][0]}`} title="Listen" className={`${ICON_BUTTON} ml-2 md:ml-4`}><Icon name="play" /></button> : null}
+                <button type="button" onClick={() => { setView("translate"); show(row.typed, "en"); }} className={`grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-4 px-4 py-3 text-left hover:bg-[var(--accent-50)] md:px-6 ${FOCUS}`}>
                   <b lang="brh" className="text-lg font-semibold text-[var(--ink-900)]">{row.brahui[0][0]}</b>
                   <span lang="brh" dir="rtl" className="text-xl leading-9 text-[var(--ink-900)]">{row.brahui[0][1]}</span>
                   <span className="text-base text-[var(--muted-foreground)]">{row.english}</span>

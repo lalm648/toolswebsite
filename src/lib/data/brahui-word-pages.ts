@@ -6,6 +6,7 @@
   written here to fill a gap: a word with no recording has no sound button, and a verb
   shows only the forms the texts have.
 */
+import { asSaid, soundKey } from "../tools/brahui-sound.ts";
 import { plainLetters, type TranslatorData } from "../tools/brahui-translate.ts";
 import { sentenceScript } from "./brahui-two-spellings.ts";
 import { loadBrahuiEngine, moreSentences, type LexiconDetail } from "./brahui-translator-data.ts";
@@ -15,9 +16,9 @@ export type VerbRow = { who: string; past?: Written; present?: Written; now?: Wr
 export type WordPage = {
   slug: string; id: string; latin: string; typed: string; script: string; kind: string; senses: string[];
   urdu: string[]; uses: number; audio: string;
-  examples: Array<{ latin: string; script: string; english: string; page: number }>;
+  examples: Array<{ latin: string; script: string; english: string; page: number; audio: string }>;
   forms: VerbRow[]; command?: Written;
-  phrases: Array<{ english: string; urdu: string; latin: string; script: string }>;
+  phrases: Array<{ english: string; urdu: string; latin: string; script: string; audio: string }>;
   related: Array<{ slug: string; latin: string; sense: string }>;
 };
 
@@ -46,11 +47,14 @@ export function buildWordPages(data: TranslatorData, detail: LexiconDetail, deci
   for (const item of Object.values(detail)) for (const example of (item.ex ?? []) as Example[]) texts.set(example[0], example);
   for (const example of moreSentences) if (!texts.has(example[0])) texts.set(example[0], example);
 
+  const recorded = new Set(engine.AUDIOKEYS);
+  const soundOf = (text: string) => { const key = soundKey(asSaid(text)); return recorded.has(key) ? key : ""; };
   const show = ([brahui, gloss, english, , page]: Example) => ({
     latin: brahui.replace(/[-=]/g, "").replace(/\.(?=[^\s.”’)])/g, " ").replace(/\s+/g, " "),
     script: sentenceScript(brahui, gloss, engine.line(brahui, { sukun: false })),
     english: /“/.test(english) === /”/.test(english) ? english : english.replace(/[“”]/g, ""),
     page,
+    audio: soundOf(brahui),
   });
 
   /* The texts are glossed word by word, so a sentence counts only where the word itself
@@ -108,7 +112,7 @@ export function buildWordPages(data: TranslatorData, detail: LexiconDetail, deci
     const phrases = data.sayings.flatMap(([, english, inUrdu, brahui]) => {
       const said = brahui.find(([text]) => text.split(" ").includes(latin));
       const meant = senses.some((sense) => new RegExp(`\\b${withoutTo(sense).replace(/[^a-z ]/g, ".")}\\b`, "i").test(english));
-      return said && meant ? [{ english, urdu: inUrdu, latin: said[0], script: said[1] }] : [];
+      return said && meant ? [{ english, urdu: inUrdu, latin: said[0], script: said[1], audio: soundOf(said[0]) }] : [];
     });
 
     const page: WordPage = {

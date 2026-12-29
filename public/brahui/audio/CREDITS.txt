@@ -1,6 +1,6 @@
 These sounds are AI voices, not recordings of a person.
 
-The words listed in src/lib/data/brahui-voice.json were made with
+The words and sentences listed in src/lib/data/brahui-voice.json were made with
 https://huggingface.co/qkhawaja/brahui-tts-vits-browser by qkhawaja,
 licence CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/).
 Changes: trimmed, made equally loud, and saved as AAC. Non-commercial use only.
