@@ -17,7 +17,7 @@
   so a bump is how an update actually reaches an installed app.
 */
 
-const VERSION = "13";
+const VERSION = "14";
 const SHELL = `brahui-shell-v${VERSION}`;
 const AUDIO = `brahui-audio-v${VERSION}`;
 const MINE = new Set([SHELL, AUDIO]);
