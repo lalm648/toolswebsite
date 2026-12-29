@@ -5,7 +5,7 @@ import BrahuiOtherLanguages from "@/components/tool/BrahuiOtherLanguages";
 import { Button } from "@/components/ui/button";
 import type { PhraseGroup } from "@/lib/data/brahui-topics";
 import { playSounds, type Playing } from "@/lib/tools/brahui-play";
-import { asSaid, soundKey, typedInLetters, voiceAddress, voiceLetters } from "@/lib/tools/brahui-sound";
+import { asSaid, clipAddress, soundKey, typedInLetters, voiceAddress, voiceLetters } from "@/lib/tools/brahui-sound";
 import { sentenceLines } from "@/lib/tools/brahui-sentences";
 import { addSaved, readShared, sharedLink, type Kept } from "@/lib/tools/brahui-kept";
 import {
@@ -89,7 +89,6 @@ const spokenTexts = ({ silent, phrases, sayings }: TranslatorData) => {
   return new Set([...phrases.map(([, latin]) => latin), ...sayings.flatMap(([, , , brahui]) => brahui.map(([latin]) => latin))].map(asSaid).filter((said) => !none.has(soundKey(said))));
 };
 type Load = { state: "loading" } | { state: "failed" } | { state: "ready"; translate: ReturnType<typeof createTranslator>; sounds: Set<string> };
-const clipAddress = (key: string) => `/brahui/audio/${key}.m4a`;
 const SOUND_NOTES = { making: "Making the sound…", failed: "That sound did not play. Check your connection and try again." };
 type View = "translate" | "phrases" | "saved";
 

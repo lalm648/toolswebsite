@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   // The Brahui voice reads its model, and onnxruntime its library, by a path that tracing cannot follow.
   // The other systems' libraries would take the function over Vercel's 250 MB.
   outputFileTracingIncludes: {
-    "/api/brahui-voice": ["./brahui-voice/model.onnx", "./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/libonnxruntime.so.1"],
+    "/api/brahui-voice": ["./brahui-voice/*.onnx", "./node_modules/onnxruntime-node/bin/napi-v6/linux/x64/libonnxruntime.so.1"],
   },
   outputFileTracingExcludes: {
     "/api/brahui-voice": [

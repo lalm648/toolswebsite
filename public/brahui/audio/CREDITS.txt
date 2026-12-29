@@ -6,4 +6,6 @@ licence CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/).
 Changes: trimmed, made equally loud, and saved as AAC. Non-commercial use only.
 Its maker asks that it is never used to impersonate anyone or to deceive.
 
-Every other file was made earlier with a Hindi computer voice.
+The long vowels e, o and á were corrected and held longer.
+
+Every other file was made earlier with a Hindi computer voice and is no longer played.

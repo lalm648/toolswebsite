@@ -6,6 +6,7 @@ import vm from "node:vm";
 
 import { buildTranslatorData, loadBrahuiEngine } from "../src/lib/data/brahui-translator-data.ts";
 import { parseUrduMeanings } from "../src/lib/data/brahui-urdu.ts";
+import { pitchOf, steady } from "../src/lib/server/brahui-steady.ts";
 import { breaths, speakBrahui } from "../src/lib/server/brahui-voice.ts";
 import { asSaid, soundKey, typedInLetters, voiceAddress, voiceLetters } from "../src/lib/tools/brahui-sound.ts";
 
@@ -49,8 +50,8 @@ test("our letters are written as the voice reads them, or not at all", () => {
 });
 
 test("a question stays a question in the address", () => {
-  assert.equal(voiceAddress("Ní antae bataves?"), `/api/brahui-voice?v=1&text=${encodeURIComponent("ní antae bataves?")}`);
-  assert.equal(voiceAddress("dá kasar."), "/api/brahui-voice?v=1&text=d%C3%A1%20kasar");
+  assert.equal(voiceAddress("Ní antae bataves?"), `/api/brahui-voice?v=2&text=${encodeURIComponent("ní antae bataves?")}`);
+  assert.equal(voiceAddress("dá kasar."), "/api/brahui-voice?v=2&text=d%C3%A1%20kasar");
 });
 
 test("Brahui typed without marks or in script is said as the dictionary writes it", () => {
@@ -66,4 +67,28 @@ test("the voice speaks a new sentence", async () => {
   assert.equal(sound[0], 0xff, "an MP3 frame");
   // 48 kbit/s: between one and four seconds.
   assert.ok(sound.length > 6000 && sound.length < 24000, String(sound.length));
+});
+
+test("a trembling voice that climbs is made steady and settles", () => {
+  const rate = 16000;
+  let turn = 0;
+  // Half a second at 200 Hz that trembles six times a second and climbs to 270 Hz.
+  const sound = Float32Array.from({ length: rate * 0.8 }, (_, at) => {
+    const now = at / rate;
+    turn += (200 + 8 * Math.sin(2 * Math.PI * 9 * now) + 70 * Math.max(0, now - 0.4) / 0.4) / rate;
+    return 0.3 * [1, 2, 3, 4].reduce((sum, n) => sum + Math.sin(2 * Math.PI * n * turn) / n, 0) * Math.min(1, now * 20, (0.8 - now) * 20);
+  });
+  const calm = steady(sound, rate, { keep: 0.65, settle: 1.5, move: 0 });
+  assert.equal(calm.length, sound.length);
+  assert.ok(calm.every(Number.isFinite));
+  const heard = (voice) => [...pitchOf(voice, rate)].filter(Boolean);
+  const [before, after] = [heard(sound), heard(calm)];
+  assert.ok(before.at(-1) > 245, String(before.at(-1)));
+  assert.ok(after.at(-1) < 215, String(after.at(-1)));
+  const tremble = (track) => Math.max(...track.slice(10, 60)) - Math.min(...track.slice(10, 60));
+  assert.ok(tremble(after) < tremble(before) / 2, `${tremble(before)} to ${tremble(after)}`);
+});
+
+test("silence is left alone", () => {
+  assert.deepEqual(steady(new Float32Array(4000), 16000, { keep: 0.65, settle: 1.5, move: 0 }), new Float32Array(4000));
 });

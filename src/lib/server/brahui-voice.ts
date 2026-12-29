@@ -8,18 +8,32 @@
 import path from "node:path";
 import { Mp3Encoder } from "@breezystack/lamejs";
 import { InferenceSession, Tensor } from "onnxruntime-node";
+import { steady } from "./brahui-steady.ts";
 import letters from "../../../brahui-voice/letters.json" with { type: "json" };
 
 const RATE = 16000;
 const ids = letters as Record<string, number>;
 
-let session: Promise<InferenceSession> | undefined;
+let sessions: Promise<[reads: InferenceSession, speaks: InferenceSession]> | undefined;
 const voice = () => {
-  session ??= InferenceSession.create(path.join(process.cwd(), "brahui-voice", "model.onnx"), { intraOpNumThreads: 1 });
+  const load = (name: string) => InferenceSession.create(path.join(process.cwd(), "brahui-voice", name), { intraOpNumThreads: 1, logSeverityLevel: 3 });
+  sessions ??= Promise.all([load("reads.onnx"), load("speaks.onnx")]);
   // A failed load is not kept, so the next request tries again.
-  session.catch(() => { session = undefined; });
-  return session;
+  sessions.catch(() => { sessions = undefined; });
+  return sessions;
 };
+
+/*
+  Brahui e, o and á are always long and never change on the way: they, know, father. Left alone, the
+  model says o almost as ú (kuno like "zoo"), e near í, and all three short. So each o is moved away
+  from ú, each e away from í, and the three are held longer. The owner, a Brahui speaker, heard the
+  fault; the amounts are from measuring the vowels (docs/brahui-checklist.md).
+*/
+const AWAY: Array<[letter: string, from: string, by: (before: string) => number]> = [
+  ["o", "ū", (before) => (/[mn]/.test(before) ? 0.9 : 0.8)],
+  ["e", "ī", () => 0.25],
+];
+const LONGER: Record<string, number> = { o: 1.6, e: 1.6, ā: 1.5 };
 
 /** Short enough to be said in one breath: a long sentence is split at its commas, or between words. */
 export function breaths(text: string, most = 140): string[] {
@@ -37,13 +51,44 @@ export function breaths(text: string, most = 140): string[] {
 
 async function say(part: string): Promise<Float32Array> {
   const text = /[?!]$/.test(part) ? ` ${part}` : ` ${part.replace(/[\s.,]+$/, "")} .`;
-  const row = [0, ...[...text].flatMap((letter) => [ids[letter], 0])];
-  const shape = [1, row.length];
-  const result = await (await voice()).run({
-    input_ids: new Tensor("int64", BigInt64Array.from(row, BigInt), shape),
-    attention_mask: new Tensor("int64", new BigInt64Array(row.length).fill(BigInt(1)), shape),
+  const said = [...text];
+  const size = said.length * 2 + 1;
+  const attention_mask = new Tensor("int64", new BigInt64Array(size).fill(BigInt(1)), [1, size]);
+  const [reads, speaks] = await voice();
+  // The model has an empty place before, between and after the letters.
+  const read = (line: string[]) =>
+    reads.run({ input_ids: new Tensor("int64", BigInt64Array.from([0, ...line.flatMap((letter) => [ids[letter], 0])], BigInt), [1, size]), attention_mask });
+
+  const { means, spreads, hidden } = await read(said);
+  const plain = means.data as Float32Array;
+  const wide = plain.length / size;
+  const moved = plain.slice();
+  for (const [letter, from, by] of AWAY) {
+    if (!said.includes(letter)) continue;
+    const other = (await read(said.map((one) => (one === letter ? from : one)))).means.data as Float32Array;
+    said.forEach((one, at) => {
+      if (one !== letter) return;
+      const amount = by(said[at - 1] ?? "");
+      for (let i = Math.max(0, at * 2 - 1) * wide; i < Math.min(size, at * 2 + 4) * wide; i++) moved[i] += amount * (plain[i] - other[i]);
+    });
+  }
+  const stretch = new Float32Array(size).fill(1);
+  const least = new Float32Array(size);
+  const few = said.join("").trim().split(/\s+/).length <= 2;
+  said.forEach((letter, at) => {
+    if (!LONGER[letter]) return;
+    stretch.fill(LONGER[letter], at * 2 + 1, at * 2 + 3);
+    least.fill(few ? 5 : 4, at * 2 + 1, at * 2 + 3);
   });
-  return finish(Object.values(result)[0].data as Float32Array);
+  const { waveform } = await speaks.run({
+    attention_mask, spreads, hidden,
+    means: new Tensor("float32", moved, means.dims),
+    stretch: new Tensor("float32", stretch, [1, 1, size]),
+    least: new Tensor("float32", least, [1, 1, size]),
+  }, ["waveform"]);
+  // A question keeps its climb at the end.
+  const calm = steady(waveform.data as Float32Array, RATE, { keep: 0.65, settle: /\?$/.test(part) ? 0 : 1.5, move: 0 });
+  return finish(calm);
 }
 
 function finish(sound: Float32Array): Float32Array {

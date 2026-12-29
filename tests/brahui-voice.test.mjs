@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { loadBrahuiEngine } from "../src/lib/data/brahui-translator-data.ts";
-import { asSaid, soundKey } from "../src/lib/tools/brahui-sound.ts";
+import { asSaid, CLIP_REV, soundKey } from "../src/lib/tools/brahui-sound.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const engine = loadBrahuiEngine(readFileSync(path.join(root, "public/brahui/index.html"), "utf8"));
@@ -15,6 +15,10 @@ test("every listed sound has a file, and every word and sentence in the Brahui v
   const listed = new Set(engine.AUDIOKEYS);
   assert.deepEqual([...engine.AUDIOKEYS].filter((key) => !existsSync(clip(key))), []);
   assert.deepEqual(words.filter((word) => !listed.has(engine.audioKey(engine.canon(word)))), []);
+  // No clip is left that is not the Brahui voice: the earlier Hindi computer voice must not play.
+  const ours = new Set([...words.map((word) => engine.audioKey(engine.canon(word))), ...sentences.map((text) => soundKey(asSaid(text)))]);
+  assert.deepEqual([...listed].filter((key) => !ours.has(key)), []);
+  assert.ok(readFileSync(path.join(root, "public/brahui/index.html"), "utf8").includes(`const AUDIOREV='${CLIP_REV}'`));
   assert.ok(sentences.length > 3000);
   assert.deepEqual(sentences.filter((text) => !listed.has(soundKey(asSaid(text)))), []);
 });

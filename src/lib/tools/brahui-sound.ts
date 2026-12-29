@@ -19,8 +19,11 @@ export function voiceLetters(text: string): string {
   const read = [...asSaid(text.normalize("NFC").toLowerCase()).replace(/[“”‘’"()\u0303]/g, "")].map((letter) => VOICE_LETTERS[letter] ?? letter).join("").trim();
   return /[a-zāīū]/.test(read) && /^[a-zāīūḍḷṉṛṭ' ,.?!]+$/.test(read) ? read : "";
 }
+/** Changed when clips are remade, so nobody keeps hearing the earlier ones. AUDIOREV in public/brahui/index.html is the same. */
+export const CLIP_REV = "20261229-vowels";
+export const clipAddress = (key: string) => `/brahui/audio/${key}.m4a?v=${CLIP_REV}`;
 /** Where a sentence with no sound file is spoken. */
-export const voiceAddress = (text: string) => `/api/brahui-voice?v=1&text=${encodeURIComponent(asSaid(text.normalize("NFC").toLowerCase()) + (/\?\s*$/.test(text) ? "?" : ""))}`;
+export const voiceAddress = (text: string) => `/api/brahui-voice?v=2&text=${encodeURIComponent(asSaid(text.normalize("NFC").toLowerCase()) + (/\?\s*$/.test(text) ? "?" : ""))}`;
 
 const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, "").replace(/[^\p{L}]/gu, "");
 /**
