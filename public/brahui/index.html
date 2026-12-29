@@ -8531,7 +8531,7 @@ function playLive(latin,onFail,reps){
   clip=a; a.play().catch(()=>{});
   const wait=setTimeout(()=>{ if(mine===clipToken) toast('Making the sound…'); },700);
   const text=saidAs(latin.normalize('NFC').toLowerCase())+(/\?\s*$/.test(latin)?'?':'');
-  fetch('/api/brahui-voice?v=2&text='+encodeURIComponent(text)).then(r=>{ if(!r.ok) throw new Error(r.status); return r.blob(); }).then(sound=>{
+  fetch('/api/brahui-voice?v=3&text='+encodeURIComponent(text)).then(r=>{ if(!r.ok) throw new Error(r.status); return r.blob(); }).then(sound=>{
     clearTimeout(wait);
     if(mine!==clipToken) return;
     const url=URL.createObjectURL(sound), rate=document.getElementById('rate');

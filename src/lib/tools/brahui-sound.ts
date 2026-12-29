@@ -16,14 +16,15 @@ export const VOICE_LIMIT = 300;
  * sound for, such as a digit or Urdu script: a sentence is spoken whole or not at all.
  */
 export function voiceLetters(text: string): string {
-  const read = [...asSaid(text.normalize("NFC").toLowerCase()).replace(/[“”‘’"()\u0303]/g, "")].map((letter) => VOICE_LETTERS[letter] ?? letter).join("").trim();
+  // kʰ and gʰ are k and g: "kh" is x to the voice and "gh" is ģ, and the owner wants the kaaf clear.
+  const read = [...asSaid(text.normalize("NFC").toLowerCase()).replace(/[“”‘’"()\u0303]/g, "")].map((letter, at, all) => (letter === "ʰ" && /[kg]/.test(all[at - 1]) ? "" : VOICE_LETTERS[letter] ?? letter)).join("").trim();
   return /[a-zāīū]/.test(read) && /^[a-zāīūḍḷṉṛṭ' ,.?!]+$/.test(read) ? read : "";
 }
 /** Changed when clips are remade, so nobody keeps hearing the earlier ones. AUDIOREV in public/brahui/index.html is the same. */
 export const CLIP_REV = "20261229-steady";
 export const clipAddress = (key: string) => `/brahui/audio/${key}.m4a?v=${CLIP_REV}`;
 /** Where a sentence with no sound file is spoken. */
-export const voiceAddress = (text: string) => `/api/brahui-voice?v=2&text=${encodeURIComponent(asSaid(text.normalize("NFC").toLowerCase()) + (/\?\s*$/.test(text) ? "?" : ""))}`;
+export const voiceAddress = (text: string) => `/api/brahui-voice?v=3&text=${encodeURIComponent(asSaid(text.normalize("NFC").toLowerCase()) + (/\?\s*$/.test(text) ? "?" : ""))}`;
 
 const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, "").replace(/[^\p{L}]/gu, "");
 /**
