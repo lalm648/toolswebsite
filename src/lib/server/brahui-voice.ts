@@ -115,6 +115,8 @@ export function lengths(said: string[]): { stretch: Float32Array; least: Float32
     // A doubled c is two letters to the model: macci.
     if (said.slice(at, at + 4).join("") === "chch") hold(at, 4, 3);
     if (said.slice(at - 2, at + 1).join("") === " hu") hold(at, 3, 3);
+    // rum was heard as "ŧum": a first r is too short to be clear.
+    if (few && letter === "r" && said[at - 1] === " ") hold(at, 3, 2);
     if (letter === "a" && said[at + 1] === "e") hold(at, 4, 3);
     else if (letter === "a" && /[āīū]/.test(said[at - 1])) hold(at, 3, 3);
   });
