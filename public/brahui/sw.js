@@ -17,7 +17,7 @@
   so a bump is how an update actually reaches an installed app.
 */
 
-const VERSION = "1";
+const VERSION = "7";
 const SHELL = `brahui-shell-v${VERSION}`;
 const AUDIO = `brahui-audio-v${VERSION}`;
 const MINE = new Set([SHELL, AUDIO]);
@@ -30,7 +30,7 @@ const AUDIO_MAX = 600;
 // rest fails the install still succeeds and it is fetched on demand later.
 const REQUIRED = "./index.html";
 const OPTIONAL = [
-  "./lexdetail.c6ebf98142d2.json",
+  "./lexdetail.5ba086835ccb.json",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

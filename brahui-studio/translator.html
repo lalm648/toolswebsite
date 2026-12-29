@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brahui translator</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="translator.css">
+</head>
+<body>
+<a class="skip" href="#in">Go to the text box</a>
+
+<script src="studio-top.js" data-page="translate"></script>
+
+<main>
+  <h1 class="sr">Translate</h1>
+  <div class="work">
+    <section class="card" aria-label="Translator">
+      <div class="langs">
+        <div class="seg" id="dir" role="group" aria-label="Translate from">
+          <button data-d="ur" aria-pressed="true">Urdu</button><button data-d="en" aria-pressed="false">English</button><button data-d="brh" aria-pressed="false">Brahui</button>
+        </div>
+        <button class="icon" id="swap" aria-label="Turn the translation round" title="Turn the translation round" disabled><svg aria-hidden="true"><use href="#i-swap"/></svg></button>
+        <p class="to" id="to">Brahui</p>
+      </div>
+      <div class="panes">
+        <div class="pane">
+          <label class="sr" for="in" id="lb">Urdu text</label>
+          <textarea id="in" dir="rtl" lang="ur" data-script="ar" maxlength="400" spellcheck="false" aria-describedby="count"></textarea>
+          <div class="foot"><span id="count">0 of 400 letters</span><button class="icon bare" id="clear" aria-label="Clear the text" title="Clear the text" hidden><svg aria-hidden="true"><use href="#i-no"/></svg></button></div>
+        </div>
+        <div class="pane out">
+          <div id="out" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="judge" id="fix" hidden>
+        <h2>Is this how you say it?</h2>
+        <button class="say" id="yes" aria-pressed="false"><svg aria-hidden="true"><use href="#i-yes"/></svg>Right <span class="nast" lang="ur">ٹھیک</span></button>
+        <button class="say" id="no" aria-pressed="false"><svg aria-hidden="true"><use href="#i-no"/></svg>Wrong <span class="nast" lang="ur">غلط</span></button>
+        <div id="lab" hidden>
+          <label for="ans">How do you say it? <span class="nast" lang="ur">آپ کیسے کہتے ہیں؟</span></label>
+          <div><input id="ans" dir="auto" autocomplete="off"><button class="solid" id="keep">Save answer</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="det" hidden aria-labelledby="h-words">
+      <div class="head"><h2 id="h-words">Word by word</h2></div>
+      <ul class="words" id="words"></ul>
+    </section>
+
+    <section id="near" hidden aria-labelledby="h-near">
+      <div class="head"><h2 id="h-near">From Brahui texts</h2></div>
+      <ul class="card books" id="books"></ul>
+    </section>
+  </div>
+
+  <aside class="card past" aria-labelledby="h-past">
+    <h2 id="h-past">Checked by you</h2>
+    <div class="seg" id="which" role="group" aria-label="Show" hidden></div>
+    <ul id="done"></ul>
+    <p class="soft" id="none">Mark a translation right or wrong and it is kept here.</p>
+    <p id="st" role="status"></p>
+  </aside>
+</main>
+<script src="common.js"></script>
+<script src="translator-page.js"></script>
+</body>
+</html>

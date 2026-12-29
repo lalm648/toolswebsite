@@ -219,12 +219,12 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
   "brahui-dictionary": {
     intro: [
       "Brahui is a Dravidian language spoken by several million people, mostly in Balochistan, and it is surrounded by Indo-Iranian languages rather than related ones. That isolation is what makes it interesting and also what makes it badly served online: most Brahui word lists you find are short, unsourced, and inconsistent about how the language is spelled.",
-      "This dictionary takes a different starting point. Its 3,473 headwords are extracted from the glossary of a published academic edition, and 3,261 of them carry example sentences pulled from that edition's own interlinear texts, each one citing the text and printed page it came from. A further 234 entries — numerals and copula forms the glossary leaves out — bring the total to 3,707.",
+      "This dictionary takes a different starting point. Its 3,473 headwords are extracted from the glossary of a published academic edition, and 3,261 of them carry example sentences pulled from that edition's own interlinear texts, each one citing the text and printed page it came from. A further 231 entries — numerals, copula forms and a speaker's own words the glossary leaves out — bring that to 3,704. Another 3,126 words come from Denys Bray's Brahui dictionary of 1934; those are marked as his, carry no example sentence, and may be old or said only in some places. Many are words Brahui took from Persian, Arabic or English, and each of those says so.",
       "The lookup, the pronunciation, and the vocabulary decks all read from that same set of entries, so what you study is what you can verify."
     ],
     highlights: [
       "Search in English, in romanised Brahui, or in Urdu script — results match across all three.",
-      "Every entry shows its senses, part of speech, loanword source, corpus frequency, and glossary page.",
+      "Every entry shows its meanings and where it comes from; words from the texts also show part of speech, frequency, and glossary page.",
       "Example sentences appear in Brahui script, romanisation, morpheme-by-morpheme gloss, and English translation.",
       "Hear words spoken from 1,000 prepared recordings, with a device voice as the fallback.",
       "Learn decks are ordered by how often each word actually occurs in the source texts, so the most useful words come first.",
@@ -239,7 +239,7 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
     faq: [
       {
         question: "Where do the Brahui entries come from?",
-        answer: "From the glossary and 28 interlinear texts of Ali, Liaquat & Masato Kobayashi (2024), Brahui Texts: Glossed and Translated Short Stories and Folktales, Asian and African Lexicon 66, ILCAA, Tokyo University of Foreign Studies. It is published under CC BY 4.0, which is what allows the extraction to be redistributed with attribution. Nothing was transliterated or invented."
+        answer: "From the glossary and 28 interlinear texts of Ali, Liaquat & Masato Kobayashi (2024), Brahui Texts: Glossed and Translated Short Stories and Folktales, Asian and African Lexicon 66, ILCAA, Tokyo University of Foreign Studies. It is published under CC BY 4.0, which is what allows the extraction to be redistributed with attribution. Another 3,126 words are from Denys Bray, The Brahui Language, Part III (Delhi, 1934): his headwords in this dictionary's spelling, with the meanings shortened. Nothing was invented."
       },
       {
         question: "Which spelling system does it use?",
@@ -262,32 +262,26 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
   },
   "brahui-translator": {
     intro: [
-      "This Brahui translator turns English to Brahui, Urdu to Brahui, and Brahui to English and Urdu. Brahui is also spelled Brahvi, Brohi or Barahui, and in its own script it is براہوئی or براہوی. It is a Dravidian language spoken mainly in Balochistan, so it is not related to the Balochi, Pashto, Sindhi and Urdu around it, although it has borrowed many words from them.",
-      "Every Brahui word here comes from the same sources as our dictionary: a published glossary, plus a short list of everyday words. The Urdu meanings are our own addition to that glossary.",
-      "Single words are where it is strongest. In short sentences it also handles ownership, such as kaná pin (my name) and ílumná urá (brother's house), and puts \"is\" at the end as Brahui does. Other endings are not added, because no reliable automatic translator for Brahui grammar exists. When a word is missing, the page says so instead of showing a mixed sentence."
+      "Type English or Urdu and read it in Brahui, or type Brahui and read it in Urdu and English. Brahui is also spelled Brahvi, Brohi or Barahui, and براہوئی or براہوی in its own script. It is a Dravidian language spoken mainly in Balochistan.",
+      "Single words are where it is strongest, then short, simple sentences. The words come from published books and a Brahui speaker. When a word is not known, the page says so and does not guess.",
     ],
     highlights: [
       "English to Brahui, Urdu to Brahui, and Brahui to English and Urdu in one place.",
       "Results in Latin letters and in Urdu-style script, ready to copy.",
-      "Play a recording for most words. The current recordings use a computer voice.",
-      "Understands thousands of word forms found in Brahui texts, such as 'xanoŧ', not only dictionary headings.",
-      "Shows published Brahui sentences that use the same words, with their English translation.",
-      "Marks words the source lists as borrowed, and puts Brahui's own word first."
+      "Hear most words in a Brahui AI voice. It is not a recording of a person.",
     ],
     useCases: [
       "Find the Brahui word for something you know in English or Urdu.",
       "Read a Brahui message or line of text word by word.",
-      "Check how a Brahui word is said and written before you use it.",
-      "Learn first words for family, food, time and travel."
     ],
     faq: [
       {
         question: "Can it translate full sentences into Brahui?",
-        answer: "Short, simple ones. It handles ownership and the place of \"is\", so \"what is your name\" gives ná pin ant e. It does not add other endings or change verbs, so ask a speaker before using a sentence for anything important. Long text is broken into sentences, and a sentence is only shown when every word in it is known."
+        answer: "Short, simple ones. It handles ownership and the place of \"is\", so \"what is your name\" gives ná pin ant e. Verbs take the form that published Brahui texts use, so \"they came\" and وہ آئے both give bassur, and the page tells you when no such form is known. The verb goes last, as in ní ode xanissa (you see her); other words keep their English order, so ask a speaker before using a sentence for anything important. Long text is broken into sentences, and a sentence is only shown when every word in it is known."
       },
       {
         question: "Can I translate Urdu to Brahui?",
-        answer: "Yes. Choose Urdu to Brahui, or simply type in Urdu. About 1,000 common Urdu words are covered, and a word that Brahui shares with Urdu is recognised by its spelling. Those Urdu meanings were added by Webutilia and are not part of the published glossary."
+        answer: "Yes. Choose Urdu to Brahui, or simply type in Urdu. Nearly every word from the published texts has an Urdu meaning, and a word that Brahui shares with Urdu is recognised by its spelling. Those Urdu meanings were added by Webutilia and are not part of the published glossary."
       },
       {
         question: "How do you say my, your, his and their in Brahui?",
@@ -299,11 +293,15 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
       },
       {
         question: "Where do the words and sentences come from?",
-        answer: "From Ali, Liaquat & Masato Kobayashi (2024), Brahui Texts: Glossed and Translated Short Stories and Folktales, ILCAA, Tokyo University of Foreign Studies, published under CC BY 4.0, plus a small set of everyday words added by hand, some of them by a Brahui speaker."
+        answer: "From Ali, Liaquat & Masato Kobayashi (2024), Brahui Texts: Glossed and Translated Short Stories and Folktales, ILCAA, Tokyo University of Foreign Studies, published under CC BY 4.0. Verb endings follow Denys Bray, The Brahui Language (1909). More words and forms come from Agha Nasir Khan Ahmadzai's Brahui Grammar, from Abdul Qayyum Sosan Brahui's article on the Brahui verbal noun (Al-Burz, 2019), and from Behrooz Barjasteh Delforooz's two Brahui texts with a glossary (IJALS, 2020). A Brahui speaker added everyday words and phrases, and their word stands over the books."
       },
       {
         question: "Is what I type sent anywhere?",
-        answer: "No. The word list is downloaded to your browser once and the translation happens there. Your text is not uploaded."
+        answer: "Not to translate it. The word list is downloaded to your browser once and the translation happens there. Only when you press Listen on a sentence that has no stored sound is its Brahui text sent to this website, which makes the sound and may keep it so that it plays faster next time."
+      },
+      {
+        question: "Can I hear the Brahui translation?",
+        answer: "Yes. Press the speaker under a translation to hear it. Words, phrases and new sentences are said by a Brahui AI voice, not a recording of a person, so a word can come out wrong."
       }
     ],
     keywords: ["brahui translator", "brahui language translator", "english to brahui translation", "urdu to brahui translation", "brahvi to urdu translation", "brahui to english"],

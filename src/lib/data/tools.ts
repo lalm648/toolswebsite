@@ -721,7 +721,7 @@ export const tools: ToolDefinition[] = [
     slug: "brahui-dictionary",
     title: "Brahui Dictionary & Learning App",
     description:
-      "Look up 3,473 Brahui words with English meanings, Urdu script, cited example sentences, pronunciation, and vocabulary practice.",
+      "Look up 6,599 Brahui words with English meanings, Urdu script, cited example sentences, pronunciation, and vocabulary practice.",
     href: "/tools/dictionary/brahui-dictionary",
     category: "dictionary",
     meta: "Brahui language",

@@ -26,6 +26,8 @@ http.createServer(async(q,s)=>{
     if(q.headers.origin&&q.headers.origin!==`http://${host}`)return send(403,{error:'Blocked: another site asked.'});
     const u=new URL(q.url,`http://${host}`),p=decodeURIComponent(u.pathname);
     if(p==='/api/state')return send(200,{decisions:await readJson(DEC,{}),recordings:await readJson(path.join(REC,'index.json'),{})});
+    if(p==='/api/translate'&&q.method==='POST'){const{text,direction}=JSON.parse(await body(q,1e4));if(typeof text!=='string'||text.length>400||!['en','ur','brh'].includes(direction))return send(400,{error:'Up to 400 letters of English, Urdu or Brahui.'});
+      return send(200,(await import('./translator.mjs')).say(text,direction))}
     if(p==='/api/decisions'&&q.method==='POST'){const add=JSON.parse(await body(q,2e7));
       return send(200,await queue(async()=>{const cur=await readJson(DEC,{});for(const[k,v]of Object.entries(add))if(!cur[k]||(v.t||0)>=(cur[k].t||0))cur[k]=v;await save(DEC,JSON.stringify(cur,null,1));return{saved:Object.keys(cur).length}}))}
     if(p==='/api/recording'&&q.method==='POST'){const d=JSON.parse(await body(q,6e7));
@@ -47,4 +49,4 @@ http.createServer(async(q,s)=>{
     if(r&&+r[1]<st.size){const end=Math.min(r[2]?+r[2]:st.size-1,st.size-1);s.writeHead(206,{...head,'content-length':end-r[1]+1,'content-range':`bytes ${r[1]}-${end}/${st.size}`});return createReadStream(file,{start:+r[1],end}).pipe(s)}
     s.writeHead(200,{...head,'content-length':st.size});createReadStream(file).pipe(s);
   }catch(e){if(!s.headersSent)send(e.status||500,{error:e.message});else s.destroy()}
-}).on('error',e=>{console.log(e.code==='EADDRINUSE'?'The studio is already running. Use the page that just opened; you can close this window.':e.message);process.exitCode=1}).listen(PORT,'127.0.0.1',()=>console.log(`Brahui studio\n  Record voices:  http://localhost:${PORT}/record.html\n  Mark words:     http://localhost:${PORT}/review.html`));
+}).on('error',e=>{console.log(e.code==='EADDRINUSE'?'The studio is already running. Use the page that just opened; you can close this window.':e.message);process.exitCode=1}).listen(PORT,'127.0.0.1',()=>{console.log(`Brahui studio\n  Record voices:  http://localhost:${PORT}/record.html\n  Mark words:     http://localhost:${PORT}/review.html\n  Translator:     http://localhost:${PORT}/translator.html`);import('./translator.mjs').catch(e=>console.log('The translator did not load: '+e.message))});

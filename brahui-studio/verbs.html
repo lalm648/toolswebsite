@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verbs</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
+<style>
+.cols{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+.jump{display:flex;flex-wrap:wrap;gap:8px}
+.jump a{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--card);color:var(--ink);text-decoration:none}
+.jump a:hover{border-color:var(--act);color:var(--act)}.jump [lang=brh]{font-weight:600}
+.jump a.done{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}.jump a.done::after{content:"✓";margin-left:auto;font-weight:700}
+#list{display:grid;gap:40px;min-width:0}
+.head{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;padding:8px 0;background:var(--bg)}
+.head h2{font-size:22px;line-height:1.4}.head button{margin-left:auto}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.f{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0}
+.f>button,.f .in{display:block;width:100%;height:100%;text-align:left;border:0;border-radius:0;background:none;padding:14px 16px;font-weight:400}
+.f>button:hover{background:var(--pane);color:inherit}.f:has(label)>button{height:auto}
+.f b{font-size:20px;margin-right:12px;overflow-wrap:anywhere}.f small{display:block;font-size:14px;color:var(--soft)}
+.f .n{float:right;font-size:13px;color:var(--soft)}.f small.u{font-family:var(--nast);font-size:18px;line-height:2;text-align:right;color:var(--ink)}
+.f.right{border-color:var(--ok)}.f.right small:not(.u):last-child{color:var(--ok);font-weight:600}
+.f.wrong{border-color:var(--act);background:var(--act-soft)}.f.none{border-style:dashed;border-color:var(--warn)}
+.f label{display:block;padding:0 16px 16px;font-size:14px;font-weight:600}.f input{width:100%;font-size:18px;margin-top:6px}
+h3{font-size:16px;margin:20px 0 8px;display:flex;gap:12px;align-items:baseline}h3 .ur{font-size:18px}
+@media(min-width:1000px){
+  .cols{grid-template-columns:220px minmax(0,1fr)}
+  .jump{position:sticky;top:16px;align-self:start;flex-direction:column}
+  .five{grid-template-columns:repeat(5,minmax(0,1fr))}.five .f>button{padding:12px}.five .f b{font-size:18px;display:block;margin:0}.five .f>button>.ur{display:block;text-align:right}}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.head button{margin-left:0}.head{position:static}}
+</style>
+</head>
+<body>
+<a class="skip" href="#list">Go to the list</a>
+<script src="studio-top.js" data-page="verbs"></script>
+<main class="page">
+  <div class="lead">
+    <div><h1 id="h1">Verbs</h1><p class="soft">Each verb starts from its command, and every other form is made from it. If a form is wrong, tap it and type the right one. When the rest of a verb is right, press the button beside its name.</p><p class="ur soft" dir="rtl" lang="ur">ہر فعل حکم سے شروع ہوتا ہے اور باقی شکلیں اسی سے بنتی ہیں۔ جو شکل غلط ہو اسے دبا کر صحیح لکھ دیں۔ باقی ٹھیک ہوں تو نام کے ساتھ والا بٹن دبا دیں۔</p></div>
+    <div class="gauge"><span id="pt"></span><progress id="pg" aria-label="Checked"></progress><span id="st" role="status"></span></div>
+  </div>
+  <nav class="seg" aria-label="Who does it"><a href="verbs.html" id="n1">I</a><a href="verbs.html?who=others" id="n2">You, he, we, they</a></nav>
+  <div class="cols"><nav class="jump" id="jump" aria-label="Verbs"></nav><div id="list"></div></div>
+</main>
+<script src="data/verb-list.js"></script><script src="data/verb-persons.js"></script><script src="common.js"></script>
+<script>
+/* One page, two lists: every form with "I", and the other persons with ?who=others. */
+const OTHERS=new URLSearchParams(location.search).get('who')==='others',V=OTHERS?window.PERSONS:window.VERBS,ALL=V.flatMap(v=>v.forms),KEY='brahuiVerbs';let S={},dirty={},timer;try{S=JSON.parse(localStorage[KEY]||'{}')}catch{}
+const FROM={text:'in the texts',owner:'you said this',rule:'made by rule',none:'not known, please write it'};
+const id=f=>'g:'+f.id,of=f=>{const s=S[id(f)]||{};return f.settled&&(s.t||0)<=f.settled?{v:'right'}:s},box=f=>document.querySelector(`[data-id="${CSS.escape(f.id)}"]`);
+function one(f){const s=of(f),b=box(f),open=s.v==='wrong'||!f.b;b.className='f '+(s.v||'')+(!f.b&&!s.a?' none':'');
+  const text=`<span class="n">${f.no}</span>${f.b?`<b lang="brh">${esc(f.b)}</b><span class="ur" dir="rtl" lang="brh">${esc(f.s)}</span>`:'<b>?</b>'}<small>${esc(f.en)}</small><small class="u" dir="rtl" lang="ur">${esc(f.ur)}</small><small>${s.v==='right'?'Right':FROM[f.from]}</small>${f.ask?`<small class="warn">${esc(f.ask)}</small>`:''}`;
+  b.innerHTML=(f.b?`<button aria-pressed="${s.v==='wrong'}" aria-label="${esc(`${f.no}. ${f.b}, ${f.en}. Mark as wrong`)}">${text}</button>`:`<div class="in">${text}</div>`)+(open?`<label>${f.b?'The right one':'Brahui'}<input dir="auto" autocomplete="off" value="${esc(s.a||'')}"></label>`:'')}
+function stats(){const n=ALL.filter(f=>of(f).v).length;$('#pg').max=ALL.length;$('#pg').value=n;$('#pt').textContent=`${n} of ${ALL.length} checked`;V.forEach((v,i)=>$('#jump').children[i].classList.toggle('done',v.forms.every(f=>of(f).v)))}
+function put(f,v,a=''){S[id(f)]={v,a,q:f.b||f.id,t:Date.now()};dirty[id(f)]=S[id(f)];try{localStorage[KEY]=JSON.stringify(S)}catch{}clearTimeout(timer);timer=setTimeout(push,300);stats()}
+async function push(){if(!SERVED){$('#st').textContent='Open this page through the studio, or answers are not saved.';return}const d=dirty;dirty={};if(!Object.keys(d).length)return;
+  try{const r=await fetch('/api/decisions',{method:'POST',body:JSON.stringify(d)});if(!r.ok)throw 0;$('#st').textContent='Saved'}catch{dirty={...d,...dirty};$('#st').innerHTML='<span class="warn">Not saved to disk. Is the studio still running? Retrying.</span>';timer=setTimeout(push,4000)}}
+/* The tenses of one verb, five persons in each. The first page has no groups. */
+const groups=v=>Object.entries(v.forms.reduce((o,f)=>((o[f.group||'']??=[]).push(f),o),{}));
+if(OTHERS){$('#h1').textContent='Verbs: you, he, we, they';document.title='Verbs: you, he, we, they'}(OTHERS?$('#n2'):$('#n1')).setAttribute('aria-current','page');
+function draw(){$('#jump').innerHTML=V.map((v,i)=>`<a href="#v${i}"><span lang="brh">${esc(v.command||v.forms[0].b)}</span> · ${esc(v.en)}</a>`).join('');
+  $('#list').innerHTML=V.map((v,i)=>`<section id="v${i}"><div class="head"><h2><span lang="brh">${esc(v.b)}</span> <span class="ur" dir="rtl" lang="brh">${esc(v.s)}</span></h2><p class="soft">${esc(v.en)} · <span class="ur" dir="rtl" lang="ur">${esc(v.ur)}</span></p><button data-rest="${i}">The rest are right</button></div>${groups(v).map(([g,fs])=>`${g?`<h3><span>${esc(g.split(' · ')[0])}</span> <span class="ur" dir="rtl" lang="ur">${esc(g.split(' · ')[1])}</span></h3>`:''}<div class="grid${g?' five':''}">${fs.map(f=>`<div data-id="${esc(f.id)}"></div>`).join('')}</div>`).join('')}</section>`).join('');ALL.forEach(one);stats()}
+const at=e=>{const b=e.target.closest('[data-id]');return b&&ALL.find(f=>f.id===b.dataset.id)};
+$('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rest){V[b.dataset.rest].forms.filter(f=>f.b&&!of(f).v).forEach(f=>{put(f,'right');one(f)});return}
+  const f=at(e),was=of(f).v==='wrong';put(f,was?'':'wrong',was?'':of(f).a||'');one(f);if(!was)box(f).querySelector('input').focus();else box(f).querySelector('button').focus()};
+$('#list').onchange=e=>{const f=at(e);if(f){const a=e.target.value.trim();put(f,a||f.b?'wrong':'',a)}};
+(async()=>{if(SERVED)try{const r=await(await fetch('/api/state')).json();for(const[k,v]of Object.entries(r.decisions))if(k.startsWith('g:vf:')&&(!S[k]||v.t>S[k].t))S[k]=v;for(const k in S)if(!r.decisions[k]||S[k].t>r.decisions[k].t)dirty[k]=S[k];push()}catch{}draw()})();
+</script></body></html>

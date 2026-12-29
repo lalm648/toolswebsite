@@ -26,7 +26,8 @@ export function syncScript(html) {
   let rows = 0;
   const next = html.replace(ROW, (whole, open, latin, stored, close) => {
     rows++;
-    const script = line(latin.replace(/&#39;/g, "'"), { sukun: false });
+    // data-s: the owner writes it another way, as خلق for the xalk that is a village.
+    const script = open.match(/ data-s="([^"]*)"/)?.[1] ?? line(latin.replace(/&#39;/g, "'"), { sukun: false });
     if (script === stored) return whole;
     changed.push({ latin, stored, script });
     return open + script + close;

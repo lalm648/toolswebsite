@@ -1,13 +1,13 @@
 {
  "w-kar": {
-  "v": "",
+  "v": "brahui",
   "b": "kar",
-  "t": 1798119067593
+  "t": 1798138511998
  },
  "w-ki": {
-  "v": "",
+  "v": "brahui",
   "b": "ki",
-  "t": 1798119067593
+  "t": 1798138525831
  },
  "w-o-3": {
   "v": "brahui",
@@ -102,8 +102,8 @@
  "w-bibi": {
   "v": "not",
   "b": "bíbí",
-  "t": 1798118538424,
-  "r": "niari with rhey not ra"
+  "t": 1798140405133,
+  "r": "niyáŕí"
  },
  "w-bas-2": {
   "v": "brahui",
@@ -260,5 +260,5159 @@
   "v": "brahui",
   "b": "dunyá",
   "t": 1798118651479
+ },
+ "+اللہ": {
+  "e": "allah",
+  "t": 1798138473874,
+  "v": "add",
+  "b": "alalh"
+ },
+ "+بھاز": {
+  "e": "many",
+  "t": 1798138473874,
+  "v": "add",
+  "b": "bház"
+ },
+ "+لاک": {
+  "v": "add",
+  "b": "lák",
+  "e": "luck",
+  "t": 1798138473874
+ },
+ "+اسکان": {
+  "e": "until",
+  "t": 1798138473874,
+  "v": "add",
+  "b": "asakán"
+ },
+ "+براہ": {
+  "v": "skip",
+  "b": "baráh",
+  "e": "",
+  "t": 1798138109168
+ },
+ "+بابت": {
+  "e": "regard",
+  "t": 1798138473874,
+  "v": "add",
+  "b": "bábat"
+ },
+ "+ادب": {
+  "e": "literature",
+  "t": 1798138473874,
+  "v": "add",
+  "b": "adab"
+ },
+ "+خوش": {
+  "e": "happy",
+  "t": 1798138473874,
+  "v": "add",
+  "b": "xoş"
+ },
+ "+کوئٹہ": {
+  "e": "quetta",
+  "t": 1798138473874,
+  "v": "add",
+  "b": "koŧh"
+ },
+ "+بنجائی": {
+  "e": "federal",
+  "t": 1798138186418,
+  "v": "skip",
+  "b": "banajáí"
+ },
+ "+شوندار": {
+  "e": "developed",
+  "t": 1798138473874,
+  "v": "add",
+  "b": "şonadár"
+ },
+ "+کروئی": {
+  "e": "done",
+  "t": 1798138473874,
+  "v": "add",
+  "b": "karoí"
+ },
+ "+متل": {
+  "e": "proverb",
+  "t": 1798138473874,
+  "v": "add",
+  "b": "matal"
+ },
+ "+گرد": {
+  "v": "skip",
+  "b": "garad",
+  "e": "",
+  "t": 1798138253418
+ },
+ "+خواست": {
+  "e": "request",
+  "t": 1798138473874,
+  "v": "add",
+  "b": "xoásat"
+ },
+ "+ہڑتوم": {
+  "e": "both",
+  "t": 1798138473874,
+  "v": "add",
+  "b": "haŕatom"
+ },
+ "w-gidreng-ing": {
+  "v": "brahui",
+  "b": "gidreńg-ing",
+  "t": 1798138528331
+ },
+ "w-padi": {
+  "v": "brahui",
+  "b": "padí",
+  "t": 1798138530498
+ },
+ "w-mir-2": {
+  "v": "brahui",
+  "b": "mír",
+  "t": 1798138532631
+ },
+ "w-xua-ing": {
+  "v": "brahui",
+  "b": "xuá-ińg",
+  "t": 1798138536847
+ },
+ "w-cikk-ing": {
+  "v": "brahui",
+  "b": "cikk-ińg",
+  "t": 1798138538882
+ },
+ "w-jan-2": {
+  "v": "brahui",
+  "b": "ján",
+  "t": 1798138542380
+ },
+ "w-sal": {
+  "v": "brahui",
+  "b": "sál",
+  "t": 1798138543580
+ },
+ "w-daghar": {
+  "v": "brahui",
+  "b": "đaģár",
+  "t": 1798138546181
+ },
+ "w-var-2": {
+  "v": "brahui",
+  "b": "vár",
+  "t": 1798138552148
+ },
+ "w-mulk": {
+  "v": "brahui",
+  "b": "mulk",
+  "t": 1798138554014
+ },
+ "w-draxt": {
+  "v": "brahui",
+  "b": "draxt",
+  "t": 1798138556130
+ },
+ "w-shakar": {
+  "v": "brahui",
+  "b": "şakar",
+  "t": 1798138557397
+ },
+ "w-pad": {
+  "v": "brahui",
+  "b": "pad",
+  "t": 1798138560547
+ },
+ "w-haft": {
+  "v": "brahui",
+  "b": "haft",
+  "t": 1798138562048
+ },
+ "w-haval": {
+  "v": "brahui",
+  "b": "havál",
+  "t": 1798138563580
+ },
+ "w-xuan-ing": {
+  "v": "brahui",
+  "b": "xuán-ińg",
+  "t": 1798138565514
+ },
+ "w-jang": {
+  "v": "brahui",
+  "b": "jańg",
+  "t": 1798138567914
+ },
+ "w-niyam": {
+  "v": "brahui",
+  "b": "niyám",
+  "t": 1798138569431
+ },
+ "w-hakkal": {
+  "v": "brahui",
+  "b": "hakkal",
+  "t": 1798138574797
+ },
+ "w-jor-kann-ing": {
+  "v": "brahui",
+  "b": "joŕ kann-ińg",
+  "t": 1798138576864
+ },
+ "w-rand": {
+  "v": "brahui",
+  "b": "rand",
+  "t": 1798138580213
+ },
+ "w-vakil": {
+  "v": "brahui",
+  "b": "vakíl",
+  "t": 1798138581614
+ },
+ "w-vaxt-as": {
+  "v": "brahui",
+  "b": "vaxt-as",
+  "t": 1798138585564
+ },
+ "w-bashx": {
+  "v": "brahui",
+  "b": "başx",
+  "t": 1798138586781
+ },
+ "w-gud-2": {
+  "v": "brahui",
+  "b": "guđ",
+  "t": 1798138587880
+ },
+ "w-baxxal": {
+  "v": "brahui",
+  "b": "baxxál",
+  "t": 1798138590115
+ },
+ "w-har-kas": {
+  "v": "brahui",
+  "b": "har-kas",
+  "t": 1798138592113
+ },
+ "w-hic": {
+  "v": "brahui",
+  "b": "hic",
+  "t": 1798138593264
+ },
+ "w-jaga-gha": {
+  "v": "brahui",
+  "b": "jága-ģá",
+  "t": 1798138606348
+ },
+ "w-nahar": {
+  "v": "brahui",
+  "b": "nahár",
+  "t": 1798138608881
+ },
+ "w-pada": {
+  "v": "brahui",
+  "b": "padá",
+  "t": 1798138611447
+ },
+ "w-talan": {
+  "v": "brahui",
+  "b": "tálán",
+  "t": 1798138613314
+ },
+ "w-had-kann-ing": {
+  "v": "unsure",
+  "b": "had kann-ińg",
+  "t": 1798138623464
+ },
+ "w-pand": {
+  "v": "brahui",
+  "b": "pand",
+  "t": 1798138626365
+ },
+ "w-xaer": {
+  "v": "brahui",
+  "b": "xaer",
+  "t": 1798138627897
+ },
+ "w-godi": {
+  "v": "brahui",
+  "b": "godí",
+  "t": 1798138629231
+ },
+ "w-rahi-2": {
+  "v": "brahui",
+  "b": "ráhí",
+  "t": 1798138632180
+ },
+ "w-tukkur": {
+  "v": "brahui",
+  "b": "ŧukkur",
+  "t": 1798138634414
+ },
+ "w-zu": {
+  "v": "brahui",
+  "b": "zú",
+  "t": 1798138635814
+ },
+ "w-paho": {
+  "v": "brahui",
+  "b": "páho",
+  "t": 1798138640464
+ },
+ "w-suar": {
+  "v": "brahui",
+  "b": "suár",
+  "t": 1798138642014
+ },
+ "w-xuash": {
+  "v": "brahui",
+  "b": "xuaş",
+  "t": 1798138644947
+ },
+ "w-angur": {
+  "v": "brahui",
+  "b": "ańgúr",
+  "t": 1798138647364
+ },
+ "w-bal": {
+  "v": "brahui",
+  "b": "bál",
+  "t": 1798245017466
+ },
+ "w-hak": {
+  "v": "brahui",
+  "b": "hak",
+  "t": 1798138658347
+ },
+ "w-maxluk": {
+  "v": "brahui",
+  "b": "maxlúk",
+  "t": 1798138659830
+ },
+ "w-xuaif-ing": {
+  "v": "brahui",
+  "b": "xuáif-ińg",
+  "t": 1798138661097
+ },
+ "w-jind": {
+  "v": "brahui",
+  "b": "jind",
+  "t": 1798140190699
+ },
+ "w-car": {
+  "v": "brahui",
+  "b": "cár",
+  "t": 1798140192080
+ },
+ "w-mittu": {
+  "v": "brahui",
+  "b": "miŧŧú",
+  "t": 1798140193598
+ },
+ "w-gud": {
+  "v": "brahui",
+  "b": "gud",
+  "t": 1798140194781
+ },
+ "w-hajjam": {
+  "v": "brahui",
+  "b": "hajjám",
+  "t": 1798140196480
+ },
+ "w-karar": {
+  "v": "brahui",
+  "b": "karár",
+  "t": 1798140198631
+ },
+ "w-khat": {
+  "v": "brahui",
+  "b": "kʰaŧ",
+  "t": 1798140200048
+ },
+ "w-mehr": {
+  "v": "brahui",
+  "b": "mehr",
+  "t": 1798140203565
+ },
+ "w-patt-ing-2": {
+  "v": "brahui",
+  "b": "paŧŧ-ińg",
+  "t": 1798140206580
+ },
+ "w-var": {
+  "v": "brahui",
+  "b": "vaŕ",
+  "t": 1798140208931
+ },
+ "w-xiyal": {
+  "v": "brahui",
+  "b": "xiyál",
+  "t": 1798140209964
+ },
+ "w-zeba": {
+  "v": "brahui",
+  "b": "zebá",
+  "t": 1798140211614
+ },
+ "w-zor": {
+  "v": "brahui",
+  "b": "zor",
+  "t": 1798140213215
+ },
+ "w-band": {
+  "v": "brahui",
+  "b": "band",
+  "t": 1798140214681
+ },
+ "w-bhalla": {
+  "v": "brahui",
+  "b": "bʰallá",
+  "t": 1798140218014
+ },
+ "w-madan": {
+  "v": "brahui",
+  "b": "madán",
+  "t": 1798140219998
+ },
+ "w-mama": {
+  "v": "brahui",
+  "b": "mámá",
+  "t": 1798140221515
+ },
+ "w-shash": {
+  "v": "brahui",
+  "b": "şaş",
+  "t": 1798140223948
+ },
+ "w-cutt-ing": {
+  "v": "brahui",
+  "b": "cuŧŧ-ińg",
+  "t": 1798140226364
+ },
+ "w-dunya-na": {
+  "v": "brahui",
+  "b": "dunyá-ná",
+  "t": 1798140228165
+ },
+ "w-goric": {
+  "v": "brahui",
+  "b": "goríc",
+  "t": 1798140232398
+ },
+ "w-malik": {
+  "v": "brahui",
+  "b": "málik",
+  "t": 1798140237715
+ },
+ "w-niyari": {
+  "v": "brahui",
+  "b": "niyáŕí",
+  "t": 1798140242715
+ },
+ "w-phul": {
+  "v": "brahui",
+  "b": "pʰul",
+  "t": 1798140245381
+ },
+ "w-ruppai": {
+  "v": "brahui",
+  "b": "ruppaí",
+  "t": 1798140248081
+ },
+ "w-yax-2": {
+  "v": "brahui",
+  "b": "yax",
+  "t": 1798140251981
+ },
+ "w-arman": {
+  "v": "brahui",
+  "b": "armán",
+  "t": 1798140253098
+ },
+ "w-bangula": {
+  "v": "brahui",
+  "b": "bańgula",
+  "t": 1798140254848
+ },
+ "w-bhall-a": {
+  "v": "brahui",
+  "b": "bʰall-á",
+  "t": 1798140256214
+ },
+ "w-gam": {
+  "v": "brahui",
+  "b": "gám",
+  "t": 1798140258165
+ },
+ "w-guan": {
+  "v": "brahui",
+  "b": "guan",
+  "t": 1798140262764
+ },
+ "w-har-de": {
+  "v": "brahui",
+  "b": "haŕ-de",
+  "t": 1798140269748
+ },
+ "w-jin": {
+  "v": "brahui",
+  "b": "jin",
+  "t": 1798140270831
+ },
+ "w-soc": {
+  "v": "brahui",
+  "b": "soc",
+  "t": 1798140276964
+ },
+ "w-soj": {
+  "v": "brahui",
+  "b": "soj",
+  "t": 1798140279015
+ },
+ "w-yala": {
+  "v": "brahui",
+  "b": "yala",
+  "t": 1798140281216
+ },
+ "w-yar": {
+  "v": "brahui",
+  "b": "yár",
+  "t": 1798140282199
+ },
+ "w-ziyat": {
+  "v": "brahui",
+  "b": "ziyát",
+  "t": 1798140284784
+ },
+ "w-am": {
+  "v": "brahui",
+  "b": "=am",
+  "t": 1798140285851
+ },
+ "w-bevas": {
+  "v": "brahui",
+  "b": "bevas",
+  "t": 1798140287919
+ },
+ "w-daksar": {
+  "v": "brahui",
+  "b": "đáksar",
+  "t": 1798140288969
+ },
+ "w-darzi": {
+  "v": "brahui",
+  "b": "darzí",
+  "t": 1798140290969
+ },
+ "w-gham": {
+  "v": "brahui",
+  "b": "ģam",
+  "t": 1798140292036
+ },
+ "w-ji": {
+  "v": "brahui",
+  "b": "jí",
+  "t": 1798140293719
+ },
+ "w-mai": {
+  "v": "brahui",
+  "b": "máí",
+  "t": 1798140295070
+ },
+ "w-nika": {
+  "v": "brahui",
+  "b": "niká",
+  "t": 1798140299936
+ },
+ "w-panc": {
+  "v": "brahui",
+  "b": "panc",
+  "t": 1798140301404
+ },
+ "w-pir-3": {
+  "v": "brahui",
+  "b": "pír",
+  "t": 1798140303771
+ },
+ "w-mulla": {
+  "v": "brahui",
+  "b": "mullá",
+  "t": 1798230792910
+ },
+ "w-gat-vala": {
+  "v": "brahui",
+  "b": "gáŧ-válá",
+  "t": 1798230800092
+ },
+ "w-zaghm": {
+  "v": "brahui",
+  "b": "zaģm",
+  "t": 1798230802410
+ },
+ "w-zar": {
+  "v": "brahui",
+  "b": "zar",
+  "t": 1798230810159
+ },
+ "w-bacc-ing": {
+  "v": "brahui",
+  "b": "bacc-ińg",
+  "t": 1798230813892
+ },
+ "w-bala-2": {
+  "v": "brahui",
+  "b": "balá",
+  "t": 1798230818675
+ },
+ "w-citti": {
+  "v": "brahui",
+  "b": "ciŧŧí",
+  "t": 1798230820408
+ },
+ "w-din": {
+  "v": "brahui",
+  "b": "dín",
+  "t": 1798230821459
+ },
+ "w-ganok": {
+  "v": "brahui",
+  "b": "ganok",
+  "t": 1798230823092
+ },
+ "w-hicc-o": {
+  "v": "brahui",
+  "b": "hicc-o",
+  "t": 1798230826109
+ },
+ "w-kacari": {
+  "v": "brahui",
+  "b": "kacárí",
+  "t": 1798230827992
+ },
+ "w-kazi": {
+  "v": "brahui",
+  "b": "kází",
+  "t": 1798230830408
+ },
+ "w-kissa": {
+  "v": "brahui",
+  "b": "kissa",
+  "t": 1798230831724
+ },
+ "w-malang": {
+  "v": "brahui",
+  "b": "malańg",
+  "t": 1798230833109
+ },
+ "w-nazar": {
+  "v": "brahui",
+  "b": "nazar",
+  "t": 1798230841842
+ },
+ "w-nishan-tin-ing": {
+  "v": "brahui",
+  "b": "nişán tin-ińg",
+  "t": 1798230844192
+ },
+ "w-saxt": {
+  "v": "brahui",
+  "b": "saxt",
+  "t": 1798230845975
+ },
+ "w-sexa": {
+  "v": "brahui",
+  "b": "sexá",
+  "t": 1798230853292
+ },
+ "w-tahti": {
+  "v": "brahui",
+  "b": "tahŧí",
+  "t": 1798230854509
+ },
+ "w-axir-2": {
+  "v": "brahui",
+  "b": "áxir",
+  "t": 1798230856159
+ },
+ "w-baccu": {
+  "v": "brahui",
+  "b": "baccú",
+  "t": 1798230861309
+ },
+ "w-bishxinda": {
+  "v": "brahui",
+  "b": "bişxinda",
+  "t": 1798230863042
+ },
+ "w-daci": {
+  "v": "brahui",
+  "b": "đácí",
+  "t": 1798230866291
+ },
+ "w-das": {
+  "v": "brahui",
+  "b": "đas",
+  "t": 1798230869042
+ },
+ "w-faesila": {
+  "v": "brahui",
+  "b": "faesila",
+  "t": 1798230871458
+ },
+ "w-kam": {
+  "v": "brahui",
+  "b": "kam",
+  "t": 1798230873425
+ },
+ "w-koti": {
+  "v": "brahui",
+  "b": "koŧí",
+  "t": 1798230876525
+ },
+ "w-majlis": {
+  "v": "brahui",
+  "b": "majlis",
+  "t": 1798230877608
+ },
+ "w-po-mann-ing": {
+  "v": "brahui",
+  "b": "po mann-ińg",
+  "t": 1798230883491
+ },
+ "w-safa": {
+  "v": "brahui",
+  "b": "safá",
+  "t": 1798230885075
+ },
+ "w-yax": {
+  "v": "brahui",
+  "b": "yax",
+  "t": 1798230888291
+ },
+ "w-asman": {
+  "v": "brahui",
+  "b": "ásmán",
+  "t": 1798230891241
+ },
+ "w-bad-3": {
+  "v": "brahui",
+  "b": "bađ",
+  "t": 1798230894191
+ },
+ "w-guddiko": {
+  "v": "brahui",
+  "b": "guđđíko",
+  "t": 1798230898408
+ },
+ "w-gat-3": {
+  "v": "brahui",
+  "b": "gáŧ",
+  "t": 1798230900008
+ },
+ "w-kas-as": {
+  "v": "brahui",
+  "b": "kas-as",
+  "t": 1798230902325
+ },
+ "w-lalyakut": {
+  "v": "brahui",
+  "b": "lályákút",
+  "t": 1798230906342
+ },
+ "w-shaer": {
+  "v": "brahui",
+  "b": "şaer",
+  "t": 1798230909475
+ },
+ "w-sai": {
+  "v": "brahui",
+  "b": "saí",
+  "t": 1798230910808
+ },
+ "w-salamat": {
+  "v": "brahui",
+  "b": "salámat",
+  "t": 1798230914200
+ },
+ "w-vadi": {
+  "v": "brahui",
+  "b": "vadí",
+  "t": 1798230916408
+ },
+ "w-vah-ing": {
+  "v": "brahui",
+  "b": "vah-ińg",
+  "t": 1798230918075
+ },
+ "w-xaerat": {
+  "v": "brahui",
+  "b": "xaerát",
+  "t": 1798230919358
+ },
+ "w-xurda-2": {
+  "v": "brahui",
+  "b": "xúŕda",
+  "t": 1798230923558
+ },
+ "w-buzurg-2": {
+  "v": "brahui",
+  "b": "buzurg",
+  "t": 1798230929342
+ },
+ "w-calleng-ing": {
+  "v": "brahui",
+  "b": "calleńg-ing",
+  "t": 1798230935158
+ },
+ "w-filani": {
+  "v": "brahui",
+  "b": "filání",
+  "t": 1798230938275
+ },
+ "w-ghalla": {
+  "v": "brahui",
+  "b": "ģalla",
+  "t": 1798230939408
+ },
+ "w-garri": {
+  "v": "brahui",
+  "b": "garrí",
+  "t": 1798230951708
+ },
+ "w-gidan": {
+  "v": "brahui",
+  "b": "gidán",
+  "t": 1798230954658
+ },
+ "w-guaci": {
+  "v": "brahui",
+  "b": "guácí",
+  "t": 1798231185938
+ },
+ "w-mill-ing": {
+  "v": "brahui",
+  "b": "mill-ińg",
+  "t": 1798231214806
+ },
+ "w-munja": {
+  "v": "brahui",
+  "b": "múńjá",
+  "t": 1798231215688
+ },
+ "w-nimik": {
+  "v": "brahui",
+  "b": "nimik",
+  "t": 1798231217022
+ },
+ "w-saodagir": {
+  "v": "brahui",
+  "b": "saodágir",
+  "t": 1798231219505
+ },
+ "w-ser-2": {
+  "v": "unsure",
+  "b": "ser",
+  "t": 1798231265806
+ },
+ "w-tel": {
+  "v": "brahui",
+  "b": "tel",
+  "t": 1798231269655
+ },
+ "w-burz-2": {
+  "v": "brahui",
+  "b": "buŕz",
+  "t": 1798231319472
+ },
+ "w-tik-tik": {
+  "v": "brahui",
+  "b": "ŧik ŧik",
+  "t": 1798231321438
+ },
+ "w-cup": {
+  "v": "brahui",
+  "b": "cup",
+  "t": 1798231324004
+ },
+ "w-dua": {
+  "v": "brahui",
+  "b": "duá",
+  "t": 1798231330122
+ },
+ "g:choose:and": {
+  "v": "pick",
+  "a": "o",
+  "q": "and",
+  "t": 1798232307874
+ },
+ "g:choose:he": {
+  "v": "pick",
+  "a": "o",
+  "q": "he",
+  "t": 1798232303524
+ },
+ "g:choose:she": {
+  "v": "pick",
+  "a": "o",
+  "q": "she",
+  "t": 1798232287024
+ },
+ "g:choose:they": {
+  "v": "pick",
+  "a": "ofk",
+  "q": "they",
+  "t": 1798232276724
+ },
+ "g:choose:their": {
+  "v": "all",
+  "a": "",
+  "q": "their",
+  "t": 1798232322608
+ },
+ "g:choose:when": {
+  "v": "all",
+  "a": "",
+  "q": "when?",
+  "t": 1798232329608
+ },
+ "g:choose:yes": {
+  "v": "all",
+  "a": "",
+  "q": "yes",
+  "t": 1798232333691
+ },
+ "g:choose:no": {
+  "v": "all",
+  "a": "",
+  "q": "no",
+  "t": 1798232336907
+ },
+ "g:choose:I-will-go": {
+  "v": "pick",
+  "a": "káva",
+  "q": "I will go",
+  "t": 1798232348407
+ },
+ "g:choose:go": {
+  "v": "all",
+  "a": "",
+  "q": "go!",
+  "t": 1798232356957
+ },
+ "g:choose:come": {
+  "v": "all",
+  "a": "",
+  "q": "come!",
+  "t": 1798232362890
+ },
+ "g:choose:give": {
+  "v": "all",
+  "a": "",
+  "q": "give!",
+  "t": 1798232369340
+ },
+ "g:choose:do": {
+  "v": "all",
+  "a": "",
+  "q": "do!",
+  "t": 1798232375174
+ },
+ "g:choose:it-will-be": {
+  "v": "pick",
+  "a": "maroe",
+  "q": "it will be",
+  "t": 1798232419157
+ },
+ "g:choose:we-say": {
+  "v": "pick",
+  "a": "pána",
+  "q": "we say",
+  "t": 1798232424473
+ },
+ "g:choose:he-dies": {
+  "v": "pick",
+  "a": "kahik",
+  "q": "he dies",
+  "t": 1798232431057
+ },
+ "g:choose:they-laugh": {
+  "v": "pick",
+  "a": "maxxira",
+  "q": "they laugh",
+  "t": 1798232439273
+ },
+ "g:choose:he-was-looking-he-used-to-see": {
+  "v": "pick",
+  "a": "xanáka",
+  "q": "he was looking, he used to see",
+  "t": 1798232448707
+ },
+ "g:choose:they-did-not-see": {
+  "v": "all",
+  "a": "",
+  "q": "they did not see",
+  "t": 1798232941917
+ },
+ "g:form:see:PRS:I": {
+  "v": "other",
+  "a": "i xaniva or only xaniva",
+  "q": "I see",
+  "t": 1798232979886
+ },
+ "g:form:eat:PRS:I": {
+  "v": "other",
+  "a": "i koneva or koneva",
+  "q": "I eat",
+  "t": 1798232999102
+ },
+ "g:form:eat:PST:I": {
+  "v": "other",
+  "a": "kungot",
+  "q": "I ate",
+  "t": 1798233012449
+ },
+ "g:form:drink:PRS:I": {
+  "v": "other",
+  "a": "kash keva or i also adding in beg",
+  "q": "I drink",
+  "t": 1798233137833
+ },
+ "g:form:drink:PRS:he": {
+  "v": "other",
+  "a": "kash kare, or O kash kare",
+  "q": "he drinks",
+  "t": 1798233047818
+ },
+ "g:form:drink:PRS:they": {
+  "v": "other",
+  "a": "of kash karer, adding r in end",
+  "q": "they drink",
+  "t": 1798233101617
+ },
+ "g:form:drink:PST:I": {
+  "v": "other",
+  "a": "kash karet",
+  "q": "I drank",
+  "t": 1798233120467
+ },
+ "g:form:know:PRS:he": {
+  "v": "other",
+  "a": "O cike,or tike",
+  "q": "he knows",
+  "t": 1798233182767
+ },
+ "g:form:know:PRS:they": {
+  "v": "other",
+  "a": "Ofk caara",
+  "q": "they know",
+  "t": 1798233195165
+ },
+ "g:form:know:PST:I": {
+  "v": "other",
+  "a": "I cisot",
+  "q": "I knew",
+  "t": 1798233204098
+ },
+ "g:form:want:PRS:they": {
+  "v": "other",
+  "a": "xuahera",
+  "q": "they want",
+  "t": 1798233236816
+ },
+ "g:form:want:PST:I": {
+  "v": "other",
+  "a": "xuávae sot",
+  "q": "I wanted",
+  "t": 1798233254415
+ },
+ "g:form:hear:PRS:I": {
+  "v": "other",
+  "a": "I beneva",
+  "q": "I hear",
+  "t": 1798233262764
+ },
+ "g:form:hear:PRS:he": {
+  "v": "other",
+  "a": "O binek",
+  "q": "he hears",
+  "t": 1798233277665
+ },
+ "g:form:hear:PRS:they": {
+  "v": "other",
+  "a": "Ofk benera",
+  "q": "they hear",
+  "t": 1798233285832
+ },
+ "g:form:hear:PST:I": {
+  "v": "other",
+  "a": "i bingsot",
+  "q": "I heard",
+  "t": 1798233294931
+ },
+ "g:form:sleep:PRS:I": {
+  "v": "other",
+  "a": "i xáciva",
+  "q": "I sleep",
+  "t": 1798233312247
+ },
+ "g:form:sleep:PRS:they": {
+  "v": "other",
+  "a": "O xácira",
+  "q": "they sleep",
+  "t": 1798233323514
+ },
+ "g:form:sleep:PST:I": {
+  "v": "other",
+  "a": "i xácaat",
+  "q": "I slept",
+  "t": 1798233335047
+ },
+ "g:form:sit:PRS:I": {
+  "v": "other",
+  "a": "i tooliva",
+  "q": "I sit",
+  "t": 1798233354013
+ },
+ "g:form:sit:PRS:he": {
+  "v": "other",
+  "a": "Ofk toolira",
+  "q": "he sits",
+  "t": 1798233376045
+ },
+ "g:form:read:PRS:I": {
+  "v": "other",
+  "a": "I xuániva",
+  "q": "I read",
+  "t": 1798233965472
+ },
+ "g:form:read:PRS:he": {
+  "v": "other",
+  "a": "O xuánik",
+  "q": "he reads",
+  "t": 1798233986439
+ },
+ "g:form:read:PRS:they": {
+  "v": "other",
+  "a": "Ofk xuánira",
+  "q": "they read",
+  "t": 1798234010788
+ },
+ "g:form:write:PRS:he": {
+  "v": "other",
+  "a": "O likkik",
+  "q": "he writes",
+  "t": 1798234024638
+ },
+ "g:form:write:PRS:they": {
+  "v": "other",
+  "a": "Ofk likkira",
+  "q": "they write",
+  "t": 1798234034355
+ },
+ "g:meaning:w-a": {
+  "v": "right",
+  "a": "",
+  "q": "á",
+  "t": 1798234039803
+ },
+ "g:meaning:w-ae-2": {
+  "v": "right",
+  "a": "",
+  "q": "ae",
+  "t": 1798234056819
+ },
+ "g:meaning:w-aba": {
+  "v": "right",
+  "a": "",
+  "q": "abá",
+  "t": 1798234062819
+ },
+ "g:meaning:w-bu": {
+  "v": "skip",
+  "a": "",
+  "q": "bú",
+  "t": 1798234067669
+ },
+ "g:meaning:w-bar-ki": {
+  "v": "right",
+  "a": "",
+  "q": "bar ki",
+  "t": 1798234071253
+ },
+ "g:meaning:w-hala-2": {
+  "v": "right",
+  "a": "",
+  "q": "hala",
+  "t": 1798234092569
+ },
+ "g:meaning:w-yanra": {
+  "v": "skip",
+  "a": "",
+  "q": "yańra",
+  "t": 1798234112285
+ },
+ "g:meaning:w-ki-are": {
+  "v": "right",
+  "a": "",
+  "q": "ki are",
+  "t": 1798234111069
+ },
+ "g:meaning:w-arare": {
+  "v": "right",
+  "a": "",
+  "q": "aráŕe",
+  "t": 1798234115952
+ },
+ "g:meaning:w-dun-ki": {
+  "v": "right",
+  "a": "",
+  "q": "dun ki",
+  "t": 1798234119169
+ },
+ "g:phrase:peace-be-upon-you": {
+  "v": "skip",
+  "a": "",
+  "q": "peace be upon you",
+  "t": 1798238878488
+ },
+ "g:phrase:how-are-you": {
+  "v": "pick",
+  "a": "ní amar us",
+  "q": "how are you",
+  "t": 1798238898338
+ },
+ "g:phrase:i-am-fine": {
+  "v": "other",
+  "a": "I jowan ot",
+  "q": "I am fine",
+  "t": 1798238916740
+ },
+ "g:phrase:welcome": {
+  "v": "pick",
+  "a": "ba xaeraŧ",
+  "q": "welcome",
+  "t": 1798238919905
+ },
+ "g:phrase:goodbye": {
+  "v": "pick",
+  "a": "xudá háfiz",
+  "q": "goodbye",
+  "t": 1798238922638
+ },
+ "g:phrase:good-morning": {
+  "v": "skip",
+  "a": "",
+  "q": "good morning",
+  "t": 1798295008294
+ },
+ "g:phrase:good-night": {
+  "v": "skip",
+  "a": "",
+  "q": "good night",
+  "t": 1798295009177
+ },
+ "g:phrase:see-you-tomorrow": {
+  "v": "other",
+  "a": "pagga millina",
+  "q": "see you tomorrow",
+  "t": 1798238971321
+ },
+ "g:phrase:thank-you": {
+  "v": "other",
+  "a": "minnatwar",
+  "q": "thank you",
+  "t": 1798238986822
+ },
+ "g:phrase:excuse-me-i-am-sorry": {
+  "v": "other",
+  "a": "bushxis",
+  "q": "excuse me, I am sorry",
+  "t": 1798239007354
+ },
+ "g:phrase:god-willing": {
+  "v": "skip",
+  "a": "",
+  "q": "God willing",
+  "t": 1798239025005
+ },
+ "g:phrase:congratulations": {
+  "v": "other",
+  "a": "mubarak marene",
+  "q": "congratulations",
+  "t": 1798241149107
+ },
+ "g:phrase:what-is-your-name": {
+  "v": "skip",
+  "a": "",
+  "q": "what is your name",
+  "t": 1798239043455
+ },
+ "g:phrase:where-are-you-from": {
+  "v": "skip",
+  "a": "",
+  "q": "where are you from",
+  "t": 1798239056254
+ },
+ "g:phrase:i-am-from-quetta": {
+  "v": "other",
+  "a": "i quetta aan ot",
+  "q": "I am from Quetta",
+  "t": 1798239070637
+ },
+ "g:phrase:who-are-you": {
+  "v": "skip",
+  "a": "",
+  "q": "who are you",
+  "t": 1798239074171
+ },
+ "g:phrase:who-is-he": {
+  "v": "skip",
+  "a": "",
+  "q": "who is he",
+  "t": 1798239079921
+ },
+ "g:phrase:do-you-speak-brahui": {
+  "v": "other",
+  "a": "ni brahui pasa or ni brahui heet kesa",
+  "q": "do you speak Brahui",
+  "t": 1798239128255
+ },
+ "g:phrase:i-speak-brahui": {
+  "v": "other",
+  "a": "i brahui pawa, or i brahui keva",
+  "q": "I speak Brahui",
+  "t": 1798239160589
+ },
+ "g:phrase:i-am-learning-brahui": {
+  "v": "skip",
+  "a": "",
+  "q": "I am learning Brahui",
+  "t": 1798239169003
+ },
+ "g:phrase:what-is-this": {
+  "v": "other",
+  "a": "da ant ase",
+  "q": "what is this",
+  "t": 1798239186037
+ },
+ "g:phrase:what-do-you-call-this-in-brahui": {
+  "v": "other",
+  "a": "dade brahui ti ant para",
+  "q": "what do you call this in Brahui",
+  "t": 1798239227154
+ },
+ "g:phrase:i-know": {
+  "v": "skip",
+  "a": "",
+  "q": "I know",
+  "t": 1798239235637
+ },
+ "g:phrase:i-don-t-know": {
+  "v": "skip",
+  "a": "",
+  "q": "I don't know",
+  "t": 1798239240805
+ },
+ "g:phrase:i-understand": {
+  "v": "other",
+  "a": "i po massot",
+  "q": "I understand",
+  "t": 1798239258654
+ },
+ "g:phrase:i-don-t-understand": {
+  "v": "other",
+  "a": "i po matawt",
+  "q": "I don't understand",
+  "t": 1798239303387
+ },
+ "g:phrase:say-it-again": {
+  "v": "other",
+  "a": "phadi paar or paar",
+  "q": "say it again",
+  "t": 1798239333154
+ },
+ "g:phrase:speak-slowly": {
+  "v": "skip",
+  "a": "",
+  "q": "speak slowly",
+  "t": 1798239336704
+ },
+ "g:phrase:come-here": {
+  "v": "other",
+  "a": "dare bar",
+  "q": "come here",
+  "t": 1798239346504
+ },
+ "g:phrase:come-in": {
+  "v": "other",
+  "a": "teti bar",
+  "q": "come in",
+  "t": 1798239360520
+ },
+ "g:phrase:sit-down": {
+  "v": "skip",
+  "a": "",
+  "q": "sit down",
+  "t": 1798239365787
+ },
+ "g:phrase:come-and-sit": {
+  "v": "other",
+  "a": "bar tul",
+  "q": "come and sit",
+  "t": 1798239379388
+ },
+ "g:phrase:wait": {
+  "v": "skip",
+  "a": "",
+  "q": "wait",
+  "t": 1798239384304
+ },
+ "g:phrase:let-s-go": {
+  "v": "skip",
+  "a": "",
+  "q": "let's go",
+  "t": 1798239388804
+ },
+ "g:phrase:go-slowly": {
+  "v": "other",
+  "a": "karar in or mada in",
+  "q": "go slowly",
+  "t": 1798239410753
+ },
+ "g:phrase:hurry-up": {
+  "v": "other",
+  "a": "zoo kar or zoo kar",
+  "q": "hurry up",
+  "t": 1798239425621
+ },
+ "g:phrase:where-are-you-going": {
+  "v": "other",
+  "a": "ni is in begining",
+  "q": "where are you going",
+  "t": 1798239452893
+ },
+ "g:phrase:i-am-going-home": {
+  "v": "skip",
+  "a": "",
+  "q": "I am going home",
+  "t": 1798239460570
+ },
+ "g:phrase:come-with-me": {
+  "v": "other",
+  "a": "kanto is in begining",
+  "q": "come with me",
+  "t": 1798239478855
+ },
+ "g:phrase:when-will-you-come": {
+  "v": "other",
+  "a": "ni is beg",
+  "q": "when will you come",
+  "t": 1798239489169
+ },
+ "g:phrase:i-will-come-tomorrow": {
+  "v": "skip",
+  "a": "",
+  "q": "I will come tomorrow",
+  "t": 1798239492970
+ },
+ "g:phrase:i-came-yesterday": {
+  "v": "skip",
+  "a": "",
+  "q": "I came yesterday",
+  "t": 1798239497287
+ },
+ "g:phrase:stand-up": {
+  "v": "other",
+  "a": "jhikk sall, jhik mean stand",
+  "q": "stand up",
+  "t": 1798239562748
+ },
+ "g:phrase:i-am-hungry": {
+  "v": "skip",
+  "a": "",
+  "q": "I am hungry",
+  "t": 1798239567112
+ },
+ "g:phrase:i-am-thirsty": {
+  "v": "skip",
+  "a": "",
+  "q": "I am thirsty",
+  "t": 1798239570048
+ },
+ "g:phrase:i-want-water": {
+  "v": "skip",
+  "a": "",
+  "q": "I want water",
+  "t": 1798239574497
+ },
+ "g:phrase:give-me-water": {
+  "v": "other",
+  "a": "kane is 1st",
+  "q": "give me water",
+  "t": 1798239594433
+ },
+ "g:phrase:bring-water": {
+  "v": "other",
+  "a": "dir is 1st",
+  "q": "bring water",
+  "t": 1798239606848
+ },
+ "g:phrase:do-you-want-tea": {
+  "v": "other",
+  "a": "ca before xuasa",
+  "q": "do you want tea",
+  "t": 1798239640498
+ },
+ "g:phrase:i-want-tea": {
+  "v": "skip",
+  "a": "",
+  "q": "I want tea",
+  "t": 1798239646598
+ },
+ "g:phrase:the-food-is-good": {
+  "v": "other",
+  "a": "irag khana , not xorak",
+  "q": "the food is good",
+  "t": 1798239686081
+ },
+ "g:phrase:eat": {
+  "v": "skip",
+  "a": "",
+  "q": "eat",
+  "t": 1798239689131
+ },
+ "g:phrase:eat-with-us": {
+  "v": "other",
+  "a": "nan ton irag kon",
+  "q": "eat with us",
+  "t": 1798239707448
+ },
+ "g:phrase:enough": {
+  "v": "skip",
+  "a": "",
+  "q": "enough",
+  "t": 1798239770099
+ },
+ "g:phrase:i-have-eaten": {
+  "v": "other",
+  "a": "i kongot ak",
+  "q": "I have eaten",
+  "t": 1798239786948
+ },
+ "g:phrase:this-is-my-house": {
+  "v": "skip",
+  "a": "",
+  "q": "this is my house",
+  "t": 1798239791198
+ },
+ "g:phrase:where-is-your-house": {
+  "v": "skip",
+  "a": "",
+  "q": "where is your house",
+  "t": 1798239795315
+ },
+ "g:phrase:come-to-our-house": {
+  "v": "other",
+  "a": "nana is 1st",
+  "q": "come to our house",
+  "t": 1798239807948
+ },
+ "g:phrase:this-is-my-mother": {
+  "v": "skip",
+  "a": "",
+  "q": "this is my mother",
+  "t": 1798239811064
+ },
+ "g:phrase:this-is-my-brother": {
+  "v": "skip",
+  "a": "",
+  "q": "this is my brother",
+  "t": 1798239812849
+ },
+ "g:phrase:i-have-two-children": {
+  "v": "other",
+  "a": "correct cuna can be used too",
+  "q": "I have two children",
+  "t": 1798239844167
+ },
+ "g:phrase:how-many-children-do-you-have": {
+  "v": "other",
+  "a": "naa att cuna o",
+  "q": "how many children do you have",
+  "t": 1798239858133
+ },
+ "g:phrase:how-old-are-you": {
+  "v": "other",
+  "a": "naa umar axas e",
+  "q": "how old are you",
+  "t": 1798239881749
+ },
+ "g:phrase:are-you-married": {
+  "v": "other",
+  "a": "ni barami os",
+  "q": "are you married",
+  "t": 1798239896782
+ },
+ "g:phrase:he-is-not-at-home": {
+  "v": "skip",
+  "a": "",
+  "q": "he is not at home",
+  "t": 1798239900181
+ },
+ "g:phrase:open-the-door": {
+  "v": "other",
+  "a": "darwaza or darga e mall",
+  "q": "open the door",
+  "t": 1798239918117
+ },
+ "g:phrase:close-the-door": {
+  "v": "other",
+  "a": "darwaza or darga e band ka",
+  "q": "close the door",
+  "t": 1798239944416
+ },
+ "g:phrase:i-am-sick": {
+  "v": "skip",
+  "a": "",
+  "q": "I am sick",
+  "t": 1798239949098
+ },
+ "g:phrase:i-am-tired": {
+  "v": "other",
+  "a": "i dam darengan ot",
+  "q": "I am tired",
+  "t": 1798239963267
+ },
+ "g:phrase:my-head-hurts": {
+  "v": "other",
+  "a": "kana kaatom ti xall e",
+  "q": "my head hurts",
+  "t": 1798239980114
+ },
+ "g:phrase:i-have-a-fever": {
+  "v": "other",
+  "a": "kane illh e with uniq brahui sound",
+  "q": "I have a fever",
+  "t": 1798240001733
+ },
+ "g:phrase:call-the-doctor": {
+  "v": "other",
+  "a": "daksar e xuahif",
+  "q": "call the doctor",
+  "t": 1798240017898
+ },
+ "g:phrase:where-is-the-doctor": {
+  "v": "skip",
+  "a": "",
+  "q": "where is the doctor",
+  "t": 1798240021402
+ },
+ "g:phrase:help-me": {
+  "v": "other",
+  "a": "kana not kane",
+  "q": "help me",
+  "t": 1798240043782
+ },
+ "g:phrase:i-want-to-sleep": {
+  "v": "skip",
+  "a": "",
+  "q": "I want to sleep",
+  "t": 1798240055482
+ },
+ "g:phrase:where-is-the-market": {
+  "v": "skip",
+  "a": "",
+  "q": "where is the market",
+  "t": 1798240059881
+ },
+ "g:phrase:how-much-is-this": {
+  "v": "skip",
+  "a": "",
+  "q": "how much is this",
+  "t": 1798240062665
+ },
+ "g:phrase:i-want-to-buy-this": {
+  "v": "skip",
+  "a": "",
+  "q": "I want to buy this",
+  "t": 1798240067548
+ },
+ "g:phrase:do-you-have-bread": {
+  "v": "skip",
+  "a": "",
+  "q": "do you have bread",
+  "t": 1798240071097
+ },
+ "g:phrase:it-is-expensive": {
+  "v": "skip",
+  "a": "",
+  "q": "it is expensive",
+  "t": 1798240073130
+ },
+ "g:phrase:make-it-cheaper": {
+  "v": "other",
+  "a": "arzan kar",
+  "q": "make it cheaper",
+  "t": 1798240083664
+ },
+ "g:phrase:it-is-good": {
+  "v": "skip",
+  "a": "",
+  "q": "it is good",
+  "t": 1798240094014
+ },
+ "g:phrase:it-is-bad": {
+  "v": "skip",
+  "a": "",
+  "q": "it is bad",
+  "t": 1798240104731
+ },
+ "g:phrase:i-like-it": {
+  "v": "other",
+  "a": "kane xuash e",
+  "q": "I like it",
+  "t": 1798240115299
+ },
+ "g:phrase:i-don-t-want-it": {
+  "v": "skip",
+  "a": "",
+  "q": "I don't want it",
+  "t": 1798240122215
+ },
+ "g:phrase:give-it-to-me": {
+  "v": "other",
+  "a": "kane et",
+  "q": "give it to me",
+  "t": 1798240138866
+ },
+ "g:phrase:where-is-the-road": {
+  "v": "skip",
+  "a": "",
+  "q": "where is the road",
+  "t": 1798240143114
+ },
+ "g:phrase:is-it-far": {
+  "v": "skip",
+  "a": "",
+  "q": "is it far",
+  "t": 1798240151548
+ },
+ "g:phrase:it-is-near": {
+  "v": "skip",
+  "a": "",
+  "q": "it is near",
+  "t": 1798240154048
+ },
+ "g:phrase:stop-here": {
+  "v": "skip",
+  "a": "",
+  "q": "stop here",
+  "t": 1798240156781
+ },
+ "g:phrase:what-time-is-it": {
+  "v": "other",
+  "a": "time axas e or att baja e",
+  "q": "what time is it",
+  "t": 1798240177332
+ },
+ "g:phrase:i-will-come-in-the-evening": {
+  "v": "other",
+  "a": "sham e bareva",
+  "q": "I will come in the evening",
+  "t": 1798240196867
+ },
+ "g:phrase:it-is-cold": {
+  "v": "other",
+  "a": "yax e",
+  "q": "it is cold",
+  "t": 1798240210564
+ },
+ "g:phrase:it-is-hot": {
+  "v": "other",
+  "a": "basoni e",
+  "q": "it is hot",
+  "t": 1798240228332
+ },
+ "g:phrase:it-is-raining": {
+  "v": "other",
+  "a": "phir kar sae",
+  "q": "it is raining",
+  "t": 1798240245498
+ },
+ "g:phrase:i-am-happy": {
+  "v": "skip",
+  "a": "",
+  "q": "I am happy",
+  "t": 1798240280565
+ },
+ "g:phrase:i-am-sad": {
+  "v": "skip",
+  "a": "",
+  "q": "I am sad",
+  "t": 1798240285547
+ },
+ "g:phrase:i-love-you": {
+  "v": "other",
+  "a": "i neton mehar keva",
+  "q": "I love you",
+  "t": 1798240305465
+ },
+ "g:phrase:i-miss-you": {
+  "v": "other",
+  "a": "na yaat barek kane",
+  "q": "I miss you",
+  "t": 1798240317198
+ },
+ "g:phrase:don-t-be-afraid": {
+  "v": "skip",
+  "a": "",
+  "q": "don't be afraid",
+  "t": 1798240320163
+ },
+ "g:phrase:don-t-cry": {
+  "v": "other",
+  "a": "hoghipa",
+  "q": "don't cry",
+  "t": 1798240329183
+ },
+ "g:phrase:don-t-do-that": {
+  "v": "other",
+  "a": "don kappa",
+  "q": "don't do that",
+  "t": 1798240338749
+ },
+ "g:phrase:be-quiet": {
+  "v": "other",
+  "a": "cup mar",
+  "q": "be quiet",
+  "t": 1798240346147
+ },
+ "g:phrase:listen": {
+  "v": "skip",
+  "a": "",
+  "q": "listen",
+  "t": 1798240350798
+ },
+ "g:phrase:look": {
+  "v": "skip",
+  "a": "",
+  "q": "look",
+  "t": 1798240352563
+ },
+ "g:phrase:what-happened": {
+  "v": "skip",
+  "a": "",
+  "q": "what happened",
+  "t": 1798240355364
+ },
+ "g:phrase:okay": {
+  "v": "pick",
+  "a": "saí e",
+  "q": "okay",
+  "t": 1798240371113
+ },
+ "g:phrase:no-problem": {
+  "v": "other",
+  "a": "hic o heet as aff",
+  "q": "no problem",
+  "t": 1798240384032
+ },
+ "w-haeran": {
+  "v": "brahui",
+  "b": "haerán",
+  "t": 1798292249129
+ },
+ "w-hal-3": {
+  "v": "brahui",
+  "b": "hál",
+  "t": 1798292254612
+ },
+ "w-hilal": {
+  "v": "not",
+  "b": "hilál",
+  "t": 1798292262788,
+  "r": "nok"
+ },
+ "w-hisab": {
+  "v": "brahui",
+  "b": "hisáb",
+  "t": 1798292267745
+ },
+ "w-kuran": {
+  "v": "brahui",
+  "b": "kurán",
+  "t": 1798292270195
+ },
+ "w-mokal": {
+  "v": "brahui",
+  "b": "mokal",
+  "t": 1798292271862
+ },
+ "w-purav": {
+  "v": "brahui",
+  "b": "púrav",
+  "t": 1798292277346
+ },
+ "w-rang": {
+  "v": "brahui",
+  "b": "rańg",
+  "t": 1798292279262
+ },
+ "w-raseng-ing": {
+  "v": "brahui",
+  "b": "raseńg-ing",
+  "t": 1798292282062
+ },
+ "w-sangatti": {
+  "v": "brahui",
+  "b": "sańgattí",
+  "t": 1798292284829
+ },
+ "w-sidda": {
+  "v": "brahui",
+  "b": "siddá",
+  "t": 1798292286428
+ },
+ "w-xarab": {
+  "v": "brahui",
+  "b": "xaráb",
+  "t": 1798292290029
+ },
+ "w-xatir-an": {
+  "v": "brahui",
+  "b": "xátir-án",
+  "t": 1798292292112
+ },
+ "w-xuanif-ing": {
+  "v": "brahui",
+  "b": "xuánif-ińg",
+  "t": 1798292294378
+ },
+ "w-xuashshi": {
+  "v": "brahui",
+  "b": "xuaşşí",
+  "t": 1798292297795
+ },
+ "w-ambar": {
+  "v": "brahui",
+  "b": "ambár",
+  "t": 1798292300178
+ },
+ "w-asul": {
+  "v": "brahui",
+  "b": "asul",
+  "t": 1798292301995
+ },
+ "w-avliko": {
+  "v": "brahui",
+  "b": "avlíko",
+  "t": 1798292303628
+ },
+ "w-badal": {
+  "v": "brahui",
+  "b": "badal",
+  "t": 1798292304828
+ },
+ "w-barf": {
+  "v": "brahui",
+  "b": "barf",
+  "t": 1798292306428
+ },
+ "w-bismillah": {
+  "v": "brahui",
+  "b": "bismilláh",
+  "t": 1798292311928
+ },
+ "w-ca": {
+  "v": "brahui",
+  "b": "cá",
+  "t": 1798292313978
+ },
+ "w-callav": {
+  "v": "brahui",
+  "b": "callav",
+  "t": 1798292320278
+ },
+ "w-dhaggi": {
+  "v": "brahui",
+  "b": "đhaggí",
+  "t": 1798292324078
+ },
+ "w-dukkan": {
+  "v": "brahui",
+  "b": "dukkán",
+  "t": 1798292325979
+ },
+ "w-gap": {
+  "v": "brahui",
+  "b": "gap",
+  "t": 1798292327628
+ },
+ "w-hafta": {
+  "v": "brahui",
+  "b": "hafta",
+  "t": 1798292328795
+ },
+ "w-hand": {
+  "v": "brahui",
+  "b": "hand",
+  "t": 1798292332795
+ },
+ "w-jangal": {
+  "v": "brahui",
+  "b": "jańgal",
+  "t": 1798292338428
+ },
+ "w-kasid": {
+  "v": "brahui",
+  "b": "kásid",
+  "t": 1798292340795
+ },
+ "w-kulav": {
+  "v": "brahui",
+  "b": "kulav",
+  "t": 1798292344445
+ },
+ "w-naib": {
+  "v": "brahui",
+  "b": "náib",
+  "t": 1798292348562
+ },
+ "w-numaz": {
+  "v": "brahui",
+  "b": "numáz",
+  "t": 1798292350462
+ },
+ "w-omet": {
+  "v": "brahui",
+  "b": "omet",
+  "t": 1798292352462
+ },
+ "w-paesa": {
+  "v": "brahui",
+  "b": "paesa",
+  "t": 1798292354178
+ },
+ "w-pol": {
+  "v": "brahui",
+  "b": "pol",
+  "t": 1798292357384
+ },
+ "w-salam": {
+  "v": "brahui",
+  "b": "salám",
+  "t": 1798292359312
+ },
+ "w-sambal-ing": {
+  "v": "brahui",
+  "b": "sambál-ińg",
+  "t": 1798292365912
+ },
+ "w-tem": {
+  "v": "brahui",
+  "b": "ŧem",
+  "t": 1798292368162
+ },
+ "w-zan-2": {
+  "v": "brahui",
+  "b": "zán",
+  "t": 1798292370362
+ },
+ "w-aval": {
+  "v": "brahui",
+  "b": "aval",
+  "t": 1798292372462
+ },
+ "w-beli": {
+  "v": "brahui",
+  "b": "belí",
+  "t": 1798292375203
+ },
+ "w-buc": {
+  "v": "brahui",
+  "b": "búc",
+  "t": 1798292379220
+ },
+ "w-cakkul": {
+  "v": "brahui",
+  "b": "cakkul",
+  "t": 1798292383370
+ },
+ "w-carreng-ing": {
+  "v": "brahui",
+  "b": "carreńg-ing",
+  "t": 1798292386103
+ },
+ "w-cir-ing": {
+  "v": "brahui",
+  "b": "ciŕ-ińg",
+  "t": 1798292390520
+ },
+ "w-dakk-ing": {
+  "v": "brahui",
+  "b": "đakk-ińg",
+  "t": 1798292396420
+ },
+ "w-dard": {
+  "v": "brahui",
+  "b": "daŕd",
+  "t": 1798292400553
+ },
+ "w-dol": {
+  "v": "brahui",
+  "b": "dol",
+  "t": 1798292409086
+ },
+ "w-duz": {
+  "v": "brahui",
+  "b": "duz",
+  "t": 1798292411086
+ },
+ "w-gadi": {
+  "v": "brahui",
+  "b": "gáđí",
+  "t": 1798292425503
+ },
+ "w-gari": {
+  "v": "brahui",
+  "b": "gaŕí",
+  "t": 1798292426787
+ },
+ "w-gidref-ing": {
+  "v": "brahui",
+  "b": "gidref-ińg",
+  "t": 1798292431470
+ },
+ "w-intizar": {
+  "v": "brahui",
+  "b": "intizár",
+  "t": 1798292433637
+ },
+ "w-jhat": {
+  "v": "brahui",
+  "b": "jʰaŧ",
+  "t": 1798292434820
+ },
+ "w-kopa": {
+  "v": "brahui",
+  "b": "kopa",
+  "t": 1798292440904
+ },
+ "w-kudrat": {
+  "v": "brahui",
+  "b": "kudrat",
+  "t": 1798292442370
+ },
+ "w-maedan": {
+  "v": "brahui",
+  "b": "maedán",
+  "t": 1798292444453
+ },
+ "w-mann-ing-2": {
+  "v": "brahui",
+  "b": "mann-ińg",
+  "t": 1798292446837
+ },
+ "w-mari": {
+  "v": "brahui",
+  "b": "máŕí",
+  "t": 1798292448370
+ },
+ "w-mizzil": {
+  "v": "brahui",
+  "b": "mizzil",
+  "t": 1798292451554
+ },
+ "w-nac-2": {
+  "v": "brahui",
+  "b": "nác",
+  "t": 1798292454303
+ },
+ "w-neki": {
+  "v": "brahui",
+  "b": "nekí",
+  "t": 1798292455787
+ },
+ "w-nidara": {
+  "v": "brahui",
+  "b": "nidára",
+  "t": 1798292458137
+ },
+ "w-poriya": {
+  "v": "brahui",
+  "b": "poriyá",
+  "t": 1798292460054
+ },
+ "w-pura": {
+  "v": "brahui",
+  "b": "púrá",
+  "t": 1798292462936
+ },
+ "w-sadar": {
+  "v": "brahui",
+  "b": "sádár",
+  "t": 1798292464936
+ },
+ "w-sarak": {
+  "v": "brahui",
+  "b": "saŕak",
+  "t": 1798292468092
+ },
+ "w-tir": {
+  "v": "brahui",
+  "b": "tír",
+  "t": 1798292762818
+ },
+ "w-tufak": {
+  "v": "brahui",
+  "b": "túfak",
+  "t": 1798292764718
+ },
+ "w-va-2": {
+  "v": "brahui",
+  "b": "vá",
+  "t": 1798292772035
+ },
+ "w-varnai": {
+  "v": "not",
+  "b": "varnáí",
+  "t": 1798292787210,
+  "r": "varna"
+ },
+ "w-abad": {
+  "v": "brahui",
+  "b": "ábád",
+  "t": 1798292790968
+ },
+ "w-ahval": {
+  "v": "brahui",
+  "b": "ahvál",
+  "t": 1798292792317
+ },
+ "w-ajab": {
+  "v": "brahui",
+  "b": "ajab",
+  "t": 1798292793602
+ },
+ "w-baghal": {
+  "v": "brahui",
+  "b": "baģal",
+  "t": 1798292794952
+ },
+ "w-bashx-ing": {
+  "v": "brahui",
+  "b": "başx-ińg",
+  "t": 1798292798968
+ },
+ "w-bhallun": {
+  "v": "brahui",
+  "b": "bʰallun",
+  "t": 1798292800602
+ },
+ "w-buzurg": {
+  "v": "brahui",
+  "b": "buzurg",
+  "t": 1798292803867
+ },
+ "w-cakkar": {
+  "v": "brahui",
+  "b": "cakkar",
+  "t": 1798292806967
+ },
+ "w-candi": {
+  "v": "brahui",
+  "b": "candí",
+  "t": 1798292809552
+ },
+ "w-darbar": {
+  "v": "brahui",
+  "b": "darbár",
+  "t": 1798292812351
+ },
+ "w-divan": {
+  "v": "brahui",
+  "b": "díván",
+  "t": 1798292815202
+ },
+ "w-gand": {
+  "v": "brahui",
+  "b": "gand",
+  "t": 1798292819017
+ },
+ "w-gharibi-2": {
+  "v": "brahui",
+  "b": "ģaríbí",
+  "t": 1798292820667
+ },
+ "w-hisp-cil-kurrai": {
+  "v": "unsure",
+  "b": "hisp cil kurraí",
+  "t": 1798292834950
+ },
+ "w-hosh": {
+  "v": "brahui",
+  "b": "hoş",
+  "t": 1798292836984
+ },
+ "w-jo": {
+  "v": "brahui",
+  "b": "jo",
+  "t": 1798292838701
+ },
+ "w-jumma-2": {
+  "v": "brahui",
+  "b": "jummá",
+  "t": 1798292843918
+ },
+ "w-kap": {
+  "v": "brahui",
+  "b": "kap",
+  "t": 1798292846518
+ },
+ "w-kas-2": {
+  "v": "brahui",
+  "b": "kas",
+  "t": 1798292852451
+ },
+ "w-khor": {
+  "v": "brahui",
+  "b": "kʰor",
+  "t": 1798292854951
+ },
+ "w-kotav": {
+  "v": "brahui",
+  "b": "koŧav",
+  "t": 1798292858284
+ },
+ "w-mashtar": {
+  "v": "brahui",
+  "b": "máşŧar",
+  "t": 1798292864650
+ },
+ "w-masum": {
+  "v": "brahui",
+  "b": "másúm",
+  "t": 1798292866367
+ },
+ "w-motal": {
+  "v": "unsure",
+  "b": "moŧal",
+  "t": 1798292884751,
+  "r": "moter"
+ },
+ "w-mubarakbadi": {
+  "v": "brahui",
+  "b": "mubárakbádí",
+  "t": 1798292887017
+ },
+ "w-ran": {
+  "v": "brahui",
+  "b": "rán",
+  "t": 1798292889617
+ },
+ "w-rasef-ing": {
+  "v": "brahui",
+  "b": "rasef-ińg",
+  "t": 1798292892917
+ },
+ "w-rast-2": {
+  "v": "brahui",
+  "b": "rást",
+  "t": 1798292894618
+ },
+ "w-sala": {
+  "v": "brahui",
+  "b": "salá",
+  "t": 1798292937567
+ },
+ "w-sardar": {
+  "v": "brahui",
+  "b": "sardár",
+  "t": 1798292939818
+ },
+ "w-sitt-ing": {
+  "v": "brahui",
+  "b": "siŧŧ-ińg",
+  "t": 1798292945134
+ },
+ "w-tab": {
+  "v": "brahui",
+  "b": "tab",
+  "t": 1798292948034
+ },
+ "w-top": {
+  "v": "brahui",
+  "b": "ŧop",
+  "t": 1798292949283
+ },
+ "w-vali": {
+  "v": "not",
+  "b": "vali",
+  "t": 1798292959592,
+  "r": "valey"
+ },
+ "w-xalas": {
+  "v": "brahui",
+  "b": "xalás",
+  "t": 1798292966350
+ },
+ "w-zinda": {
+  "v": "brahui",
+  "b": "zinda",
+  "t": 1798292968050
+ },
+ "w-asi-var": {
+  "v": "brahui",
+  "b": "asi-vár",
+  "t": 1798292970216
+ },
+ "w-balki": {
+  "v": "brahui",
+  "b": "balki",
+  "t": 1798292976851
+ },
+ "w-bina": {
+  "v": "brahui",
+  "b": "biná",
+  "t": 1798292978284
+ },
+ "w-cat-3": {
+  "v": "brahui",
+  "b": "caŧ",
+  "t": 1798292983484
+ },
+ "w-dival": {
+  "v": "brahui",
+  "b": "dívál",
+  "t": 1798292985000
+ },
+ "w-guazi": {
+  "v": "brahui",
+  "b": "guází",
+  "t": 1798292987784
+ },
+ "w-ilaka": {
+  "v": "brahui",
+  "b": "iláka",
+  "t": 1798292990851
+ },
+ "w-insan": {
+  "v": "brahui",
+  "b": "insán",
+  "t": 1798292992300
+ },
+ "w-iskul": {
+  "v": "brahui",
+  "b": "iskúl",
+  "t": 1798292993317
+ },
+ "w-janozan": {
+  "v": "brahui",
+  "b": "janozán",
+  "t": 1798292995217
+ },
+ "w-kasam": {
+  "v": "brahui",
+  "b": "kasam",
+  "t": 1798292997417
+ },
+ "w-koshist": {
+  "v": "brahui",
+  "b": "koşist",
+  "t": 1798292999017
+ },
+ "w-laghat": {
+  "v": "brahui",
+  "b": "laģat",
+  "t": 1798293002967
+ },
+ "w-larz-ing": {
+  "v": "brahui",
+  "b": "laŕz-ińg",
+  "t": 1798293005499
+ },
+ "w-let-ing": {
+  "v": "brahui",
+  "b": "leŧ-ińg",
+  "t": 1798293006716
+ },
+ "w-maga": {
+  "v": "brahui",
+  "b": "maga",
+  "t": 1798293008417
+ },
+ "w-magar": {
+  "v": "not",
+  "b": "magar",
+  "t": 1798293034449
+ },
+ "w-mahari": {
+  "v": "brahui",
+  "b": "mahárí",
+  "t": 1798293011766
+ },
+ "w-nizor": {
+  "v": "unsure",
+  "b": "nizor",
+  "t": 1798293028766
+ },
+ "w-phur": {
+  "v": "brahui",
+  "b": "pʰur",
+  "t": 1798293037349
+ },
+ "w-pir-mard": {
+  "v": "brahui",
+  "b": "pír-maŕd",
+  "t": 1798293040533
+ },
+ "w-sa": {
+  "v": "brahui",
+  "b": "sá",
+  "t": 1798293042183
+ },
+ "w-sari": {
+  "v": "brahui",
+  "b": "sáŕí",
+  "t": 1798293043499
+ },
+ "w-sarsob": {
+  "v": "brahui",
+  "b": "sarsob",
+  "t": 1798293046532
+ },
+ "w-saz": {
+  "v": "brahui",
+  "b": "sáz",
+  "t": 1798293050866
+ },
+ "w-sina": {
+  "v": "brahui",
+  "b": "sína",
+  "t": 1798293052432
+ },
+ "w-soc-ing": {
+  "v": "brahui",
+  "b": "soc-ińg",
+  "t": 1798293054416
+ },
+ "w-sum": {
+  "v": "brahui",
+  "b": "sum",
+  "t": 1798293056184
+ },
+ "w-talap": {
+  "v": "brahui",
+  "b": "taláp",
+  "t": 1798293064266
+ },
+ "w-tarmai": {
+  "v": "brahui",
+  "b": "tármaí",
+  "t": 1798293066433
+ },
+ "w-vaxti": {
+  "v": "brahui",
+  "b": "vaxtí",
+  "t": 1798293067917
+ },
+ "w-xuari": {
+  "v": "brahui",
+  "b": "xuárí",
+  "t": 1798293075916
+ },
+ "w-xuastdar": {
+  "v": "brahui",
+  "b": "xuástdár",
+  "t": 1798293077916
+ },
+ "w-aba": {
+  "v": "brahui",
+  "b": "abá",
+  "t": 1798293100933
+ },
+ "w-badan": {
+  "v": "brahui",
+  "b": "badan",
+  "t": 1798293105582
+ },
+ "w-baxt": {
+  "v": "brahui",
+  "b": "baxt",
+  "t": 1798293108466
+ },
+ "w-bazar": {
+  "v": "brahui",
+  "b": "bázár",
+  "t": 1798293110182
+ },
+ "w-cashma": {
+  "v": "brahui",
+  "b": "caşma",
+  "t": 1798293111433
+ },
+ "w-cat-kann-ing": {
+  "v": "brahui",
+  "b": "caŧ kann-ińg",
+  "t": 1798293120632
+ },
+ "w-cot": {
+  "v": "unsure",
+  "b": "coŧ",
+  "t": 1798293130850
+ },
+ "g:gram:or": {
+  "v": "pick",
+  "a": "yá",
+  "q": "or",
+  "t": 1798294067534
+ },
+ "g:gram:but": {
+  "v": "pick",
+  "a": "vale",
+  "q": "but",
+  "t": 1798294077633
+ },
+ "g:gram:if": {
+  "v": "pick",
+  "a": "aga",
+  "q": "if",
+  "t": 1798294083267
+ },
+ "g:gram:because": {
+  "v": "pick",
+  "a": "antae ki",
+  "q": "because",
+  "t": 1798294086584
+ },
+ "g:gram:then": {
+  "v": "other",
+  "a": "2",
+  "q": "then",
+  "t": 1798294135917
+ },
+ "g:gram:that": {
+  "v": "pick",
+  "a": "ki",
+  "q": "that",
+  "t": 1798294136016
+ },
+ "g:gram:so-that": {
+  "v": "pick",
+  "a": "tá ki",
+  "q": "so that",
+  "t": 1798294139733
+ },
+ "g:gram:otherwise": {
+  "v": "pick",
+  "a": "na to",
+  "q": "otherwise",
+  "t": 1798294144949
+ },
+ "g:gram:neither-nor": {
+  "v": "pick",
+  "a": "na",
+  "q": "neither … nor",
+  "t": 1798294156116
+ },
+ "g:gram:until": {
+  "v": "pick",
+  "a": "tán ki",
+  "q": "until",
+  "t": 1798294161133
+ },
+ "g:gram:as-soon-as": {
+  "v": "pick",
+  "a": "amar ki",
+  "q": "as soon as",
+  "t": 1798294163282
+ },
+ "g:gram:therefore-for-this-reason": {
+  "v": "other",
+  "a": "handa khatiran",
+  "q": "therefore, for this reason",
+  "t": 1798294225816
+ },
+ "g:gram:like-as-if": {
+  "v": "pick",
+  "a": "bár",
+  "q": "like, as if",
+  "t": 1798294236016
+ },
+ "g:gram:only": {
+  "v": "pick",
+  "a": "bíra",
+  "q": "only",
+  "t": 1798294240048
+ },
+ "g:gram:maybe": {
+  "v": "pick",
+  "a": "navá",
+  "q": "maybe",
+  "t": 1798294249932
+ },
+ "g:gram:what": {
+  "v": "pick",
+  "a": "ant",
+  "q": "what?",
+  "t": 1798294252248
+ },
+ "g:gram:who": {
+  "v": "pick",
+  "a": "der",
+  "q": "who?",
+  "t": 1798294254215
+ },
+ "g:gram:whose": {
+  "v": "pick",
+  "a": "dinná",
+  "q": "whose?",
+  "t": 1798294261182
+ },
+ "g:gram:which": {
+  "v": "all",
+  "a": "",
+  "q": "which?",
+  "t": 1798294267914
+ },
+ "g:gram:why": {
+  "v": "all",
+  "a": "",
+  "q": "why?",
+  "t": 1798294273565
+ },
+ "g:gram:how": {
+  "v": "pick",
+  "a": "amar",
+  "q": "how?",
+  "t": 1798294279515
+ },
+ "g:gram:how-much-how-many": {
+  "v": "all",
+  "a": "",
+  "q": "how much? how many?",
+  "t": 1798294285631
+ },
+ "g:gram:on-above": {
+  "v": "pick",
+  "a": "zíá",
+  "q": "on, above",
+  "t": 1798294305797
+ },
+ "g:gram:under": {
+  "v": "pick",
+  "a": "keraģán",
+  "q": "under",
+  "t": 1798294312497
+ },
+ "g:gram:in-front": {
+  "v": "pick",
+  "a": "moná",
+  "q": "in front",
+  "t": 1798294322230
+ },
+ "g:gram:behind": {
+  "v": "pick",
+  "a": "padí",
+  "q": "behind",
+  "t": 1798294326363
+ },
+ "g:gram:between": {
+  "v": "pick",
+  "a": "niyámaŧí",
+  "q": "between",
+  "t": 1798294342963
+ },
+ "g:gram:inside": {
+  "v": "all",
+  "a": "",
+  "q": "inside",
+  "t": 1798294365546
+ },
+ "g:gram:outside": {
+  "v": "all",
+  "a": "",
+  "q": "outside",
+  "t": 1798294374113
+ },
+ "g:gram:near": {
+  "v": "pick",
+  "a": "xuŕk",
+  "q": "near",
+  "t": 1798294385579
+ },
+ "g:gram:far": {
+  "v": "pick",
+  "a": "mur",
+  "q": "far",
+  "t": 1798294397213
+ },
+ "g:gram:without": {
+  "v": "pick",
+  "a": "bedis",
+  "q": "without",
+  "t": 1798294403063
+ },
+ "g:gram:about": {
+  "v": "all",
+  "a": "",
+  "q": "about",
+  "t": 1798294412296
+ },
+ "g:gram:instead-of": {
+  "v": "pick",
+  "a": "jágaģá",
+  "q": "instead of",
+  "t": 1798294416321
+ },
+ "g:gram:together": {
+  "v": "all",
+  "a": "",
+  "q": "together",
+  "t": 1798294425662
+ },
+ "g:gram:now": {
+  "v": "pick",
+  "a": "dásá",
+  "q": "now",
+  "t": 1798294428296
+ },
+ "g:gram:before": {
+  "v": "pick",
+  "a": "must",
+  "q": "before",
+  "t": 1798294438412
+ },
+ "g:gram:after": {
+  "v": "pick",
+  "a": "pad",
+  "q": "after",
+  "t": 1798294444263
+ },
+ "g:gram:until-now": {
+  "v": "pick",
+  "a": "dáskán",
+  "q": "until now",
+  "t": 1798294447879
+ },
+ "g:gram:always": {
+  "v": "all",
+  "a": "",
+  "q": "always",
+  "t": 1798294458029
+ },
+ "g:gram:never": {
+  "v": "pick",
+  "a": "asul",
+  "q": "never",
+  "t": 1798294462096
+ },
+ "g:gram:sometimes": {
+  "v": "pick",
+  "a": "vaxtvaxt",
+  "q": "sometimes",
+  "t": 1798294467929
+ },
+ "g:gram:again": {
+  "v": "pick",
+  "a": "valdá",
+  "q": "again",
+  "t": 1798294563579
+ },
+ "g:gram:early": {
+  "v": "all",
+  "a": "",
+  "q": "early",
+  "t": 1798294635346
+ },
+ "g:gram:quickly": {
+  "v": "pick",
+  "a": "zú",
+  "q": "quickly",
+  "t": 1798294637394
+ },
+ "g:gram:slowly": {
+  "v": "all",
+  "a": "",
+  "q": "slowly",
+  "t": 1798294647645
+ },
+ "g:gram:suddenly": {
+  "v": "pick",
+  "a": "nágumán",
+  "q": "suddenly",
+  "t": 1798294653396
+ },
+ "g:gram:very": {
+  "v": "pick",
+  "a": "báz",
+  "q": "very",
+  "t": 1798294655212
+ },
+ "g:gram:a-little-less": {
+  "v": "pick",
+  "a": "kam",
+  "q": "a little, less",
+  "t": 1798294660012
+ },
+ "g:gram:nothing": {
+  "v": "all",
+  "a": "",
+  "q": "nothing",
+  "t": 1798294672278
+ },
+ "g:gram:everyone": {
+  "v": "pick",
+  "a": "harkas",
+  "q": "everyone",
+  "t": 1798294674536
+ },
+ "g:gram:anyone-nobody": {
+  "v": "all",
+  "a": "",
+  "q": "anyone, nobody",
+  "t": 1798294684362
+ },
+ "g:gram:other": {
+  "v": "all",
+  "a": "",
+  "q": "other",
+  "t": 1798294706728
+ },
+ "g:gram:self": {
+  "v": "all",
+  "a": "",
+  "q": "self",
+  "t": 1798294709478
+ },
+ "g:gram:hey-calling-someone": {
+  "v": "all",
+  "a": "",
+  "q": "hey! (calling someone)",
+  "t": 1798294714428
+ },
+ "g:gram:wow-you-are-surprised": {
+  "v": "all",
+  "a": "",
+  "q": "wow! (you are surprised)",
+  "t": 1798294724695
+ },
+ "g:gram:ouch-alas-pain-or-grief": {
+  "v": "all",
+  "a": "",
+  "q": "ouch! alas! (pain or grief)",
+  "t": 1798294727612
+ },
+ "g:gram:well-done": {
+  "v": "pick",
+  "a": "şábáş",
+  "q": "well done!",
+  "t": 1798294732312
+ },
+ "g:gram:i-also-came": {
+  "v": "pick",
+  "a": "í ham bassuŧ",
+  "q": "I also came",
+  "t": 1798294738045
+ },
+ "g:gram:if-he-comes-i-will-go": {
+  "v": "pick",
+  "a": "o bas guŕá í káva",
+  "q": "if he comes, I will go",
+  "t": 1798294752262
+ },
+ "g:gram:even-if-i-die": {
+  "v": "pick",
+  "a": "kahev ham",
+  "q": "even if I die",
+  "t": 1798294755762
+ },
+ "g:gram:although-he-is-sick-he-came": {
+  "v": "other",
+  "a": "O bemare hamm bass, or bassak",
+  "q": "although he is sick, he came",
+  "t": 1798294799762
+ },
+ "g:gram:both-you-and-i": {
+  "v": "other",
+  "a": "i O ni arthomak",
+  "q": "both you and I",
+  "t": 1798294811263
+ },
+ "g:gram:for-my-brother": {
+  "v": "pick",
+  "a": "kaná ílumkin",
+  "q": "for my brother",
+  "t": 1798294813228
+ },
+ "g:gram:with-my-brother": {
+  "v": "pick",
+  "a": "kaná ílumton",
+  "q": "with my brother",
+  "t": 1798294815712
+ },
+ "g:gram:from-the-city": {
+  "v": "pick",
+  "a": "şárán",
+  "q": "from the city",
+  "t": 1798294820528
+ },
+ "g:gram:to-the-city": {
+  "v": "pick",
+  "a": "şárá",
+  "q": "to the city",
+  "t": 1798294822594
+ },
+ "g:gram:i-come-every-day": {
+  "v": "pick",
+  "a": "í bareva",
+  "q": "I come (every day)",
+  "t": 1798294825178
+ },
+ "g:gram:i-am-coming-now": {
+  "v": "pick",
+  "a": "í barsá uŧ",
+  "q": "I am coming (now)",
+  "t": 1798294827195
+ },
+ "g:gram:i-came": {
+  "v": "pick",
+  "a": "í bassuŧ",
+  "q": "I came",
+  "t": 1798294829311
+ },
+ "g:gram:i-have-come": {
+  "v": "pick",
+  "a": "í bassunuŧ",
+  "q": "I have come",
+  "t": 1798294831311
+ },
+ "g:gram:i-had-come": {
+  "v": "pick",
+  "a": "í bassusuŧ",
+  "q": "I had come",
+  "t": 1798294833244
+ },
+ "g:gram:i-used-to-come": {
+  "v": "pick",
+  "a": "í bassuŧa",
+  "q": "I used to come",
+  "t": 1798294836594
+ },
+ "g:gram:i-was-coming-at-that-moment": {
+  "v": "pick",
+  "a": "í barsá assuŧ",
+  "q": "I was coming (at that moment)",
+  "t": 1798294841045
+ },
+ "g:gram:i-will-come": {
+  "v": "pick",
+  "a": "í bareva",
+  "q": "I will come",
+  "t": 1798294843127
+ },
+ "g:gram:i-will-have-come": {
+  "v": "other",
+  "a": "I sar marot",
+  "q": "I will have come",
+  "t": 1798294909062
+ },
+ "g:gram:if-i-come-i-should-come": {
+  "v": "pick",
+  "a": "í barev",
+  "q": "if I come, I should come",
+  "t": 1798294921311
+ },
+ "g:gram:i-would-have-come": {
+  "v": "pick",
+  "a": "í barosuŧ",
+  "q": "I would have come",
+  "t": 1798294928678
+ },
+ "g:gram:i-do-not-come": {
+  "v": "pick",
+  "a": "í bafara",
+  "q": "I do not come",
+  "t": 1798294931361
+ },
+ "g:gram:i-did-not-come": {
+  "v": "pick",
+  "a": "í batavaŧ",
+  "q": "I did not come",
+  "t": 1798294933177
+ },
+ "g:gram:i-have-not-come": {
+  "v": "pick",
+  "a": "í batanuŧ",
+  "q": "I have not come",
+  "t": 1798294935261
+ },
+ "g:gram:i-will-not-come": {
+  "v": "pick",
+  "a": "í bafara",
+  "q": "I will not come",
+  "t": 1798294936894
+ },
+ "g:gram:come-to-several-people": {
+  "v": "pick",
+  "a": "babo",
+  "q": "come! (to several people)",
+  "t": 1798294942477
+ },
+ "g:gram:do-not-come": {
+  "v": "pick",
+  "a": "bafa",
+  "q": "do not come!",
+  "t": 1798294944128
+ },
+ "g:gram:i-can-come": {
+  "v": "pick",
+  "a": "í bannińg keva",
+  "q": "I can come",
+  "t": 1798294945677
+ },
+ "g:gram:i-cannot-come": {
+  "v": "pick",
+  "a": "í bannińg kappara",
+  "q": "I cannot come",
+  "t": 1798294948794
+ },
+ "g:gram:i-must-come": {
+  "v": "pick",
+  "a": "kane baroí e",
+  "q": "I must come",
+  "t": 1798294950611
+ },
+ "g:gram:i-want-to-come": {
+  "v": "pick",
+  "a": "í bannińg xuáva",
+  "q": "I want to come",
+  "t": 1798294952711
+ },
+ "g:gram:i-started-to-eat": {
+  "v": "pick",
+  "a": "í kunińgaŧí laggáŧ",
+  "q": "I started to eat",
+  "t": 1798294956310
+ },
+ "g:gram:i-keep-eating": {
+  "v": "pick",
+  "a": "í kunisa káva",
+  "q": "I keep eating",
+  "t": 1798294959627
+ },
+ "g:gram:he-made-me-eat": {
+  "v": "pick",
+  "a": "o kane kunife",
+  "q": "he made me eat",
+  "t": 1798294966343
+ },
+ "g:gram:the-bread-was-eaten": {
+  "v": "pick",
+  "a": "iraģ kunińgá",
+  "q": "the bread was eaten",
+  "t": 1798294968478
+ },
+ "g:gram:let-me-eat": {
+  "v": "pick",
+  "a": "kane kunińgkin ille",
+  "q": "let me eat",
+  "t": 1798294972044
+ },
+ "g:gram:having-eaten-he-went": {
+  "v": "other",
+  "a": "O kungak hina",
+  "q": "having eaten, he went",
+  "t": 1798294988978
+ },
+ "g:gram:the-one-who-eats": {
+  "v": "other",
+  "a": "konoka",
+  "q": "the one who eats",
+  "t": 1798294996278
+ },
+ "g:gram:i-came-to-eat": {
+  "v": "pick",
+  "a": "í kunińgkin bassuŧ",
+  "q": "I came to eat",
+  "t": 1798295002361
+ },
+ "g:vf:kunińg:INF": {
+  "v": "right",
+  "a": "",
+  "q": "kunińg",
+  "t": 1798296659141
+ },
+ "g:vf:kunińg:PST.3SG": {
+  "v": "wrong",
+  "a": "khaya not kia",
+  "q": "kuńg",
+  "t": 1798295718008
+ },
+ "g:vf:hunnińg:CAUSE": {
+  "v": "wrong",
+  "a": "hurefing",
+  "q": "vf:hunnińg:CAUSE",
+  "t": 1798295817624
+ },
+ "g:vf:bannińg:CAUSE": {
+  "v": "wrong",
+  "a": "binefing",
+  "q": "vf:bannińg:CAUSE",
+  "t": 1798295828674
+ },
+ "g:vf:dannińg:CAUSE": {
+  "v": "wrong",
+  "a": "dharefing",
+  "q": "vf:dannińg:CAUSE",
+  "t": 1798295842274
+ },
+ "g:vf:baş_mannińg:CAUSE": {
+  "v": "wrong",
+  "a": "bash karfing",
+  "q": "vf:baş_mannińg:CAUSE",
+  "t": 1798295858207
+ },
+ "g:vf:kannińg:IMP": {
+  "v": "right",
+  "a": "",
+  "q": "ka",
+  "t": 1798296623257
+ },
+ "g:vf:kannińg:IMP.PL": {
+  "v": "right",
+  "a": "",
+  "q": "kabo",
+  "t": 1798296623258
+ },
+ "g:vf:kannińg:NEG.IMP": {
+  "v": "right",
+  "a": "",
+  "q": "kappa",
+  "t": 1798296623258
+ },
+ "g:vf:kannińg:INF": {
+  "v": "right",
+  "a": "",
+  "q": "kannińg",
+  "t": 1798296623258
+ },
+ "g:vf:kannińg:PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "keva",
+  "t": 1798296623258
+ },
+ "g:vf:kannińg:NOW": {
+  "v": "right",
+  "a": "",
+  "q": "karsá uŧ",
+  "t": 1798296623258
+ },
+ "g:vf:kannińg:PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "kareŧ",
+  "t": 1798296623258
+ },
+ "g:vf:kannińg:PST.3SG": {
+  "v": "right",
+  "a": "",
+  "q": "kare",
+  "t": 1798296623259
+ },
+ "g:vf:kannińg:PRF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "karenuŧ",
+  "t": 1798296623259
+ },
+ "g:vf:kannińg:PLPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "karesuŧ",
+  "t": 1798296623259
+ },
+ "g:vf:kannińg:IPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "kareŧa",
+  "t": 1798296623259
+ },
+ "g:vf:kannińg:WAS": {
+  "v": "right",
+  "a": "",
+  "q": "karsá assuŧ",
+  "t": 1798296623259
+ },
+ "g:vf:kannińg:SBJV.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "kev",
+  "t": 1798296623259
+ },
+ "g:vf:kannińg:PCOND.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "karosuŧ",
+  "t": 1798296623259
+ },
+ "g:vf:kannińg:NEG.PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "kappara",
+  "t": 1798296623259
+ },
+ "g:vf:kannińg:NEG.PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "kattavaŧ",
+  "t": 1798296623259
+ },
+ "g:vf:kannińg:GRDV": {
+  "v": "right",
+  "a": "",
+  "q": "karoí",
+  "t": 1798296623260
+ },
+ "g:vf:kannińg:DOER": {
+  "v": "right",
+  "a": "",
+  "q": "karoká",
+  "t": 1798296623260
+ },
+ "g:vf:kannińg:FOR": {
+  "v": "right",
+  "a": "",
+  "q": "kannińgkin",
+  "t": 1798296623260
+ },
+ "g:vf:kannińg:START": {
+  "v": "right",
+  "a": "",
+  "q": "kannińgaŧí laggáŧ",
+  "t": 1798296623260
+ },
+ "g:vf:kannińg:CAN": {
+  "v": "right",
+  "a": "",
+  "q": "kannińg keva",
+  "t": 1798296623260
+ },
+ "g:vf:kannińg:CAUSE": {
+  "v": "right",
+  "a": "",
+  "q": "karifińg",
+  "t": 1798296623260
+ },
+ "g:vf:hatińg:IMP": {
+  "v": "right",
+  "a": "",
+  "q": "hata",
+  "t": 1798296629023
+ },
+ "g:vf:hatińg:IMP.PL": {
+  "v": "right",
+  "a": "",
+  "q": "atbo",
+  "t": 1798296629024
+ },
+ "g:vf:hatińg:NEG.IMP": {
+  "v": "right",
+  "a": "",
+  "q": "hatpa",
+  "t": 1798296629024
+ },
+ "g:vf:hatińg:INF": {
+  "v": "right",
+  "a": "",
+  "q": "hatińg",
+  "t": 1798296629024
+ },
+ "g:vf:hatińg:PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "hateva",
+  "t": 1798296629024
+ },
+ "g:vf:hatińg:NOW": {
+  "v": "right",
+  "a": "",
+  "q": "hatisá uŧ",
+  "t": 1798296629024
+ },
+ "g:vf:hatińg:PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "hesuŧ",
+  "t": 1798296629024
+ },
+ "g:vf:hatińg:PST.3SG": {
+  "v": "right",
+  "a": "",
+  "q": "hes",
+  "t": 1798296629024
+ },
+ "g:vf:hatińg:PRF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "hesunuŧ",
+  "t": 1798296629025
+ },
+ "g:vf:hatińg:PLPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "hesusuŧ",
+  "t": 1798296629025
+ },
+ "g:vf:hatińg:IPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "hesuŧa",
+  "t": 1798296629025
+ },
+ "g:vf:hatińg:WAS": {
+  "v": "right",
+  "a": "",
+  "q": "hatisá assuŧ",
+  "t": 1798296629025
+ },
+ "g:vf:hatińg:SBJV.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "hatev",
+  "t": 1798296629025
+ },
+ "g:vf:hatińg:PCOND.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "hatosuŧ",
+  "t": 1798296629025
+ },
+ "g:vf:hatińg:NEG.PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "hatpara",
+  "t": 1798296629025
+ },
+ "g:vf:hatińg:NEG.PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "hattavaŧ",
+  "t": 1798296629025
+ },
+ "g:vf:hatińg:GRDV": {
+  "v": "right",
+  "a": "",
+  "q": "hatoí",
+  "t": 1798296629025
+ },
+ "g:vf:hatińg:DOER": {
+  "v": "right",
+  "a": "",
+  "q": "hatoká",
+  "t": 1798296629026
+ },
+ "g:vf:hatińg:FOR": {
+  "v": "right",
+  "a": "",
+  "q": "hatińgkin",
+  "t": 1798296629026
+ },
+ "g:vf:hatińg:START": {
+  "v": "right",
+  "a": "",
+  "q": "hatińgaŧí laggáŧ",
+  "t": 1798296629026
+ },
+ "g:vf:hatińg:CAN": {
+  "v": "right",
+  "a": "",
+  "q": "hatińg keva",
+  "t": 1798296629026
+ },
+ "g:vf:hatińg:CAUSE": {
+  "v": "right",
+  "a": "",
+  "q": "hatifińg",
+  "t": 1798296629026
+ },
+ "g:vf:maxxińg:IMP": {
+  "v": "right",
+  "a": "",
+  "q": "max",
+  "t": 1798296633208
+ },
+ "g:vf:maxxińg:IMP.PL": {
+  "v": "right",
+  "a": "",
+  "q": "maxbo",
+  "t": 1798296633209
+ },
+ "g:vf:maxxińg:NEG.IMP": {
+  "v": "right",
+  "a": "",
+  "q": "maxxipa",
+  "t": 1798296633210
+ },
+ "g:vf:maxxińg:INF": {
+  "v": "right",
+  "a": "",
+  "q": "maxxińg",
+  "t": 1798296633210
+ },
+ "g:vf:maxxińg:PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "maxxiva",
+  "t": 1798296633210
+ },
+ "g:vf:maxxińg:NOW": {
+  "v": "right",
+  "a": "",
+  "q": "maxxisa uŧ",
+  "t": 1798296633211
+ },
+ "g:vf:maxxińg:PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "maxxáŧ",
+  "t": 1798296633211
+ },
+ "g:vf:maxxińg:PST.3SG": {
+  "v": "right",
+  "a": "",
+  "q": "maxxá",
+  "t": 1798296633211
+ },
+ "g:vf:maxxińg:PRF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "maxxánuŧ",
+  "t": 1798296633211
+ },
+ "g:vf:maxxińg:PLPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "maxxásuŧ",
+  "t": 1798296633212
+ },
+ "g:vf:maxxińg:IPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "maxxáŧa",
+  "t": 1798296633212
+ },
+ "g:vf:maxxińg:WAS": {
+  "v": "right",
+  "a": "",
+  "q": "maxxisa assuŧ",
+  "t": 1798296633212
+ },
+ "g:vf:maxxińg:SBJV.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "maxxiv",
+  "t": 1798296633212
+ },
+ "g:vf:maxxińg:PCOND.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "maxxosuŧ",
+  "t": 1798296633213
+ },
+ "g:vf:maxxińg:NEG.PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "maxxipara",
+  "t": 1798296633213
+ },
+ "g:vf:maxxińg:NEG.PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "maxxitavaŧ",
+  "t": 1798296633213
+ },
+ "g:vf:maxxińg:GRDV": {
+  "v": "right",
+  "a": "",
+  "q": "maxxoí",
+  "t": 1798296633213
+ },
+ "g:vf:maxxińg:DOER": {
+  "v": "right",
+  "a": "",
+  "q": "maxxoká",
+  "t": 1798296633214
+ },
+ "g:vf:maxxińg:FOR": {
+  "v": "right",
+  "a": "",
+  "q": "maxxińgkin",
+  "t": 1798296633214
+ },
+ "g:vf:maxxińg:START": {
+  "v": "right",
+  "a": "",
+  "q": "maxxińgaŧí laggáŧ",
+  "t": 1798296633214
+ },
+ "g:vf:maxxińg:CAN": {
+  "v": "right",
+  "a": "",
+  "q": "maxxińg keva",
+  "t": 1798296633214
+ },
+ "g:vf:maxxińg:CAUSE": {
+  "v": "right",
+  "a": "",
+  "q": "maxfińg",
+  "t": 1798296633214
+ },
+ "g:vf:baş_mannińg:IMP": {
+  "v": "right",
+  "a": "",
+  "q": "baş mar",
+  "t": 1798296639374
+ },
+ "g:vf:baş_mannińg:IMP.PL": {
+  "v": "right",
+  "a": "",
+  "q": "baş mabo",
+  "t": 1798296639375
+ },
+ "g:vf:baş_mannińg:NEG.IMP": {
+  "v": "right",
+  "a": "",
+  "q": "baş mafa",
+  "t": 1798296639375
+ },
+ "g:vf:baş_mannińg:INF": {
+  "v": "right",
+  "a": "",
+  "q": "baş mannińg",
+  "t": 1798296639376
+ },
+ "g:vf:baş_mannińg:PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "baş mareva",
+  "t": 1798296639376
+ },
+ "g:vf:baş_mannińg:NOW": {
+  "v": "right",
+  "a": "",
+  "q": "baş marsá uŧ",
+  "t": 1798296639376
+ },
+ "g:vf:baş_mannińg:PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "baş massuŧ",
+  "t": 1798296639376
+ },
+ "g:vf:baş_mannińg:PST.3SG": {
+  "v": "right",
+  "a": "",
+  "q": "baş mas",
+  "t": 1798296639377
+ },
+ "g:vf:baş_mannińg:PRF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "baş massunuŧ",
+  "t": 1798296639377
+ },
+ "g:vf:baş_mannińg:PLPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "baş massusuŧ",
+  "t": 1798296639377
+ },
+ "g:vf:baş_mannińg:IPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "baş massuŧa",
+  "t": 1798296639377
+ },
+ "g:vf:baş_mannińg:WAS": {
+  "v": "right",
+  "a": "",
+  "q": "baş marsá assuŧ",
+  "t": 1798296639378
+ },
+ "g:vf:baş_mannińg:SBJV.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "baş marev",
+  "t": 1798296639378
+ },
+ "g:vf:baş_mannińg:PCOND.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "baş marosuŧ",
+  "t": 1798296639378
+ },
+ "g:vf:baş_mannińg:NEG.PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "baş mafara",
+  "t": 1798296639378
+ },
+ "g:vf:baş_mannińg:NEG.PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "baş matavaŧ",
+  "t": 1798296639378
+ },
+ "g:vf:baş_mannińg:GRDV": {
+  "v": "right",
+  "a": "",
+  "q": "baş maroí",
+  "t": 1798296639379
+ },
+ "g:vf:baş_mannińg:DOER": {
+  "v": "right",
+  "a": "",
+  "q": "baş maroká",
+  "t": 1798296639379
+ },
+ "g:vf:baş_mannińg:FOR": {
+  "v": "right",
+  "a": "",
+  "q": "baş mannińgkin",
+  "t": 1798296639379
+ },
+ "g:vf:baş_mannińg:START": {
+  "v": "right",
+  "a": "",
+  "q": "baş mannińgaŧí laggáŧ",
+  "t": 1798296639379
+ },
+ "g:vf:baş_mannińg:CAN": {
+  "v": "right",
+  "a": "",
+  "q": "baş mannińg keva",
+  "t": 1798296639379
+ },
+ "g:vf:xácińg:IMP": {
+  "v": "right",
+  "a": "",
+  "q": "xác",
+  "t": 1798296641474
+ },
+ "g:vf:xácińg:IMP.PL": {
+  "v": "right",
+  "a": "",
+  "q": "xácbo",
+  "t": 1798296641475
+ },
+ "g:vf:xácińg:NEG.IMP": {
+  "v": "right",
+  "a": "",
+  "q": "xácpa",
+  "t": 1798296641476
+ },
+ "g:vf:xácińg:INF": {
+  "v": "right",
+  "a": "",
+  "q": "xácińg",
+  "t": 1798296641476
+ },
+ "g:vf:xácińg:PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "xáciva",
+  "t": 1798296641477
+ },
+ "g:vf:xácińg:NOW": {
+  "v": "right",
+  "a": "",
+  "q": "xácisá uŧ",
+  "t": 1798296641477
+ },
+ "g:vf:xácińg:PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "xácáŧ",
+  "t": 1798296641477
+ },
+ "g:vf:xácińg:PST.3SG": {
+  "v": "right",
+  "a": "",
+  "q": "xácá",
+  "t": 1798296641478
+ },
+ "g:vf:xácińg:PRF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "xácánuŧ",
+  "t": 1798296641478
+ },
+ "g:vf:xácińg:PLPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "xácásuŧ",
+  "t": 1798296641478
+ },
+ "g:vf:xácińg:IPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "xácáŧa",
+  "t": 1798296641479
+ },
+ "g:vf:xácińg:WAS": {
+  "v": "right",
+  "a": "",
+  "q": "xácisá assuŧ",
+  "t": 1798296641479
+ },
+ "g:vf:xácińg:SBJV.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "xáciv",
+  "t": 1798296641479
+ },
+ "g:vf:xácińg:PCOND.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "xácosuŧ",
+  "t": 1798296641479
+ },
+ "g:vf:xácińg:NEG.PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "xácpara",
+  "t": 1798296641480
+ },
+ "g:vf:xácińg:NEG.PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "xáctavaŧ",
+  "t": 1798296641481
+ },
+ "g:vf:xácińg:GRDV": {
+  "v": "right",
+  "a": "",
+  "q": "xácoí",
+  "t": 1798296641481
+ },
+ "g:vf:xácińg:DOER": {
+  "v": "right",
+  "a": "",
+  "q": "xácoká",
+  "t": 1798296641482
+ },
+ "g:vf:xácińg:FOR": {
+  "v": "right",
+  "a": "",
+  "q": "xácińgkin",
+  "t": 1798296641482
+ },
+ "g:vf:xácińg:START": {
+  "v": "right",
+  "a": "",
+  "q": "xácińgaŧí laggáŧ",
+  "t": 1798296641482
+ },
+ "g:vf:xácińg:CAN": {
+  "v": "right",
+  "a": "",
+  "q": "xácińg keva",
+  "t": 1798296641483
+ },
+ "g:vf:xácińg:CAUSE": {
+  "v": "right",
+  "a": "",
+  "q": "xácifińg",
+  "t": 1798296641483
+ },
+ "g:vf:dannińg:IMP": {
+  "v": "right",
+  "a": "",
+  "q": "dar",
+  "t": 1798296643873
+ },
+ "g:vf:dannińg:IMP.PL": {
+  "v": "right",
+  "a": "",
+  "q": "dabo",
+  "t": 1798296643874
+ },
+ "g:vf:dannińg:NEG.IMP": {
+  "v": "right",
+  "a": "",
+  "q": "dappa",
+  "t": 1798296643874
+ },
+ "g:vf:dannińg:INF": {
+  "v": "right",
+  "a": "",
+  "q": "dannińg",
+  "t": 1798296643874
+ },
+ "g:vf:dannińg:PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "deva",
+  "t": 1798296643875
+ },
+ "g:vf:dannińg:NOW": {
+  "v": "right",
+  "a": "",
+  "q": "darsá uŧ",
+  "t": 1798296643875
+ },
+ "g:vf:dannińg:PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "dareŧ",
+  "t": 1798296643875
+ },
+ "g:vf:dannińg:PST.3SG": {
+  "v": "right",
+  "a": "",
+  "q": "dare",
+  "t": 1798296643875
+ },
+ "g:vf:dannińg:PRF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "darenuŧ",
+  "t": 1798296643876
+ },
+ "g:vf:dannińg:PLPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "daresuŧ",
+  "t": 1798296643876
+ },
+ "g:vf:dannińg:IPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "dareŧa",
+  "t": 1798296643876
+ },
+ "g:vf:dannińg:WAS": {
+  "v": "right",
+  "a": "",
+  "q": "darsá assuŧ",
+  "t": 1798296643876
+ },
+ "g:vf:dannińg:SBJV.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "dev",
+  "t": 1798296643876
+ },
+ "g:vf:dannińg:PCOND.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "darosuŧ",
+  "t": 1798296643877
+ },
+ "g:vf:dannińg:NEG.PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "dappara",
+  "t": 1798296643877
+ },
+ "g:vf:dannińg:NEG.PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "dattavaŧ",
+  "t": 1798296643877
+ },
+ "g:vf:dannińg:GRDV": {
+  "v": "right",
+  "a": "",
+  "q": "daroí",
+  "t": 1798296643877
+ },
+ "g:vf:dannińg:DOER": {
+  "v": "right",
+  "a": "",
+  "q": "daroká",
+  "t": 1798296643878
+ },
+ "g:vf:dannińg:FOR": {
+  "v": "right",
+  "a": "",
+  "q": "dannińgkin",
+  "t": 1798296643878
+ },
+ "g:vf:dannińg:START": {
+  "v": "right",
+  "a": "",
+  "q": "dannińgaŧí laggáŧ",
+  "t": 1798296643878
+ },
+ "g:vf:dannińg:CAN": {
+  "v": "right",
+  "a": "",
+  "q": "dannińg keva",
+  "t": 1798296643878
+ },
+ "g:vf:laggińg:IMP": {
+  "v": "right",
+  "a": "",
+  "q": "lagga",
+  "t": 1798296647008
+ },
+ "g:vf:laggińg:IMP.PL": {
+  "v": "right",
+  "a": "",
+  "q": "laggibo",
+  "t": 1798296647009
+ },
+ "g:vf:laggińg:NEG.IMP": {
+  "v": "right",
+  "a": "",
+  "q": "laggipa",
+  "t": 1798296647010
+ },
+ "g:vf:laggińg:INF": {
+  "v": "right",
+  "a": "",
+  "q": "laggińg",
+  "t": 1798296647010
+ },
+ "g:vf:laggińg:PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "laggiva",
+  "t": 1798296647011
+ },
+ "g:vf:laggińg:NOW": {
+  "v": "right",
+  "a": "",
+  "q": "laggisá uŧ",
+  "t": 1798296647011
+ },
+ "g:vf:laggińg:PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "laggáŧ",
+  "t": 1798296647011
+ },
+ "g:vf:laggińg:PST.3SG": {
+  "v": "right",
+  "a": "",
+  "q": "laggá",
+  "t": 1798296647012
+ },
+ "g:vf:laggińg:PRF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "laggánuŧ",
+  "t": 1798296647012
+ },
+ "g:vf:laggińg:PLPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "laggásuŧ",
+  "t": 1798296647012
+ },
+ "g:vf:laggińg:IPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "laggáŧa",
+  "t": 1798296647013
+ },
+ "g:vf:laggińg:WAS": {
+  "v": "right",
+  "a": "",
+  "q": "laggisá assuŧ",
+  "t": 1798296647013
+ },
+ "g:vf:laggińg:SBJV.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "laggiv",
+  "t": 1798296647013
+ },
+ "g:vf:laggińg:PCOND.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "laggosuŧ",
+  "t": 1798296647014
+ },
+ "g:vf:laggińg:NEG.PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "laggipara",
+  "t": 1798296647014
+ },
+ "g:vf:laggińg:NEG.PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "laggitavaŧ",
+  "t": 1798296647014
+ },
+ "g:vf:laggińg:GRDV": {
+  "v": "right",
+  "a": "",
+  "q": "laggoí",
+  "t": 1798296647015
+ },
+ "g:vf:laggińg:DOER": {
+  "v": "right",
+  "a": "",
+  "q": "laggoká",
+  "t": 1798296647015
+ },
+ "g:vf:laggińg:FOR": {
+  "v": "right",
+  "a": "",
+  "q": "laggińgkin",
+  "t": 1798296647015
+ },
+ "g:vf:laggińg:START": {
+  "v": "right",
+  "a": "",
+  "q": "laggińgaŧí laggáŧ",
+  "t": 1798296647016
+ },
+ "g:vf:laggińg:CAN": {
+  "v": "right",
+  "a": "",
+  "q": "laggińg keva",
+  "t": 1798296647016
+ },
+ "g:vf:laggińg:CAUSE": {
+  "v": "right",
+  "a": "",
+  "q": "laggifińg",
+  "t": 1798296647016
+ },
+ "g:vf:bannińg:IMP": {
+  "v": "right",
+  "a": "",
+  "q": "bar",
+  "t": 1798296648873
+ },
+ "g:vf:bannińg:IMP.PL": {
+  "v": "right",
+  "a": "",
+  "q": "babo",
+  "t": 1798296648874
+ },
+ "g:vf:bannińg:NEG.IMP": {
+  "v": "right",
+  "a": "",
+  "q": "bafa",
+  "t": 1798296648874
+ },
+ "g:vf:bannińg:INF": {
+  "v": "right",
+  "a": "",
+  "q": "bannińg",
+  "t": 1798296648874
+ },
+ "g:vf:bannińg:PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "bareva",
+  "t": 1798296648874
+ },
+ "g:vf:bannińg:NOW": {
+  "v": "right",
+  "a": "",
+  "q": "barsá uŧ",
+  "t": 1798296648875
+ },
+ "g:vf:bannińg:PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "bassuŧ",
+  "t": 1798296648875
+ },
+ "g:vf:bannińg:PST.3SG": {
+  "v": "right",
+  "a": "",
+  "q": "bas",
+  "t": 1798296648875
+ },
+ "g:vf:bannińg:PRF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "bassunuŧ",
+  "t": 1798296648875
+ },
+ "g:vf:bannińg:PLPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "bassusuŧ",
+  "t": 1798296648876
+ },
+ "g:vf:bannińg:IPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "bassuŧa",
+  "t": 1798296648876
+ },
+ "g:vf:bannińg:WAS": {
+  "v": "right",
+  "a": "",
+  "q": "barsá assuŧ",
+  "t": 1798296648876
+ },
+ "g:vf:bannińg:SBJV.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "barev",
+  "t": 1798296648876
+ },
+ "g:vf:bannińg:PCOND.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "barosuŧ",
+  "t": 1798296648876
+ },
+ "g:vf:bannińg:NEG.PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "bafara",
+  "t": 1798296648877
+ },
+ "g:vf:bannińg:NEG.PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "batavaŧ",
+  "t": 1798296648877
+ },
+ "g:vf:bannińg:GRDV": {
+  "v": "right",
+  "a": "",
+  "q": "baroí",
+  "t": 1798296648877
+ },
+ "g:vf:bannińg:DOER": {
+  "v": "right",
+  "a": "",
+  "q": "baroká",
+  "t": 1798296648877
+ },
+ "g:vf:bannińg:FOR": {
+  "v": "right",
+  "a": "",
+  "q": "bannińgkin",
+  "t": 1798296648878
+ },
+ "g:vf:bannińg:START": {
+  "v": "right",
+  "a": "",
+  "q": "bannińgaŧí laggáŧ",
+  "t": 1798296648878
+ },
+ "g:vf:bannińg:CAN": {
+  "v": "right",
+  "a": "",
+  "q": "bannińg keva",
+  "t": 1798296648878
+ },
+ "g:vf:hunnińg:IMP": {
+  "v": "right",
+  "a": "",
+  "q": "hur",
+  "t": 1798296653507
+ },
+ "g:vf:hunnińg:IMP.PL": {
+  "v": "right",
+  "a": "",
+  "q": "hurbo",
+  "t": 1798296653508
+ },
+ "g:vf:hunnińg:NEG.IMP": {
+  "v": "right",
+  "a": "",
+  "q": "huppa",
+  "t": 1798296653508
+ },
+ "g:vf:hunnińg:INF": {
+  "v": "right",
+  "a": "",
+  "q": "hunnińg",
+  "t": 1798296653509
+ },
+ "g:vf:hunnińg:PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "huriva",
+  "t": 1798296653509
+ },
+ "g:vf:hunnińg:NOW": {
+  "v": "right",
+  "a": "",
+  "q": "hurissá uŧ",
+  "t": 1798296653510
+ },
+ "g:vf:hunnińg:PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "huráŧ",
+  "t": 1798296653510
+ },
+ "g:vf:hunnińg:PST.3SG": {
+  "v": "right",
+  "a": "",
+  "q": "hurá",
+  "t": 1798296653510
+ },
+ "g:vf:hunnińg:PRF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "huránuŧ",
+  "t": 1798296653511
+ },
+ "g:vf:hunnińg:PLPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "hurásuŧ",
+  "t": 1798296653511
+ },
+ "g:vf:hunnińg:IPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "huráŧa",
+  "t": 1798296653511
+ },
+ "g:vf:hunnińg:WAS": {
+  "v": "right",
+  "a": "",
+  "q": "hurissá assuŧ",
+  "t": 1798296653512
+ },
+ "g:vf:hunnińg:SBJV.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "huriv",
+  "t": 1798296653512
+ },
+ "g:vf:hunnińg:PCOND.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "hurosuŧ",
+  "t": 1798296653512
+ },
+ "g:vf:hunnińg:NEG.PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "hurpara",
+  "t": 1798296653513
+ },
+ "g:vf:hunnińg:NEG.PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "hurtaoŧ",
+  "t": 1798296653513
+ },
+ "g:vf:hunnińg:GRDV": {
+  "v": "right",
+  "a": "",
+  "q": "huroí",
+  "t": 1798296653513
+ },
+ "g:vf:hunnińg:DOER": {
+  "v": "right",
+  "a": "",
+  "q": "huroká",
+  "t": 1798296653514
+ },
+ "g:vf:hunnińg:FOR": {
+  "v": "right",
+  "a": "",
+  "q": "hunnińgkin",
+  "t": 1798296653514
+ },
+ "g:vf:hunnińg:START": {
+  "v": "right",
+  "a": "",
+  "q": "hunnińgaŧí laggáŧ",
+  "t": 1798296653515
+ },
+ "g:vf:hunnińg:CAN": {
+  "v": "right",
+  "a": "",
+  "q": "hunnińg keva",
+  "t": 1798296653515
+ },
+ "g:vf:binińg:IMP": {
+  "v": "right",
+  "a": "",
+  "q": "bin",
+  "t": 1798296656106
+ },
+ "g:vf:binińg:IMP.PL": {
+  "v": "right",
+  "a": "",
+  "q": "bimbo",
+  "t": 1798296656107
+ },
+ "g:vf:binińg:NEG.IMP": {
+  "v": "right",
+  "a": "",
+  "q": "bimpa",
+  "t": 1798296656107
+ },
+ "g:vf:binińg:INF": {
+  "v": "right",
+  "a": "",
+  "q": "binińg",
+  "t": 1798296656107
+ },
+ "g:vf:binińg:PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "bineva",
+  "t": 1798296656108
+ },
+ "g:vf:binińg:NOW": {
+  "v": "right",
+  "a": "",
+  "q": "binissá uŧ",
+  "t": 1798296656108
+ },
+ "g:vf:binińg:PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "bińguŧ",
+  "t": 1798296656108
+ },
+ "g:vf:binińg:PST.3SG": {
+  "v": "right",
+  "a": "",
+  "q": "bińg",
+  "t": 1798296656108
+ },
+ "g:vf:binińg:PRF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "bińgunuŧ",
+  "t": 1798296656108
+ },
+ "g:vf:binińg:PLPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "bińgusuŧ",
+  "t": 1798296656109
+ },
+ "g:vf:binińg:IPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "bińguŧa",
+  "t": 1798296656109
+ },
+ "g:vf:binińg:WAS": {
+  "v": "right",
+  "a": "",
+  "q": "binissá assuŧ",
+  "t": 1798296656109
+ },
+ "g:vf:binińg:SBJV.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "binev",
+  "t": 1798296656109
+ },
+ "g:vf:binińg:PCOND.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "binosuŧ",
+  "t": 1798296656110
+ },
+ "g:vf:binińg:NEG.PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "bimpara",
+  "t": 1798296656110
+ },
+ "g:vf:binińg:NEG.PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "bintavaŧ",
+  "t": 1798296656110
+ },
+ "g:vf:binińg:GRDV": {
+  "v": "right",
+  "a": "",
+  "q": "binoí",
+  "t": 1798296656110
+ },
+ "g:vf:binińg:DOER": {
+  "v": "right",
+  "a": "",
+  "q": "binoká",
+  "t": 1798296656111
+ },
+ "g:vf:binińg:FOR": {
+  "v": "right",
+  "a": "",
+  "q": "binińgkin",
+  "t": 1798296656111
+ },
+ "g:vf:binińg:START": {
+  "v": "right",
+  "a": "",
+  "q": "binińgaŧí laggáŧ",
+  "t": 1798296656111
+ },
+ "g:vf:binińg:CAN": {
+  "v": "right",
+  "a": "",
+  "q": "binińg keva",
+  "t": 1798296656111
+ },
+ "g:vf:binińg:CAUSE": {
+  "v": "right",
+  "a": "",
+  "q": "binifińg",
+  "t": 1798296656112
+ },
+ "g:vf:kunińg:IMP": {
+  "v": "right",
+  "a": "",
+  "q": "kun",
+  "t": 1798296659140
+ },
+ "g:vf:kunińg:IMP.PL": {
+  "v": "right",
+  "a": "",
+  "q": "kunbo",
+  "t": 1798296659140
+ },
+ "g:vf:kunińg:NEG.IMP": {
+  "v": "right",
+  "a": "",
+  "q": "kumpa",
+  "t": 1798296659141
+ },
+ "g:vf:kunińg:PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "kuneva",
+  "t": 1798296659141
+ },
+ "g:vf:kunińg:NOW": {
+  "v": "right",
+  "a": "",
+  "q": "kunisa uŧ",
+  "t": 1798296659141
+ },
+ "g:vf:kunińg:PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "kuńguŧ",
+  "t": 1798296659142
+ },
+ "g:vf:kunińg:PRF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "kuńgunuŧ",
+  "t": 1798296659142
+ },
+ "g:vf:kunińg:PLPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "kuńgusuŧ",
+  "t": 1798296659142
+ },
+ "g:vf:kunińg:IPF.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "kuńguŧa",
+  "t": 1798296659142
+ },
+ "g:vf:kunińg:WAS": {
+  "v": "right",
+  "a": "",
+  "q": "kunisa assuŧ",
+  "t": 1798296659142
+ },
+ "g:vf:kunińg:SBJV.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "kunev",
+  "t": 1798296659143
+ },
+ "g:vf:kunińg:PCOND.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "kunosuŧ",
+  "t": 1798296659143
+ },
+ "g:vf:kunińg:NEG.PRS.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "kumpara",
+  "t": 1798296659143
+ },
+ "g:vf:kunińg:NEG.PST.1SG": {
+  "v": "right",
+  "a": "",
+  "q": "kuntavaŧ",
+  "t": 1798296659143
+ },
+ "g:vf:kunińg:GRDV": {
+  "v": "right",
+  "a": "",
+  "q": "kunoí",
+  "t": 1798296659144
+ },
+ "g:vf:kunińg:DOER": {
+  "v": "right",
+  "a": "",
+  "q": "kunoká",
+  "t": 1798296659144
+ },
+ "g:vf:kunińg:FOR": {
+  "v": "right",
+  "a": "",
+  "q": "kunińgkin",
+  "t": 1798296659144
+ },
+ "g:vf:kunińg:START": {
+  "v": "right",
+  "a": "",
+  "q": "kunińgaŧí laggáŧ",
+  "t": 1798296659144
+ },
+ "g:vf:kunińg:CAN": {
+  "v": "right",
+  "a": "",
+  "q": "kunińg keva",
+  "t": 1798296659144
+ },
+ "g:vf:kunińg:CAUSE": {
+  "v": "right",
+  "a": "",
+  "q": "kunifińg",
+  "t": 1798296659145
+ },
+ "g:t:ur:وہ، یہ، اس، ان، وہ لوگ": {
+  "v": "wrong",
+  "a": "o , da, o ofk",
+  "q": "o dá ásán ofk",
+  "t": 1798304605021
+ },
+ "u:w-da-3": {
+  "v": "change",
+  "b": "dá",
+  "u": "یہ، اس",
+  "t": 1798304644220
+ },
+ "u:w-kar": {
+  "v": "correct",
+  "b": "kar",
+  "u": "بہرا",
+  "t": 1798304648354
+ },
+ "u:w-e": {
+  "v": "skip",
+  "b": "e",
+  "u": "",
+  "t": 1798304667570
+ },
+ "u:w-o-3": {
+  "v": "correct",
+  "b": "o",
+  "u": "اور",
+  "t": 1798304675254
+ },
+ "u:w-o-4": {
+  "v": "correct",
+  "b": "o",
+  "u": "وہ، یہ، اس، ان، وہ لوگ",
+  "t": 1798304682770
+ },
+ "u:w-badsha": {
+  "v": "correct",
+  "b": "bádşá",
+  "u": "بادشاہ، دولہا، مالک، دلہا",
+  "t": 1798304686653
+ },
+ "u:w-i": {
+  "v": "correct",
+  "b": "í",
+  "u": "میں",
+  "t": 1798304691454
+ },
+ "u:w-hin-ing": {
+  "v": "correct",
+  "b": "hin-ińg",
+  "u": "جانا",
+  "t": 1798304702203
+ },
+ "u:w-asi": {
+  "v": "change",
+  "b": "asi",
+  "u": "اسٹ",
+  "t": 1798304949562
+ },
+ "u:w-mann-ing": {
+  "v": "correct",
+  "b": "mann-ińg",
+  "u": "ہونا، بننا",
+  "t": 1798304954477
+ },
+ "u:w-ni": {
+  "v": "correct",
+  "b": "ní",
+  "u": "تم، آپ، تو",
+  "t": 1798304957045
+ },
+ "u:w-xan-ing": {
+  "v": "correct",
+  "b": "xan-ińg",
+  "u": "دیکھنا",
+  "t": 1798304958396
+ },
+ "u:w-xalk": {
+  "v": "correct",
+  "b": "xalk",
+  "u": "خاندان، گاؤں، کنبہ",
+  "t": 1798304960662
+ },
+ "u:w-dasa": {
+  "v": "correct",
+  "b": "dásá",
+  "u": "اب، ابھی",
+  "t": 1798304962428
+ },
+ "u:w-bann-ing": {
+  "v": "correct",
+  "b": "bann-ińg",
+  "u": "آنا",
+  "t": 1798304964795
+ },
+ "u:w-ae": {
+  "v": "correct",
+  "b": "ae",
+  "u": "وہ، اس، وہ لوگ",
+  "t": 1798304967178
+ },
+ "u:w-tamm-ing": {
+  "v": "correct",
+  "b": "tamm-ińg",
+  "u": "گرنا",
+  "t": 1798304971211
+ },
+ "u:w-nan": {
+  "v": "correct",
+  "b": "nan",
+  "u": "رات",
+  "t": 1798304972277
+ },
+ "u:w-de": {
+  "v": "correct",
+  "b": "de",
+  "u": "سورج، دن",
+  "t": 1798304973911
+ },
+ "u:w-ant": {
+  "v": "correct",
+  "b": "ant",
+  "u": "کیا",
+  "t": 1798304975762
+ },
+ "u:w-et-ing": {
+  "v": "correct",
+  "b": "et-ińg",
+  "u": "دینا",
+  "t": 1798304977829
+ },
+ "u:w-bandagh": {
+  "v": "change",
+  "b": "bandaģ",
+  "u": "آدمی، شخص، مرد، انسان",
+  "t": 1798304989130
+ },
+ "u:w-hit": {
+  "v": "change",
+  "b": "hít",
+  "u": "باتیں، الفاظ",
+  "t": 1798305011015
+ },
+ "u:w-cuna": {
+  "v": "correct",
+  "b": "cuná",
+  "u": "بچہ، بیوی، ننھا",
+  "t": 1798305015212
+ },
+ "u:w-mar": {
+  "v": "correct",
+  "b": "már",
+  "u": "بیٹا، لڑکا",
+  "t": 1798305017063
+ },
+ "u:w-harf-ing": {
+  "v": "change",
+  "b": "harf-ińg",
+  "u": "اٹھانا",
+  "t": 1798305046530
+ },
+ "u:w-handa": {
+  "v": "correct",
+  "b": "handá",
+  "u": "یہ، وہ، اس",
+  "t": 1798305048829
+ },
+ "u:w-mon-2": {
+  "v": "correct",
+  "b": "mon",
+  "u": "چہرہ، مستقبل، منہ",
+  "t": 1798305051229
+ },
+ "u:w-xall-ing": {
+  "v": "correct",
+  "b": "xall-ińg",
+  "u": "مارنا، شروع کرنا",
+  "t": 1798305052979
+ },
+ "u:w-ilum": {
+  "v": "correct",
+  "b": "ílum",
+  "u": "بھائی",
+  "t": 1798305054096
+ },
+ "u:w-kashsh-ing": {
+  "v": "correct",
+  "b": "kaşş-ińg",
+  "u": "کھینچنا، بیچنا",
+  "t": 1798305055911
+ },
+ "u:w-pari": {
+  "v": "correct",
+  "b": "parí",
+  "u": "پری",
+  "t": 1798305057678
+ },
+ "u:w-amar-2": {
+  "v": "correct",
+  "b": "amar",
+  "u": "کیسے، کیوں، کس طرح",
+  "t": 1798305059929
+ },
+ "u:w-puc": {
+  "v": "correct",
+  "b": "puc",
+  "u": "کپڑے",
+  "t": 1798305061111
+ },
+ "u:w-xan": {
+  "v": "correct",
+  "b": "xan",
+  "u": "آنکھ",
+  "t": 1798305062329
+ },
+ "u:w-ura": {
+  "v": "change",
+  "b": "urá",
+  "u": "گھر، مکان",
+  "t": 1798305072612
+ },
+ "u:w-vaxt": {
+  "v": "correct",
+  "b": "vaxt",
+  "u": "وقت",
+  "t": 1798305074095
+ },
+ "u:w-bava": {
+  "v": "correct",
+  "b": "báva",
+  "u": "باپ، ابو، والد",
+  "t": 1798305076695
+ },
+ "u:w-hamo": {
+  "v": "correct",
+  "b": "hamo",
+  "u": "وہ، اس، ان",
+  "t": 1798305079179
+ },
+ "u:w-harrif-ing": {
+  "v": "correct",
+  "b": "harrif-ińg",
+  "u": "پوچھنا",
+  "t": 1798305082829
+ },
+ "u:w-tix-ing": {
+  "v": "correct",
+  "b": "tix-ińg",
+  "u": "رکھنا",
+  "t": 1798305085178
+ },
+ "u:w-ill-ing": {
+  "v": "correct",
+  "b": "ill-ińg",
+  "u": "چھوڑنا",
+  "t": 1798305087946
+ },
+ "u:w-tavar": {
+  "v": "correct",
+  "b": "tavár",
+  "u": "آواز، پکار",
+  "t": 1798305089779
+ },
+ "u:w-hulli": {
+  "v": "correct",
+  "b": "hullí",
+  "u": "گھوڑا",
+  "t": 1798305091529
+ },
+ "u:w-tugh": {
+  "v": "correct",
+  "b": "tuģ",
+  "u": "خواب، نیند",
+  "t": 1798305093095
+ },
+ "u:w-handun": {
+  "v": "correct",
+  "b": "handun",
+  "u": "اس طرح، بس",
+  "t": 1798305094729
+ },
+ "u:w-baz": {
+  "v": "correct",
+  "b": "báz",
+  "u": "زیادہ، بہت، بہت زیادہ",
+  "t": 1798305097313
+ },
+ "u:w-ust": {
+  "v": "correct",
+  "b": "ust",
+  "u": "دل، ذہن",
+  "t": 1798305098811
+ },
+ "u:w-ten-a": {
+  "v": "skip",
+  "b": "ten-á",
+  "u": "",
+  "t": 1798305256229
+ },
+ "u:w-kan-a": {
+  "v": "skip",
+  "b": "kan-á",
+  "u": "",
+  "t": 1798305262346
+ },
+ "u:w-ya": {
+  "v": "skip",
+  "b": "yá",
+  "u": "",
+  "t": 1798305270595
+ },
+ "u:w-lagg-ing": {
+  "v": "skip",
+  "b": "lagg-ińg",
+  "u": "",
+  "t": 1798305273013
+ },
+ "u:w-lumma": {
+  "v": "skip",
+  "b": "lumma",
+  "u": "",
+  "t": 1798305275029
+ },
+ "u:w-dir": {
+  "v": "skip",
+  "b": "dír",
+  "u": "",
+  "t": 1798305276246
+ },
+ "u:w-kann-ing": {
+  "v": "skip",
+  "b": "kann-ińg",
+  "u": "",
+  "t": 1798305277746
+ },
+ "u:w-elo": {
+  "v": "skip",
+  "b": "elo",
+  "u": "",
+  "t": 1798305279312
+ },
+ "u:w-katum": {
+  "v": "skip",
+  "b": "káŧum",
+  "u": "",
+  "t": 1798305282161
+ },
+ "u:w-kul": {
+  "v": "skip",
+  "b": "kul",
+  "u": "",
+  "t": 1798305283679
+ },
+ "u:w-du": {
+  "v": "skip",
+  "b": "dú",
+  "u": "",
+  "t": 1798305286413
+ },
+ "u:w-har": {
+  "v": "skip",
+  "b": "har",
+  "u": "",
+  "t": 1798305288429
+ },
+ "u:w-juan": {
+  "v": "correct",
+  "b": "juán",
+  "u": "اچھا، ٹھیک، اچھی، ٹھیک ہے",
+  "t": 1798305318363
+ },
+ "u:w-dare": {
+  "v": "correct",
+  "b": "dáŕe",
+  "u": "یہاں، ادھر",
+  "t": 1798305317413
+ },
+ "u:w-hall-ing": {
+  "v": "change",
+  "b": "hall-ińg",
+  "u": "لینا، خریدنا",
+  "t": 1798305306647
+ },
+ "u:w-all-ing": {
+  "v": "correct",
+  "b": "all-ińg",
+  "u": "لینا",
+  "t": 1798305313763
+ },
+ "u:w-vazir": {
+  "v": "correct",
+  "b": "vazír",
+  "u": "وزیر",
+  "t": 1798305322763
+ },
+ "u:w-asit": {
+  "v": "correct",
+  "b": "asiŧ",
+  "u": "ایک",
+  "t": 1798305325780
+ },
+ "u:w-bibi": {
+  "v": "correct",
+  "b": "bíbí",
+  "u": "خاتون، بی بی",
+  "t": 1798305327595
+ },
+ "u:w-dun": {
+  "v": "correct",
+  "b": "dun",
+  "u": "ایسے، اس طرح، ایسا",
+  "t": 1798305330563
+ },
+ "u:w-kun-ing": {
+  "v": "correct",
+  "b": "kun-ińg",
+  "u": "کھانا",
+  "t": 1798305331946
+ },
+ "u:w-pen": {
+  "v": "correct",
+  "b": "pen",
+  "u": "دوسرا، اور",
+  "t": 1798305333396
+ },
+ "u:w-bas-2": {
+  "v": "correct",
+  "b": "bas",
+  "u": "بس، اور، لیکن، پھر، کافی، مگر، تب",
+  "t": 1798305335763
+ },
+ "u:w-e-3": {
+  "v": "correct",
+  "b": "e",
+  "u": "وہ، اس",
+  "t": 1798305337461
+ },
+ "u:w-aeno": {
+  "v": "correct",
+  "b": "aeno",
+  "u": "آج",
+  "t": 1798305339563
+ },
+ "u:w-vale": {
+  "v": "correct",
+  "b": "vale",
+  "u": "لیکن، مگر",
+  "t": 1798305341013
+ },
+ "u:w-hat-ing": {
+  "v": "correct",
+  "b": "hat-ińg",
+  "u": "لانا",
+  "t": 1798305342412
+ },
+ "u:w-zaifa": {
+  "v": "correct",
+  "b": "záífa",
+  "u": "بیوی",
+  "t": 1798305343680
+ },
+ "u:w-gura-3": {
+  "v": "correct",
+  "b": "guŕá",
+  "u": "پھر، تب",
+  "t": 1798305344996
+ },
+ "u:w-valda": {
+  "v": "correct",
+  "b": "valdá",
+  "u": "دوبارہ، پھر، پھر سے، تب",
+  "t": 1798305346680
+ },
+ "u:w-bit-ing": {
+  "v": "correct",
+  "b": "biŧ-ińg",
+  "u": "گرانا",
+  "t": 1798305348629
+ },
+ "u:w-kas": {
+  "v": "correct",
+  "b": "kas",
+  "u": "کوئی",
+  "t": 1798305350561
+ },
+ "u:w-pesh-tamm-ing": {
+  "v": "correct",
+  "b": "peş tamm-ińg",
+  "u": "نکلنا، شروع، باہر آنا",
+  "t": 1798305352128
+ },
+ "u:w-kasar": {
+  "v": "correct",
+  "b": "kasar",
+  "u": "راستہ، سڑک",
+  "t": 1798305353845
+ },
+ "u:w-xuda": {
+  "v": "correct",
+  "b": "xudá",
+  "u": "خدا، اللہ",
+  "t": 1798305355161
+ },
+ "u:w-zind": {
+  "v": "correct",
+  "b": "zind",
+  "u": "زندگی، جان",
+  "t": 1798305356396
+ },
+ "u:w-badshai-2": {
+  "v": "correct",
+  "b": "bádşáí",
+  "u": "سلطنت، محل، بادشاہت",
+  "t": 1798305357795
+ },
+ "g:t:en:how are you brother ? where is your home": {
+  "v": "right",
+  "a": "",
+  "q": "ní ílum amar us? ná urá aráŕek e",
+  "t": 1798305589630
+ },
+ "g:t:ur:آپ کیسے ہیں، اور کیا کر رہے ہو": {
+  "v": "right",
+  "a": "",
+  "q": "ní amar us o ant karsá us",
+  "t": 1798312349212
  }
 }

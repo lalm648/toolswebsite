@@ -1,0 +1,14 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import path from 'node:path';
+import {questions,fileText,translate} from './build_check.mjs';
+const Q=questions().filter(q=>!q.no),of=k=>Q.filter(q=>q.kind===k),text=readFileSync(path.join(import.meta.dirname,'data/check-list.js'),'utf8').replace(/\r\n/g,'\n');
+test('the list file is up to date',()=>assert.equal(text,fileText(questions()),'run: node brahui-studio/build_check.mjs'));
+test('it is short, and every question has its own id',()=>{assert.ok(Q.filter(q=>q.kind!=='phrase').length<=60);assert.equal(new Set(Q.map(q=>q.id)).size,Q.length);assert.ok(Q.every(q=>['choose','form','meaning','phrase'].includes(q.kind)))});
+test('a choice is only between forms the texts really use, with a sentence for each',()=>{for(const q of of('choose')){assert.ok(q.options.length>1,q.en);for(const o of q.options){assert.ok(o.n>0,`${q.en}: ${o.b}`);assert.ok(o.x[0]&&o.x[1],o.b)}}});
+test('a form is asked for only when the translator has none, and the reason is given',()=>{for(const q of of('form')){assert.ok(!translate(q.en,'en').words.some(w=>w.matches[0]?.verb==='attested'),q.en);assert.ok(q.ask,q.en);assert.ok(q.ur)}});
+test('no nouns are asked about',()=>assert.ok(Q.every(q=>!/^n\./.test(q.pos||''))));
+import {known,inTexts,phrases} from './build_check.mjs';
+test('about 100 phrases, each with Urdu, and no phrase twice',()=>{const P=phrases();assert.ok(P.length>=95&&P.length<=115,`${P.length}`);assert.equal(new Set(P.map(q=>q.en)).size,P.length);assert.ok(P.every(q=>/[\u0600-\u06ff]/.test(q.ur)&&q.topic))});
+test('what is offered is made only of words and forms on record, and says where it is from',()=>{for(const q of phrases())for(const o of q.options){assert.ok(o.b&&o.s&&o.from,q.en);for(const w of o.b.toLowerCase().split(' '))assert.ok(known(w),`${q.en}: ${w}`)}});
+test('what is said to be from the texts is there word for word',()=>{for(const q of phrases())for(const o of q.options.filter(o=>o.from==='text'))assert.ok(inTexts(o.b),`${q.en}: ${o.b}`)});
+test('a sentence the translator is not sure of is not offered',()=>{const P=phrases();assert.ok(P.some(q=>!q.options.length));for(const q of P)for(const o of q.options.filter(o=>o.from==='auto'))assert.ok(translate(q.en,'en').words.every(w=>w.matches.length&&w.matches[0].verb!=='dictionary'),q.en)});
+test('only what is still open is asked again',()=>assert.deepEqual(Q.map(q=>q.en),['good morning','good night']));

@@ -77,8 +77,11 @@ const sitemapPaths = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) =>
 // categories; keep this named so a future registry audit change is obvious.
 const expectedNonToolEntries = 15;
 const expectedSitemapEntries = extractToolDefinitions().length + expectedNonToolEntries;
-if (sitemapPaths.length !== expectedSitemapEntries) {
-  issues.push(`sitemap has ${sitemapPaths.length} URLs; expected ${expectedSitemapEntries}`);
+// The Brahui word pages grow as the owner marks more words, so they are counted apart.
+const brahuiWordPaths = sitemapPaths.filter((item) => item.startsWith("/tools/dictionary/brahui-dictionary/"));
+if (brahuiWordPaths.length === 0) issues.push("sitemap has no Brahui word pages");
+if (sitemapPaths.length - brahuiWordPaths.length !== expectedSitemapEntries) {
+  issues.push(`sitemap has ${sitemapPaths.length - brahuiWordPaths.length} URLs besides Brahui words; expected ${expectedSitemapEntries}`);
 }
 if (new Set(sitemapPaths).size !== sitemapPaths.length) issues.push("sitemap contains duplicate URLs");
 

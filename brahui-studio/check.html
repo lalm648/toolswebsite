@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Please check</title><link rel="stylesheet" href="studio.css">
+<style>
+#list section{margin-bottom:32px}#list section>.bar{margin-bottom:12px}#list section:last-child{margin:0}.q{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px}.q.done{border-color:var(--ok)}
+.ask{display:flex;gap:4px 16px;flex-wrap:wrap;align-items:baseline;margin-bottom:10px}.ask b{font-size:19px}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.opts button{text-align:left}.opts b{font-size:19px;margin-right:10px}.opts small{display:block;font-size:14px;color:var(--soft)}
+button[aria-pressed=true]{background:var(--act-soft);border-color:var(--act);color:var(--act)}button[data-v=skip][aria-pressed=true]{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.own{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.own input{flex:1 1 220px;max-width:360px;font-size:18px}
+.no{color:var(--soft);min-width:1.6em}.nth{display:inline-block;min-width:1.5em;margin-right:8px;border:1px solid var(--line);border-radius:6px;text-align:center;font-size:14px;color:var(--soft)}
+</style></head><body>
+<script src="studio-top.js" data-page="check"></script>
+
+<main class="page">
+  <div class="lead">
+    <div><h1>Please check</h1></div>
+    <div class="gauge"><span id="pt"></span><progress id="pg" aria-label="Answered"></progress><span id="st" role="status"></span></div>
+  </div>
+<p class="soft">Tap the one that sounds right, or type how you say it, in Latin or Brahui letters. Or say it on the call: “number 2, the first one”. An empty one has no source, so I did not guess. Every answer saves by itself, and you can change it at any time.</p><p class="soft" dir="rtl" lang="ur">جو ٹھیک لگے اسے دبائیں، یا کال پر نمبر بول دیں: ”نمبر 2، پہلا والا“۔ خالی خانے کا کوئی حوالہ نہیں ملا، اس لیے میں نے اندازہ نہیں لگایا۔</p><div id="list"></div></main>
+<script src="data/check-list.js"></script><script src="common.js"></script>
+<script>
+const Q=window.CHECK,KEY='brahuiCheck';let S={},dirty={},timer;try{S=JSON.parse(localStorage[KEY]||'{}')}catch{}
+const HEAD={choose:['Which one is right?','The texts use all of these. Tap the one people normally say.'],form:['How do you say this?','Type the Brahui, in Latin or Brahui letters.'],meaning:['Is this meaning right?','Small words whose English meaning looks doubtful.']};
+const FROM={text:'in the source texts',app:'already in your app',word:'in the dictionary',auto:'put together by the translator, so read it closely',mix:'put together from the texts, so read it closely'};
+const id=q=>'g:'+q.id,btn=(q,v,t,a='')=>{const s=S[id(q)]||{};return `<button data-v="${v}" data-a="${esc(a)}" aria-pressed="${s.v===v&&(v!=='pick'||s.a===a)}">${t}</button>`};
+const own=(q,label,show)=>{const s=S[id(q)]||{};return show?`<div class="own"><label class="small" for="i-${esc(q.id)}">${label}</label><input id="i-${esc(q.id)}" dir="auto" autocomplete="off" value="${esc(['other','wrong'].includes(s.v)?s.a:'')}"><button data-v="save">Save</button></div>`:''};
+const sentence=x=>x?`<small><span lang="brh">${esc(x[0])}</span><br>${esc(x[1])}</small>`:'';
+/* A number for each choice too, so an answer can be spoken. */
+const nth=(q,i)=>q.no&&q.options.length>1?`<span class="nth">${i+1}</span>`:'';
+function card(q){const s=S[id(q)]||{},top=`<div class="ask">${q.no?`<b class="no">${q.no}</b>`:''}<b>${esc(q.kind==='meaning'?q.b:q.en)}</b><span class="ur" dir="rtl">${esc(q.kind==='meaning'?q.s:q.ur)}</span>`;
+  if(q.kind==='choose')return top+`<span class="small soft">${esc(q.note)}</span></div><div class="opts">${q.options.map((o,i)=>btn(q,'pick',`${nth(q,i)}<b lang="brh">${esc(o.b)}</b><span class="ur" dir="rtl" lang="brh">${esc(o.s)}</span><small>${!o.n?FROM.word:(o.n===1?'once':o.n+' times')+' in the texts'}</small>${sentence(o.x)}`,o.b)).join('')}</div><div class="own">${q.options.length>1?btn(q,'all','All are right'):''}${btn(q,'skip','Skip')}</div>${own(q,'Something else',true)}`;
+  if(q.kind==='phrase')return top+`</div>${q.ask?`<p>${esc(q.ask)}</p>`:''}${q.options.length?`<div class="opts">${q.options.map((o,i)=>btn(q,'pick',`${nth(q,i)}<b lang="brh">${esc(o.b)}</b><span class="ur" dir="rtl" lang="brh">${esc(o.s)}</span><small>${FROM[o.from]}</small>`,o.b)).join('')}</div>`:''}${own(q,q.options.length?'I say it differently':'How do you say it?',true)}<div class="own">${btn(q,'skip','Skip')}</div>`;
+  if(q.kind==='form')return top+`<span class="small soft">from <span lang="brh">${esc(q.verb)}</span>${q.known.length?'. Known: '+q.known.map(k=>`${esc(k[0])} <b style="font-size:inherit" lang="brh">${esc(k[1])}</b>`).join(', '):''}</span></div>${q.ask?`<p>${esc(q.ask)}</p>`:''}${own(q,'Brahui',true)}<div class="own">${btn(q,'skip','Skip')}</div>`;
+  return top+`<span>${esc(q.en)}</span></div>${sentence(q.x)}<div class="own">${btn(q,'right','Right')}${btn(q,'wrong','Wrong')}${btn(q,'skip','Skip')}</div>${own(q,'What it means, in English or Urdu',s.v==='wrong')}`}
+const TOPICS=[...new Set(Q.filter(q=>q.topic).map(q=>q.topic))];
+/* One tap for a whole topic: whatever is filled in and not yet answered is right. */
+const topic=t=>`<section><div class="bar"><h2 style="margin:0">${esc(t)}</h2><button data-all="${esc(t)}" style="margin-left:auto">The filled ones left here sound right</button></div>${Q.filter(q=>q.topic===t).map(q=>`<div class="q" data-id="${esc(q.id)}"></div>`).join('')}</section>`;
+function draw(){$('#list').innerHTML=TOPICS.map(topic).join('')+Object.entries(HEAD).filter(([k])=>Q.some(q=>q.kind===k&&!q.topic)).map(([k,[h,p]])=>`<section><h2>${h}</h2><p class="soft small">${p}</p>${Q.filter(q=>q.kind===k&&!q.topic).map(q=>`<div class="q" data-id="${esc(q.id)}"></div>`).join('')}</section>`).join('');if(!Q.length)$('#list').innerHTML='<p>Nothing to check right now. Thank you.</p>';Q.forEach(one);stats()}
+const box=q=>document.querySelector(`[data-id="${CSS.escape(q.id)}"]`);
+function one(q){const b=box(q);b.innerHTML=card(q);b.classList.toggle('done',!!S[id(q)]?.v)}
+function stats(){const n=Q.filter(q=>S[id(q)]?.v).length;$('#pg').hidden=!Q.length;$('#pg').max=Q.length||1;$('#pg').value=n;$('#pt').textContent=`${n} of ${Q.length} answered`}
+function put(q,v,a=''){S[id(q)]={v,a,q:q.kind==='meaning'?q.b:q.en,t:Date.now()};dirty[id(q)]=S[id(q)];try{localStorage[KEY]=JSON.stringify(S)}catch{}clearTimeout(timer);timer=setTimeout(push,300);stats()}
+async function push(){if(!SERVED){$('#st').textContent='Open this page through the studio, or answers are not saved.';return}const d=dirty;dirty={};if(!Object.keys(d).length)return;
+  try{const r=await fetch('/api/decisions',{method:'POST',body:JSON.stringify(d)});if(!r.ok)throw 0;$('#st').textContent='Saved'}catch{dirty={...d,...dirty};$('#st').innerHTML='<span class="warn">Not saved to disk. Is the studio still running? Retrying.</span>';timer=setTimeout(push,4000)}}
+const of=e=>{const b=e.target.closest('.q');return b&&Q.find(q=>q.id===b.dataset.id)};
+/* What was typed is an answer of its own; an emptied box takes it back. */
+function typed(q){const t=box(q).querySelector('input')?.value.trim()??'',s=S[id(q)]||{},v=q.kind==='meaning'?'wrong':'other';if(t===(s.v===v?s.a:''))return false;if(t)put(q,v,t);else if(s.v===v)put(q,q.kind==='meaning'?'wrong':'');return true}
+$('#list').onchange=e=>{const q=of(e);if(q&&typed(q)){box(q).classList.toggle('done',!!S[id(q)]?.v);box(q).querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S[id(q)].v))}};
+$('#list').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')){const q=of(e);typed(q);one(q)}};
+$('#list').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.all){Q.filter(q=>q.topic===b.dataset.all&&q.options.length&&!S[id(q)]?.v).forEach(q=>{put(q,'pick',q.options[0].b);one(q)});return}const q=b&&of(e);if(!q)return;const v=b.dataset.v,s=S[id(q)]||{};if(v==='save'){typed(q);if(!S[id(q)]?.v)box(q).querySelector('input').focus();else one(q);return}
+  const same=s.v===v&&(v!=='pick'||s.a===b.dataset.a);put(q,same?'':v,same?'':b.dataset.a);one(q);if(v==='wrong'&&!same)box(q).querySelector('input').focus()};
+(async()=>{if(SERVED)try{const r=await(await fetch('/api/state')).json();for(const[k,v]of Object.entries(r.decisions))if(k.startsWith('g:')&&(!S[k]||v.t>S[k].t))S[k]=v;for(const k in S)if(!r.decisions[k]||S[k].t>r.decisions[k].t)dirty[k]=S[k];push()}catch{}draw()})();
+</script></body></html>

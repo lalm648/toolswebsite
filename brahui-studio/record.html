@@ -1,19 +1,53 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brahui voice recorder</title><link rel="stylesheet" href="studio.css">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Record Brahui</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
 <style>
-main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px}.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:0}
-#items{max-height:calc(100vh - 260px);overflow:auto;margin-top:8px}#items button{display:flex;width:100%;justify-content:space-between;gap:8px;text-align:left;border:0;border-radius:6px}#items button[aria-current=true]{background:var(--act-soft);color:var(--act);font-weight:600}
-#items .d{color:var(--act);flex:none}#en{font-size:34px;line-height:1.2;margin:0 0 4px}.br{font-size:24px;font-weight:600}
-#go{font-size:20px;padding:16px 28px;margin:16px 0 8px}#go.live{background:var(--no);border-color:var(--no)}#meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden;max-width:420px}#meter i{display:block;height:100%;width:0;background:var(--act)}
-.f{display:grid;gap:4px;margin-top:12px;max-width:420px}.rel{display:flex;gap:8px 20px;flex-wrap:wrap}.pick{margin:0 6px 6px 0}#say{min-height:26px;font-weight:600}canvas{width:100%;max-width:420px;height:56px;display:block}section{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
-@media(max-width:820px){main{grid-template-columns:1fr}#items{max-height:220px}}
-</style></head><body>
-<header><h1>Brahui voice recorder</h1><nav><a href="review.html">Mark words</a></nav><span id="pt" class="small soft"></span><span class="status" id="st" role="status"></span></header>
-<main><div class="panel"><input type="search" id="q" placeholder="Search English or Brahui" aria-label="Search" style="width:100%"><div class="bar" style="margin:8px 0 0"><select id="set" aria-label="List"><option value="cards">Words</option><option value="phrases">Phrases</option></select><select id="show" aria-label="Show"><option value="todo">Not recorded</option><option value="done">Recorded</option><option value="">All</option></select></div><div id="items"></div><button id="own" style="margin-top:8px;width:100%">Add my own word</button></div>
-<div class="panel"><div id="card"></div>
-<button id="go" class="main">Record</button><div id="meter"><i></i></div><p id="say" role="status"></p>
-<div id="out" hidden><canvas id="wave" width="840" height="112" role="img" aria-label="Sound wave of the cleaned recording"></canvas><div class="bar" style="margin-top:8px"><button id="pc">Play cleaned</button><button id="pr">Play original</button><button id="nx" class="main">Next word</button></div><p id="q2" class="small soft"></p></div>
-<label class="small"><input type="checkbox" id="auto" style="min-height:0"> Go to the next word by itself after saving</label>
-<section><h2>What the computer heard</h2><p id="heard" class="soft">Record a word and its spelling appears here.</p></section><section id="rel"></section></div></main>
+.desk{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+.side{padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.side .bar select{flex:1;min-width:0;padding:0 10px}
+#items{max-height:calc(100vh - 330px);min-height:220px;overflow:auto}
+#items button{display:flex;align-items:center;width:100%;justify-content:space-between;gap:8px;text-align:left;border:0;padding:0 12px;font-weight:500;background:none}
+#items button:hover{background:var(--pane);color:inherit}#items button[aria-current=true]{background:var(--act-soft);color:var(--act);font-weight:600}
+#items .d{color:var(--ok);flex:none;font-size:14px}#items p{padding:8px 12px}
+.stage{padding:28px 32px}
+#en{font-size:34px;line-height:1.2;margin:0 0 4px}.br{font-size:26px;font-weight:600;margin-right:12px}#bs{font-size:26px}
+.ways{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.pick[aria-pressed=true]{background:var(--act-soft);border-color:var(--act);color:var(--act)}
+.f{display:grid;gap:6px;margin-top:16px;max-width:460px}.f label{font-size:14px;font-weight:600}.f input{font-size:18px;min-height:52px}
+#go{display:inline-flex;align-items:center;gap:14px;min-height:64px;padding:0 32px 0 24px;margin:24px 0 12px;border-radius:32px;font-size:19px}
+#go::before{content:"";width:18px;height:18px;border-radius:50%;background:currentColor;transition:border-radius .15s}
+#go.live{background:var(--ink);border-color:var(--ink);color:var(--card)}#go.live::before{border-radius:4px}
+#meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden;max-width:460px}#meter i{display:block;height:100%;width:0;background:var(--ok)}
+#say{min-height:28px;margin-top:8px;font-weight:600}
+#out{padding:16px;margin:12px 0;border:1px solid var(--line);border-radius:var(--r-s);background:var(--pane);max-width:460px}
+canvas{width:100%;height:56px;display:block}#out .bar{margin:12px 0 8px}
+.stage section{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}.stage h2:not(#en){font-size:17px;margin-bottom:8px}
+#heard button{font-weight:500}.rel{display:flex;gap:12px 28px;flex-wrap:wrap;margin-bottom:8px}
+@media(max-width:860px){.desk{grid-template-columns:minmax(0,1fr)}.side{order:2}#items{max-height:320px}.stage{padding:20px 16px}#go{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<a class="skip" href="#go">Go to the record button</a>
+<script src="studio-top.js" data-page="record"></script>
+<main class="page">
+  <div class="lead">
+    <div><h1>Record</h1><p class="soft">Press Record, stay quiet for a moment, then say the word. It stops by itself and is saved on this computer.</p></div>
+    <div class="gauge"><span id="pt"></span><span id="st" role="status"></span></div>
+  </div>
+  <div class="desk">
+    <section class="card side" aria-label="What to record"><input type="search" id="q" placeholder="Search English or Brahui" aria-label="Search"><div class="bar"><select id="set" aria-label="List"><option value="cards">Words</option><option value="phrases">Phrases</option></select><select id="show" aria-label="Show"><option value="todo">Not recorded</option><option value="done">Recorded</option><option value="">All</option></select></div><div id="items"></div><button id="own">Add my own word</button></section>
+    <section class="card stage" aria-label="Recording"><div id="card"></div>
+      <button id="go" class="main">Record</button><div id="meter"><i></i></div><p id="say" role="status"></p>
+      <div id="out" hidden><canvas id="wave" width="840" height="112" role="img" aria-label="Sound wave of the cleaned recording"></canvas><div class="bar"><button id="pc">Play cleaned</button><button id="pr">Play original</button><button id="nx" class="main">Next word</button></div><p id="q2" class="small soft"></p></div>
+      <label class="small"><input type="checkbox" id="auto">Go to the next word by itself after saving</label>
+      <section><h2>What the computer heard</h2><p id="heard" class="soft">Record a word and its spelling appears here.</p></section><section id="rel"></section>
+    </section>
+  </div>
+</main>
 <script src="data/studio-data.js"></script><script src="common.js"></script>
 <script type="module">
 import {clean,wav,resample,rms,db} from './dsp.js';
@@ -31,7 +65,7 @@ function draw(){M=recs();const q=fold($('#q').value.trim()),sh=$('#show').value,
 function open(x,own){it=x;custom=!!own;take=null;seq++;$('#out').hidden=true;$('#say').textContent='';$('#heard').innerHTML='Record a word and its spelling appears here.';br=x.o[0]?.b||'';sc=x.o[0]?.s||'';card();draw()}
 function card(){const x=it;
   $('#card').innerHTML=(custom?`<div class="f"><label for="ie">English word</label><input id="ie" value="${esc(x.e)}"></div>`:`<h2 id="en">${esc(x.e)}</h2>`)+
-   (x.o.length>1?`<div style="margin-top:8px">${x.o.map((o,i)=>`<button class="pick" data-p="${i}" aria-pressed="${o.b===br}">${esc(o.b)}${o.o?' <span class="soft small">borrowed</span>':''}</button>`).join('')}</div>`:'')+
+   (x.o.length>1?`<div class="ways">${x.o.map((o,i)=>`<button class="pick" data-p="${i}" aria-pressed="${o.b===br}">${esc(o.b)}${o.o?' <span class="soft small">borrowed</span>':''}</button>`).join('')}</div>`:'')+
    `<div><span class="br" lang="brh" id="bb">${esc(br)}</span> <span class="ur" dir="rtl" lang="brh" id="bs">${esc(sc)}</span></div><div class="soft">Say it like: <span id="bz">${esc(easy(br))}</span></div>
    <div class="f"><label for="ib">Brahui in Latin letters, change it if you say it differently</label><input id="ib" value="${esc(br)}" lang="brh"></div>`;
   const re=x.rel||{},ro=x.root;

@@ -6,7 +6,12 @@ import path from "node:path";
 import { parseBrahuiEntries } from "../src/lib/data/brahui-lexicon.ts";
 import { buildTranslatorData, loadBrahuiEngine, readGloss } from "../src/lib/data/brahui-translator-data.ts";
 import { parseUrduMeanings } from "../src/lib/data/brahui-urdu.ts";
+import { sentenceLines } from "../src/lib/tools/brahui-sentences.ts";
 import { createTranslator, latinKey, possessiveOf, scriptKey } from "../src/lib/tools/brahui-translate.ts";
+import { withQaf } from "../src/lib/data/brahui-two-spellings.ts";
+
+// Xalk "home, village" is written with qaf, by the owner, and so are its endings.
+const spelled = (entry, script) => (entry[7].startsWith("w-xalk") && /خَلق/.test(entry[1]) ? withQaf(script) : script);
 
 const root = path.resolve(import.meta.dirname, "..");
 const app = path.join(root, "public/brahui");
@@ -18,6 +23,8 @@ const first = (text, direction) => translate(text, direction).words.map((word) =
 
 test("every Urdu line reaches a real dictionary word", () => {
   const senses = new Set(data.entries.flatMap((entry) => entry[3].split(/[;,]/).map((sense) => sense.replace(/\(.*?\)|[.!?]/g, "").trim().toLowerCase())));
+  // "to run" is for a verb whose gloss says only "run".
+  for (const entry of data.entries) if (entry[2].startsWith("v")) for (const sense of entry[3].split(/[;,]/)) senses.add(`to ${sense.replace(/\(.*?\)|[.!?]/g, "").trim().toLowerCase()}`);
   const dead = data.urdu.filter(([sense, , headword]) => !senses.has(sense.toLowerCase()) || (headword && !data.entries.some((entry) => entry[0] === headword)));
   assert.deepEqual(dead.map(([sense]) => sense), []);
   assert.equal(new Set(data.urdu.map(([sense, , headword]) => `${sense}|${headword}`)).size, data.urdu.length, "no meaning is listed twice");
@@ -80,8 +87,8 @@ test("possession: ná is your, ní is only ever you", () => {
 test("you, her and of are not turned into owners when nobody owns anything", () => {
   assert.equal(first("آپ", "ur")[0], "ní");
   assert.equal(first("you", "en")[0], "ní");
-  assert.equal(first("آپ کے لیے", "ur")[0], "ní");
-  assert.equal(said("I see her", "en"), "í xanińg ode");
+  assert.equal(first("آپ کے لیے", "ur")[0], "nekin", "for you, not your");
+  assert.equal(said("I see her", "en"), "í ode xaniva");
   assert.equal(said("some of the water", "en"), "mana dír");
   assert.doesNotMatch(said("گھر کے اوپر کے کمرے", "ur"), /zí(a)?ná/);
 });
@@ -99,7 +106,7 @@ test("the owner's ending is written as the app's own engine writes it", () => {
   for (const entry of data.entries.filter((item) => item[2].startsWith("n"))) {
     for (const plural of [false, true]) {
       const [latin, script] = possessiveOf(entry[0], entry[1], plural);
-      assert.equal(script, engine.line(latin, { sukun: false }), latin);
+      assert.equal(script, spelled(entry, engine.line(latin, { sukun: false })), latin);
     }
   }
 });
@@ -113,8 +120,8 @@ test("the rule for -ná and -aná agrees with the published texts", () => {
 });
 
 test("is comes last and agrees with who it is about", () => {
-  assert.equal(said("where is your house", "en"), "ná urá aráŕe e");
-  assert.equal(said("I am a shepherd", "en"), "í şohán uŧ");
+  assert.equal(said("where is your house", "en"), "ná urá aráŕek e");
+  assert.equal(said("I am a shepherd", "en"), "í şohánas uŧ");
   assert.equal(said("you are my brother", "en"), "ní kaná ílum us");
   assert.equal(said("we are happy", "en"), "nan cúr un");
   assert.equal(said("who are you", "en"), "ní der us");
@@ -127,8 +134,11 @@ test("text is read a sentence at a time, and gaps are reported, never filled wit
   const urdu = translate("اوپر کے خانے میں اردو لفظ یا جملہ لکھیں اور براہوی لفظ لاطینی اور اردو رسم الخط میں دیکھیں۔ براہوی سے اردو ترجمہ بھی ممکن ہے۔", "ur");
   assert.ok(urdu.missing.includes("جملہ"));
   assert.ok(urdu.words.every((word) => word.matches.every((match) => !/[\u0600-\u06ff]/.test(match.latin))));
-  const tool = readFileSync(path.join(root, "src/components/tool/BrahuiTranslatorTool.tsx"), "utf8");
-  assert.match(tool, /const whole = words === known\.length/, "a sentence with a gap is not shown as a translation");
+  const gap = translate("My name is Ahmed. The computer is good.", "en");
+  const lines = sentenceLines(gap, gap.words.map((word) => word.matches[0]), true);
+  assert.equal(lines.length, 2);
+  assert.ok(lines[0].latin && lines[0].script);
+  assert.deepEqual([lines[1].latin, lines[1].script], ["", ""], "a sentence with a gap is not shown as a translation");
 });
 
 test("Urdu verbs are found from the forms people type", () => {
@@ -186,5 +196,5 @@ test("the page keeps its words out of the script bundle and names both languages
   const metadata = readFileSync(path.join(root, "src/lib/seo/metadata.ts"), "utf8");
   assert.doesNotMatch(page, /"use client"/);
   assert.doesNotMatch(tool, /brahui-translator-data|brahui-urdu|brahui-source/);
-  assert.match(metadata, /Brahui Translator: English & Urdu to Brahui \| Webutilia/);
+  assert.match(metadata, /Brahui Language Translator: Urdu & English \| Webutilia/);
 });
