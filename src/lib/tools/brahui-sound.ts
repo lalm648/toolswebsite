@@ -9,6 +9,16 @@ export const asSaid = (text: string) =>
 const VOICE_LETTERS: Record<string, string> = {
   x: "kh", c: "ch", ş: "sh", ń: "n", ŧ: "ṭ", đ: "ḍ", ŕ: "ṛ", ģ: "gh", á: "ā", í: "ī", ú: "ū", v: "w", ź: "zh", ļ: "ḷ", "ʰ": "h", "ʼ": "'", "ₐ": "a", "،": ",", "…": ",", ";": ",", ":": ",",
 };
+/*
+  How the owner says a word, where its spelling misleads the voice (tick list, 29 December 2026). For the sound
+  only: the dictionary keeps its spelling. true: with endings too.
+*/
+const SAID_AS: Array<[word: string, said: string, endings: boolean]> = [
+  ["miŧŧú", "miŧ'ŧú", true], ["guđđíko", "guđ'đíko", true], ["savabbán", "savabán", true], ["gʰanŧ", "gʰánŧ", false], ["jʰaŧ", "jʰaŧŧ", false],
+  ["bʰolú", "bʰollú", true], ["pʰur", "pʰurr", false], ["kʰoŧav", "kʰoŧáv", true], ["cuńk", "cunakk", false], ["kʰuriyá", "kʰurriyá", true], ["laŧ", "laŧŧ", false], ["đas", "đass", false], ["kar", "karr", false],
+];
+const saidByOwner = (text: string) =>
+  SAID_AS.reduce((now, [word, said, endings]) => now.replace(new RegExp(`(?<!\\S)${word}${endings ? "" : "(?![^\\s.,?!])"}`, "g"), said), text);
 /** The most the voice says at one time. */
 export const VOICE_LIMIT = 300;
 /**
@@ -16,15 +26,15 @@ export const VOICE_LIMIT = 300;
  * sound for, such as a digit or Urdu script: a sentence is spoken whole or not at all.
  */
 export function voiceLetters(text: string): string {
-  // kʰ and gʰ are k and g: "kh" is x to the voice and "gh" is ģ, and the owner wants the kaaf clear.
-  const read = [...asSaid(text.normalize("NFC").toLowerCase()).replace(/[“”‘’"()\u0303]/g, "")].map((letter, at, all) => (letter === "ʰ" && /[kg]/.test(all[at - 1]) ? "" : VOICE_LETTERS[letter] ?? letter)).join("").trim();
+  // kʰ, gʰ and pʰ are k, g and p: "kh" is x to the voice, "gh" is ģ and "ph" is not a clean p. The owner wants the kaaf clear.
+  const read = [...saidByOwner(asSaid(text.normalize("NFC").toLowerCase()).replace(/[“”‘’"()\u0303]/g, ""))].map((letter, at, all) => (letter === "ʰ" && /[kgp]/.test(all[at - 1]) ? "" : VOICE_LETTERS[letter] ?? letter)).join("").trim();
   return /[a-zāīū]/.test(read) && /^[a-zāīūḍḷṉṛṭ' ,.?!]+$/.test(read) ? read : "";
 }
 /** Changed when clips are remade, so nobody keeps hearing the earlier ones. AUDIOREV in public/brahui/index.html is the same. */
 export const CLIP_REV = "20261229-steady";
 export const clipAddress = (key: string) => `/brahui/audio/${key}.m4a?v=${CLIP_REV}`;
 /** Where a sentence with no sound file is spoken. */
-export const voiceAddress = (text: string) => `/api/brahui-voice?v=3&text=${encodeURIComponent(asSaid(text.normalize("NFC").toLowerCase()) + (/\?\s*$/.test(text) ? "?" : ""))}`;
+export const voiceAddress = (text: string) => `/api/brahui-voice?v=4&text=${encodeURIComponent(asSaid(text.normalize("NFC").toLowerCase()) + (/\?\s*$/.test(text) ? "?" : ""))}`;
 
 const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, "").replace(/[^\p{L}]/gu, "");
 /**

@@ -140,6 +140,9 @@ The owner asked for the first two on 24 December. Both are built.
     - *ae* (اَے) is one long "aey", from *a* to *e*.
     - *túaŧí* ("in the month") is said "thoo-ati" or "thoo-ti".
     - Long vowels are relaxed, but speech is not slower: they are held longer and everything else is a little shorter.
+    - From the first 235 ticks: *pʰ* is a plain "p" (*pʰul* is "pull"). *o* stays "know" but is opened less after *m* and *n* (*mon* is "mown", *elo* ends in a true *o*). Short *a* is a clear zabar, not a short *e* (*nan, parí*). A *u* after a first *h* has its full pesh (*hullí*). A doubled *c* is held like the other doubles (*macci*).
+    - Words the owner says otherwise than they are spelled are in `SAID_AS`, `src/lib/tools/brahui-sound.ts`, for the sound only (*kar* is "karr", *laŧ* is "laŧŧ").
+    - *ļ* (*páļ, meļ, seļ, moļ*) is not right yet. The voice says a plain *l*; the owner says the side of the tongue touches and the sound spreads.
     - سے is *-án* after a consonant and *-ģán* after a vowel, always joined to the noun. `caseOf()` already does this.
   - **The owner's tick list**: https://claude.ai/artifact/KNWFWyrynNnScq2x82ndoc, 1,011 questions made from the dictionary and translator. The answers are in its database, collection `answers`: `{v: [ticks], note, label, part}`.
   - **The old Hindi computer voice no longer plays anywhere.** The words it still had, such as *inşállá* and *alláh*, had failed the check only because the speech reader writes them the Arabic way. The words the reader still heard differently are under `unsure` in `src/lib/data/brahui-voice.json`, for the owner to listen to first. The old files are still in the folder.
