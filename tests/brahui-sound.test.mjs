@@ -56,8 +56,8 @@ test("our letters are written as the voice reads them, or not at all", () => {
 });
 
 test("a question stays a question in the address", () => {
-  assert.equal(voiceAddress("Ní antae bataves?"), `/api/brahui-voice?v=6&text=${encodeURIComponent("ní antae bataves?")}`);
-  assert.equal(voiceAddress("dá kasar."), "/api/brahui-voice?v=6&text=d%C3%A1%20kasar");
+  assert.equal(voiceAddress("Ní antae bataves?"), `/api/brahui-voice?v=7&text=${encodeURIComponent("ní antae bataves?")}`);
+  assert.equal(voiceAddress("dá kasar."), "/api/brahui-voice?v=7&text=d%C3%A1%20kasar");
 });
 
 test("Brahui typed without marks or in script is said as the dictionary writes it", () => {

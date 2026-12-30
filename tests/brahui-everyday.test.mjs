@@ -154,3 +154,8 @@ test("the same from Urdu", () => {
     "میں براہوی سیکھنا چاہتا ہوں": "í bráhuí yát kannińg xuáva", "میں ماں سے پیار کرتا ہوں": "í lummaton mehr keva",
   }, "ur");
 });
+
+test("flour and Urdu, as the owner gave them on 30 December", () => {
+  all({ "flour": "nut", "dough": "nut", "Urdu": "urdú", "in Urdu": "urdúŧí" });
+  all({ "آٹا": "nut", "اردو": "urdú", "اردو سے": "urdúán" }, "ur");
+});

@@ -34,6 +34,8 @@ export const ownerWords: Array<[latin: string, pos: string, meanings: string, ur
   ["na to", "conj.", "or else", "ورنہ"], ["dáskán", "adv.", "until now; so far", "اب تک"], ["zú", "adv.", "soon", "جلد"], ["báz", "adv.", "very", "بہت"], ["kam", "adv.", "less; a little", "کم"],
   ["harkas", "pron.", "everyone; everybody", "ہر کوئی"], ["kas", "pron.", "anyone; nobody", "کوئی"], ["madán", "adv.", "slowly", "آہستہ"], ["hará", "pron.", "which", "کون سا"], ["gon", "adv.", "together", "ساتھ"],
   ["aŕe", "itj.", "hey; wow", "ارے"], ["ae", "itj.", "hey", "اے"], ["oho", "itj.", "wow", "اوہو"], ["uff", "itj.", "ouch; alas", "اف"], ["abboe", "itj.", "ouch; alas", "ہائے"],
+  // 30 December 2026: "urdu is urdu".
+  ["urdú", "", "Urdu", "اردو"],
 ];
 
 /** Verbs the glossary has only as a noun: "I love you" is í neton mehr keva, and "I work"
@@ -47,7 +49,9 @@ export const addedMeanings: Array<[headword: string, meaning: string]> = [["kaş
 
 /** The owner: nok is the crescent too, ہلال. The dictionary's hilál is
     another word: halal, and slaughtering an animal so that it is. */
-export const ownerNouns: Array<[headword: string, meaning: string, urdu: string]> = [["nok", "crescent", "ہلال"], ["nok", "new moon", "نیا چاند"], ["hilál", "halal", "حلال"], ["hilál", "slaughtering", "ذبح"], ["hilál kannińg", "to slaughter", "ذبح کرنا,حلال کرنا"]];
+export const ownerNouns: Array<[headword: string, meaning: string, urdu: string]> = [["nok", "crescent", "ہلال"], ["nok", "new moon", "نیا چاند"], ["hilál", "halal", "حلال"], ["hilál", "slaughtering", "ذبح"], ["hilál kannińg", "to slaughter", "ذبح کرنا,حلال کرنا"],
+  // 30 December 2026: "aata is nuth with pesh". The glossary has it as dough, and Bray's nutí is "of flour".
+  ["nut", "flour", "آٹا"]];
 
 export const ownerForms: Array<[headword: string, meaning: string, tag: string, form: string, typed: string]> = [
   ["xanińg", "to see", "PRS.1SG", "xan-iva", "i xaniva or only xaniva"],
