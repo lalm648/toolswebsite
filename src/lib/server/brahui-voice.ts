@@ -8,7 +8,6 @@
 import path from "node:path";
 import { Mp3Encoder } from "@breezystack/lamejs";
 import { InferenceSession, Tensor } from "onnxruntime-node";
-import { heldOnce } from "./brahui-double.ts";
 import { sideways } from "./brahui-side-l.ts";
 import { steady } from "./brahui-steady.ts";
 import letters from "../../../brahui-voice/letters.json" with { type: "json" };
@@ -36,7 +35,8 @@ const voice = () => {
     away from the vowel it slips into. e needs most where a word ends in it, or is only that.
   - The long vowels are held: á, e, o most, then í and ú. The rest is said a little shorter, so that
     speech is no slower for it: "relaxed vowels, not sound speed slower".
-  - A doubled consonant is held, so that it closes one part of the word and opens the next: mas-sur.
+  - A doubled consonant inside a word closes one part of it and opens the next: mas-sur, guđ-đíko. At
+    the end of a word it is one sound, a little longer: purr, pull (oneSound(), HELD).
   - ae glides from a to e, and is long.
   - kʰ and gʰ are a clear k and g. The model's own "kh" is x and its "gh" is ģ (voiceLetters()).
 */
@@ -98,8 +98,33 @@ export const spelled = (part: string) => [...(/[?!]$/.test(part) ? ` ${part}` : 
   // "de e": the second e starts afresh, or the two run together.
   .replace(/(?<=[aeiouāīū]) e(?=[ .?!,])/g, " 'e")];
 
+/*
+  Two stops written side by side are let go twice, and that is heard as a third: "goded-diko" for
+  guđđíko (the owner, 30 December 2026). So the voice is given one, and the mouth stays closed for longer before
+  it opens. So is any double at the end of a word. Not gg: that is let go once, and one long g turns
+  into a soft one.
+*/
+const DOUBLE = /(?!gg)(?:(ch|sh|kh|gh|zh|[^\Waeiou])\1(?![a-zāīūḍḷṉṛṭ])|(ch|[ptkbdjṭḍ])\2)/gu;
+const STOP = /[ptkbdgjṭḍc]/;
+/** Beats for the place before a stop, where the mouth is closed: inside a word, after a long vowel, and at the end of a word. */
+const CLOSED = { inside: 8, afterLong: 10, end: 3 };
+/** Beats for any other double at the end of a word, and for the place after it. */
+const HELD = [5, 3];
+
+/** Each of those doubles as one letter, and where they are. */
+export function oneSound(letters: string[]): { letters: string[]; held: number[] } {
+  const held: number[] = [];
+  let gone = 0;
+  const line = letters.join("").replace(DOUBLE, (two: string, _end, _inside, at: number) => {
+    held.push(at - gone);
+    gone += two.length / 2;
+    return two.slice(two.length / 2);
+  });
+  return { letters: [...line], held };
+}
+
 /** The fewest beats of each place, and how much longer than the model would each is held. */
-export function lengths(said: string[]): { stretch: Float32Array; least: Float32Array } {
+export function lengths(said: string[], held: number[] = []): { stretch: Float32Array; least: Float32Array } {
   const size = said.length * 2 + 1;
   const stretch = new Float32Array(size).fill(OTHERS);
   const least = new Float32Array(size);
@@ -113,19 +138,26 @@ export function lengths(said: string[]): { stretch: Float32Array; least: Float32
     if (long || /[aiu]/.test(letter)) stretch.fill(long?.[0] ?? 1, at * 2 + 1, at * 2 + 3);
     if (long) hold(at, few ? long[1] : long[2], few ? long[1] : long[2]);
     else if (!/[aiu .,?!']/.test(letter) && said[at + 1] === letter) hold(at, 4, few ? 3 : 2);
-    // A doubled c is two letters to the model: macci.
-    if (said.slice(at, at + 4).join("") === "chch") hold(at, 4, 3);
     if (said.slice(at - 2, at + 1).join("") === " hu") hold(at, 3, 3);
     // rum was heard as "ŧum": a first r is too short to be clear.
     if (few && letter === "r" && said[at - 1] === " ") hold(at, 3, 2);
     if (letter === "a" && said[at + 1] === "e") hold(at, 4, 3);
     else if (letter === "a" && /[āīū]/.test(said[at - 1])) hold(at, 3, 3);
   });
+  for (const at of held) {
+    // sh, kh and gh are two letters of one sound.
+    const after = said[at + 1] === "h" ? at + 2 : at + 1;
+    const ends = SPACE.includes(said[after] ?? " ");
+    if (STOP.test(said[at]) && !/[kg]h/.test(said.slice(at, after).join(""))) least[at * 2] = Math.max(least[at * 2], ends ? CLOSED.end : /[āīūeo]/.test(said[at - 1]) ? CLOSED.afterLong : CLOSED.inside);
+    else hold(after - 1, HELD[0], HELD[1]);
+    // The vowel before it stays short, or kadd is heard as "kád".
+    if (ends && /[aiu]/.test(said[at - 1])) stretch.fill(0.5, at * 2 - 1, at * 2 + 1);
+  }
   return { stretch, least };
 }
 
 async function say(part: string): Promise<Float32Array> {
-  const letters = spelled(part);
+  const { letters, held } = oneSound(spelled(part));
   const said = letters.map((letter) => (letter === "ḷ" ? "l" : letter));
   const size = said.length * 2 + 1;
   const [, speaks] = await voice();
@@ -166,7 +198,7 @@ async function say(part: string): Promise<Float32Array> {
       for (let i = Math.max(0, at * 2 - 1) * wide; i < Math.min(size, at * 2 + 4) * wide; i++) moved[i] += amount * (plain[i] - other[i]);
     });
   }
-  const { stretch, least } = lengths(said);
+  const { stretch, least } = lengths(said, held);
   // ļ is held, so that its breath is heard.
   const sides = letters.flatMap((letter, at) => (letter === "ḷ" ? [{ at, last: SPACE.includes(letters[at + 1]) }] : []));
   for (const { at, last } of sides) {
@@ -183,11 +215,7 @@ async function say(part: string): Promise<Float32Array> {
   const calm = steady(waveform.data as Float32Array, RATE, { keep: 0.65, settle: /\?$/.test(part) ? 0 : 1.5, move: 0 });
   let end = 0;
   const ends = Array.from(beats.data as Float32Array, (count) => (end += Number(count) * BEAT));
-  const doubles = said.flatMap((letter, at) => {
-    const size = /[ptkbdgjṭḍ]/.test(letter) && said[at + 1] === letter ? 2 : said.slice(at, at + 4).join("") === "chch" ? 4 : 0;
-    return size ? [{ from: ends[at * 2] - BEAT, to: ends[(at + size) * 2] + BEAT, last: SPACE.includes(said[at + size]) }] : [];
-  });
-  return finish(sideways(heldOnce(calm, RATE, doubles), RATE, sides.map(({ at, last }) => ({ from: ends[at * 2], to: ends[at * 2 + 2], quiet: !last ? undefined : /[a-zāīūḍḷṉṛṭ]/.test(letters.slice(at + 1).join("")) ? ends[at * 2 + 3] : Infinity })), SIDE_BREATH));
+  return finish(sideways(calm, RATE, sides.map(({ at, last }) => ({ from: ends[at * 2], to: ends[at * 2 + 2], quiet: !last ? undefined : /[a-zāīūḍḷṉṛṭ]/.test(letters.slice(at + 1).join("")) ? ends[at * 2 + 3] : Infinity })), SIDE_BREATH));
 }
 
 function finish(sound: Float32Array): Float32Array {
