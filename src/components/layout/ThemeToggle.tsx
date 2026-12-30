@@ -10,7 +10,8 @@ function getResolvedTheme(): ResolvedTheme {
     return "light";
   }
 
-  const stored = window.localStorage.getItem("theme");
+  let stored: string | null = null;
+  try { stored = window.localStorage.getItem("theme"); } catch { /* Storage is blocked. */ }
 
   if (stored === "light" || stored === "dark") {
     return stored;
@@ -45,7 +46,8 @@ export default function ThemeToggle({ compact = false }: { compact?: boolean }) 
     }
 
     applyTheme(theme);
-    window.localStorage.setItem("theme", theme);
+    // Full or blocked storage used to throw here and take the whole page down.
+    try { window.localStorage.setItem("theme", theme); } catch { /* The theme lasts until the page is left. */ }
   }, [mounted, theme]);
 
   /*

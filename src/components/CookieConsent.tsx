@@ -12,7 +12,7 @@ export default function CookieConsent() {
   }
 
   return (
-    <div className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl rounded-[var(--radius-lg)] border border-[var(--outline-strong)] bg-[var(--surface-raised)] shadow-[var(--shadow-lift)] backdrop-blur sm:inset-x-4 sm:bottom-4">
+    <div data-consent-box className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl rounded-[var(--radius-lg)] border border-[var(--outline-strong)] bg-[var(--surface-raised)] shadow-[var(--shadow-lift)] backdrop-blur sm:inset-x-4 sm:bottom-4">
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -30,10 +30,10 @@ export default function CookieConsent() {
           </p>
         </div>
         <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex">
-          <Button type="button" variant="secondary" className="w-full sm:w-auto" onClick={() => setConsentState("declined")}>
+          <Button type="button" variant="secondary" className="w-full sm:w-auto" data-consent-choice="declined" onClick={() => setConsentState("declined")}>
             Decline
           </Button>
-          <Button type="button" className="w-full sm:w-auto" onClick={() => setConsentState("accepted")}>
+          <Button type="button" className="w-full sm:w-auto" data-consent-choice="accepted" onClick={() => setConsentState("accepted")}>
             Accept analytics
           </Button>
         </div>

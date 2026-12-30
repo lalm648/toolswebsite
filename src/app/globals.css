@@ -733,3 +733,8 @@ textarea {
   transform: translateY(-1px);
   background: var(--accent-600);
 }
+
+/* The privacy box is in the server's HTML: once answered it never shows, not even before the scripts load. */
+html[data-consent] [data-consent-box] {
+  display: none;
+}
