@@ -56,8 +56,8 @@ test("our letters are written as the voice reads them, or not at all", () => {
 });
 
 test("a question stays a question in the address", () => {
-  assert.equal(voiceAddress("Ní antae bataves?"), `/api/brahui-voice?v=9&text=${encodeURIComponent("ní antae bataves?")}`);
-  assert.equal(voiceAddress("dá kasar."), "/api/brahui-voice?v=9&text=d%C3%A1%20kasar");
+  assert.equal(voiceAddress("Ní antae bataves?"), `/api/brahui-voice?v=10&text=${encodeURIComponent("ní antae bataves?")}`);
+  assert.equal(voiceAddress("dá kasar."), "/api/brahui-voice?v=10&text=d%C3%A1%20kasar");
 });
 
 test("Brahui typed without marks or in script is said as the dictionary writes it", () => {
@@ -115,6 +115,7 @@ test("how the owner says a word: o-raa, a-rhey, and ae with its hamza after a pa
   assert.equal(voiceLetters("uráŧí"), "orāṭī");
   assert.equal(voiceLetters("eŕe"), "eṛhe");
   assert.equal(voiceLetters("haerán"), "hayrān");
+  assert.equal(voiceLetters("áhválakárí"), "āhwāl kārī");
   assert.equal(spelled("ae ki tenā").join(""), " 'ae ki tenā .");
   assert.equal(spelled("dā ae").join(""), " dā ae .");
 });
@@ -141,4 +142,10 @@ test("a trembling voice that climbs is made steady and settles", () => {
 
 test("silence is left alone", () => {
   assert.deepEqual(steady(new Float32Array(4000), 16000, { keep: 0.65, settle: 1.5, move: 0 }), new Float32Array(4000));
+});
+
+test("a g straight before another consonant opens for a moment, or the voice drops it", () => {
+  for (const [word, said] of [["agŕí", " agăṛī ."], ["bagjat", " bagăjat ."], ["laģor", " laghor ."], ["agar", " agar ."], ["búńgŕí", " būngṛī ."]]) {
+    assert.equal(spelled(voiceLetters(word)).join(""), said);
+  }
 });

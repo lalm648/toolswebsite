@@ -1,50 +1,27 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { CONSENT_STORAGE_KEY, readChoice, saveChoice, type ConsentChoice } from "./consent-choice.ts";
 
-export type ConsentState = "accepted" | "declined" | "unset";
-
-export const CONSENT_STORAGE_KEY = "toolswebsite-cookie-consent";
+export { CONSENT_STORAGE_KEY };
+export type ConsentState = ConsentChoice | "unset";
 
 export function getConsentState(): ConsentState {
-  if (typeof window === "undefined") {
-    return "unset";
-  }
-
-  const value = window.localStorage.getItem(CONSENT_STORAGE_KEY);
-
-  if (value === "accepted" || value === "declined") {
-    return value;
-  }
-
-  return "unset";
+  return typeof window === "undefined" ? "unset" : readChoice(window);
 }
 
-export function setConsentState(state: Exclude<ConsentState, "unset">) {
+function change(state: ConsentState) {
   if (typeof window === "undefined") {
     return;
   }
 
-  window.localStorage.setItem(CONSENT_STORAGE_KEY, state);
-  window.dispatchEvent(
-    new CustomEvent("toolswebsite:consent-change", {
-      detail: { state },
-    })
-  );
+  saveChoice(window, state);
+  window.dispatchEvent(new CustomEvent("toolswebsite:consent-change", { detail: { state } }));
 }
 
-export function resetConsentState() {
-  if (typeof window === "undefined") {
-    return;
-  }
+export const setConsentState = (state: ConsentChoice) => change(state);
 
-  window.localStorage.removeItem(CONSENT_STORAGE_KEY);
-  window.dispatchEvent(
-    new CustomEvent("toolswebsite:consent-change", {
-      detail: { state: "unset" },
-    })
-  );
-}
+export const resetConsentState = () => change("unset");
 
 export function hasTrackingConsent() {
   return getConsentState() === "accepted";
@@ -67,5 +44,5 @@ function subscribe(onStoreChange: () => void) {
 }
 
 export function useConsentState() {
-  return useSyncExternalStore(subscribe, getConsentState, () => "unset");
+  return useSyncExternalStore(subscribe, getConsentState, (): ConsentState => "unset");
 }

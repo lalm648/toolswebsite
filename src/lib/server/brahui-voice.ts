@@ -100,7 +100,9 @@ export const spelled = (part: string) => [...(/[?!]$/.test(part) ? ` ${part}` : 
   // ae after a pause has its hamza, or it starts with a "th": "aey not thay".
   .replace(/^ ae(?=[ .?!,])/, " 'ae")
   // "de e": the second e starts afresh, or the two run together.
-  .replace(/(?<=[aeiouāīū]) e(?=[ .?!,])/g, " 'e")];
+  .replace(/(?<=[aeiouāīū]) e(?=[ .?!,])/g, " 'e")
+  // agŕí, jagŕa, bagjat: straight before another consonant the g is lost ("aŕí", the owner, 30 December 2026). It opens for a moment first.
+  .replace(/(?<=[aeiouāīū])g(?=[bdḍjtṭkmnlrṛvwszc])/g, "gă")];
 
 /*
   Two stops written side by side are let go twice, and that is heard as a third: "goded-diko" for
@@ -114,6 +116,8 @@ const STOP = /[ptkbdgjṭḍc]/;
 const CLOSED = { inside: 8, afterLong: 10, end: 6 };
 /** Beats for any other double at the end of a word, and for the place after it. */
 const HELD = [5, 3];
+/** How long the moment is that a g opens for before another consonant, against a vowel of its own. */
+const BRIEF = 0.45;
 
 /** Each of those doubles as one letter, and where they are. */
 export function oneSound(letters: string[]): { letters: string[]; held: number[] } {
@@ -177,7 +181,7 @@ export function cleanEnd(sound: Float32Array, said: string[], ends: number[]): F
 
 async function say(part: string): Promise<Float32Array> {
   const { letters, held } = oneSound(spelled(part));
-  const said = letters.map((letter) => (letter === "ḷ" ? "l" : letter));
+  const said = letters.map((letter) => (({ ḷ: "l", ă: "a" })[letter] ?? letter));
   const size = said.length * 2 + 1;
   const [, speaks] = await voice();
   const line = await read(said);
@@ -218,6 +222,11 @@ async function say(part: string): Promise<Float32Array> {
     });
   }
   const { stretch, least } = lengths(said, held);
+  letters.forEach((letter, at) => {
+    if (letter !== "ă") return;
+    stretch.fill(BRIEF, at * 2, at * 2 + 3);
+    least.fill(0, at * 2 + 1, at * 2 + 3);
+  });
   // ļ is held, so that its breath is heard.
   const sides = letters.flatMap((letter, at) => (letter === "ḷ" ? [{ at, last: SPACE.includes(letters[at + 1]) }] : []));
   for (const { at, last } of sides) {

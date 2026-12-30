@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
 import CookieConsent from "@/components/CookieConsent";
+import { CONSENT_SCRIPT } from "@/lib/consent-choice";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { buildMetadata, siteUrl } from "@/lib/seo/metadata";
@@ -122,6 +123,7 @@ export default function RootLayout({
             `,
           }}
         />
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_SCRIPT }} />
         <a
           href="#main-content"
           className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-lg bg-[var(--action-bg)] px-4 py-3 font-semibold text-[var(--action-fg)] shadow-[var(--shadow-lift)] focus:translate-y-0"
