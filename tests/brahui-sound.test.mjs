@@ -7,7 +7,7 @@ import vm from "node:vm";
 import { buildTranslatorData, loadBrahuiEngine } from "../src/lib/data/brahui-translator-data.ts";
 import { parseUrduMeanings } from "../src/lib/data/brahui-urdu.ts";
 import { pitchOf, steady } from "../src/lib/server/brahui-steady.ts";
-import { breaths, oneSound, lengths, speakBrahui, spelled } from "../src/lib/server/brahui-voice.ts";
+import { breaths, cleanEnd, oneSound, lengths, speakBrahui, spelled } from "../src/lib/server/brahui-voice.ts";
 import { asSaid, soundKey, typedInLetters, voiceAddress, voiceLetters } from "../src/lib/tools/brahui-sound.ts";
 
 const app = path.join(path.resolve(import.meta.dirname, ".."), "public/brahui");
@@ -56,8 +56,8 @@ test("our letters are written as the voice reads them, or not at all", () => {
 });
 
 test("a question stays a question in the address", () => {
-  assert.equal(voiceAddress("Ní antae bataves?"), `/api/brahui-voice?v=8&text=${encodeURIComponent("ní antae bataves?")}`);
-  assert.equal(voiceAddress("dá kasar."), "/api/brahui-voice?v=8&text=d%C3%A1%20kasar");
+  assert.equal(voiceAddress("Ní antae bataves?"), `/api/brahui-voice?v=9&text=${encodeURIComponent("ní antae bataves?")}`);
+  assert.equal(voiceAddress("dá kasar."), "/api/brahui-voice?v=9&text=d%C3%A1%20kasar");
 });
 
 test("Brahui typed without marks or in script is said as the dictionary writes it", () => {
@@ -82,7 +82,7 @@ test("long vowels and doubled consonants are held, and nothing else is", () => {
     return { said: said.join(""), least: said.map((letter, at) => [letter, least[at * 2 + 1]]).filter(([, beats]) => beats).map(([letter]) => letter).join(""), quick: stretch[1] < 1 };
   };
   assert.deepEqual(held("massur kallār nan ka hinā"), { said: " massur kallār nan ka hinā .", least: "slāā", quick: true });
-  assert.equal(held("ae ki de e").said, " ae ki de 'e .");
+  assert.equal(held("ae ki de e").said, " 'ae ki de 'e .");
 });
 
 test("a double is not two sounds: guđ-đíko closes once and opens once, and purr is one long r", () => {
@@ -98,6 +98,25 @@ test("a double is not two sounds: guđ-đíko closes once and opens once, and pu
   assert.deepEqual(one("başş"), ["bash", "s held"]);
   // Inside a word the soft ones are still two (mas-sur), and so is gg.
   for (const word of ["massur", "hullí", "laggińg"]) assert.equal(one(word)[1], "", word);
+});
+
+test("a last consonant has no vowel after it: dass, not dassa", () => {
+  const sound = new Float32Array(16000).fill(0.5);
+  // Every place is 100 samples.
+  const ends = Array.from({ length: 20 }, (_, at) => (at + 1) * 100);
+  const quietFrom = (said) => cleanEnd(sound, [...said], ends).findIndex((value) => value === 0);
+  assert.ok(quietFrom(" ḍas .") > 0 && quietFrom(" ḍas .") < 1100, String(quietFrom(" ḍas .")));
+  // A stop keeps its puff, and a word that ends in a vowel is left alone.
+  assert.ok(quietFrom(" kap .") > quietFrom(" ḍas ."));
+  assert.equal(quietFrom(" urā ."), -1);
+});
+
+test("how the owner says a word: o-raa, a-rhey, and ae with its hamza after a pause", () => {
+  assert.equal(voiceLetters("uráŧí"), "orāṭī");
+  assert.equal(voiceLetters("eŕe"), "eṛhe");
+  assert.equal(voiceLetters("haerán"), "hayrān");
+  assert.equal(spelled("ae ki tenā").join(""), " 'ae ki tenā .");
+  assert.equal(spelled("dā ae").join(""), " dā ae .");
 });
 
 test("a trembling voice that climbs is made steady and settles", () => {
