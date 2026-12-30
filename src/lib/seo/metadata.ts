@@ -122,11 +122,15 @@ export function buildToolMetadata(slug: string): Metadata {
     ? "SQL Schema Visualizer & Database Diagram Tool | Webutilia"
     : slug === "brahui-translator"
       ? "Brahui Language Translator: Urdu & English | Webutilia"
+      : slug === "brahui-dictionary"
+      ? "Brahui Dictionary: English, Urdu & Sound | Webutilia"
       : `${tool.title} Online – Free Tool | Webutilia`;
   const description = slug === "sql-schema-visualizer"
     ? "Visualize SQL schemas as database diagrams. Explore free PostgreSQL, MySQL, and SQLite templates, table relationships, keys, Mermaid source, and SVG export."
     : slug === "brahui-translator"
       ? "Free Brahui language translator. Translate Urdu to Brahui, Brahui (Brahvi) to Urdu, and English to Brahui, with word pronunciation and example sentences."
+      : slug === "brahui-dictionary"
+      ? "Free Brahui dictionary. Search 6,599 Brahui (Brahvi) words in English, Urdu or Brahui, with meanings, script, sound, and sentences from Brahui books."
       : truncateAtWord(`${tool.description.replace(/\.$/, "")}. Use it free on Webutilia, review the result, and download or copy it without creating an account.`);
 
   return buildMetadata(title, description, {

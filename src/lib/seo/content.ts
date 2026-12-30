@@ -220,19 +220,19 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
     intro: [
       "Brahui is a Dravidian language spoken by several million people, mostly in Balochistan, and it is surrounded by Indo-Iranian languages rather than related ones. That isolation is what makes it interesting and also what makes it badly served online: most Brahui word lists you find are short, unsourced, and inconsistent about how the language is spelled.",
       "This dictionary takes a different starting point. Its 3,473 headwords are extracted from the glossary of a published academic edition, and 3,261 of them carry example sentences pulled from that edition's own interlinear texts, each one citing the text and printed page it came from. A further 231 entries — numerals, copula forms and a speaker's own words the glossary leaves out — bring that to 3,704. Another 3,126 words come from Denys Bray's Brahui dictionary of 1934; those are marked as his, carry no example sentence, and may be old or said only in some places. Many are words Brahui took from Persian, Arabic or English, and each of those says so.",
-      "The lookup, the pronunciation, and the vocabulary decks all read from that same set of entries, so what you study is what you can verify."
+      "The search, the letter pages, the translator and the learning app all read from that same set of entries, so what you study is what you can verify."
     ],
     highlights: [
-      "Search in English, in romanised Brahui, or in Urdu script — results match across all three.",
-      "Every entry shows its meanings and where it comes from; words from the texts also show part of speech, frequency, and glossary page.",
-      "Example sentences appear in Brahui script, romanisation, morpheme-by-morpheme gloss, and English translation.",
-      "Hear words spoken from 1,000 prepared recordings, with a device voice as the fallback.",
-      "Learn decks are ordered by how often each word actually occurs in the source texts, so the most useful words come first.",
-      "Practice uses spaced repetition: cards you miss return sooner, cards you know are spaced further apart."
+      "One search box for English, Urdu and Brahui, in Latin letters or in the script, with or without the marks.",
+      "All the words from A to Z, each with its meaning in English and most with Urdu.",
+      "Common words have a page of their own, with example sentences in both scripts, their meaning in English, and the page they come from.",
+      "Hear the words and sentences in a Brahui AI voice. It is not a recording of a person.",
+      "The learning app starts with the words that occur most often in the source texts.",
+      "Its practice brings back the cards you miss sooner than the ones you know."
     ],
     useCases: [
       "Check what a Brahui word means, how it is spelled in Urdu script, and how it is used in a real sentence.",
-      "Build a working vocabulary from the frequency-ordered Core decks rather than from an arbitrary word list.",
+      "Build a working vocabulary in the learning app, from the most used words onwards.",
       "Look up a form you met in a text and find the headword it belongs to, including irregular and suppletive forms.",
       "Study or teach Brahui with citable entries, since every example names its source text and page."
     ],
@@ -243,15 +243,15 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
       },
       {
         question: "Which spelling system does it use?",
-        answer: "The Brolikva Latin romanisation used by the source edition — á í ú, ŧ đ ŕ ń, ļ, ş ź ģ. Urdu script and Devanagari are generated from it. Searching works with plain ASCII too, so typing 'tuus' finds 'tús'."
+        answer: "The Brolikva Latin romanisation used by the source edition — á í ú, ŧ đ ŕ ń, ļ, ş ź ģ. Urdu script and Devanagari are generated from it. Searching works without the marks too, so typing 'badsha' finds 'bádşá'."
       },
       {
-        question: "Why does pronunciation sometimes use a different voice?",
-        answer: "Urdu text-to-speech is not installed by default on any platform and does not exist at all on Apple devices. The app plays a prepared recording where one exists, and otherwise ranks the voices actually installed on your device and sends each the script it can read — Urdu script, Devanagari for Hindi voices, or an English respelling."
+        question: "Who speaks the words?",
+        answer: "An AI voice trained on Brahui, not a person. A Brahui speaker has listened to a part of the words and had many of them corrected, but not all, so a word can still come out wrong."
       },
       {
         question: "Do my saved words and progress leave my device?",
-        answer: "No. The published dictionary is a read-only layer that loads with the page. Only the words you add, the entries you hide, and your practice progress are written to your browser's local storage, and Reset clears those without touching the source data."
+        answer: "No. The words you opened before, the words you add in the learning app and your practice progress are kept in your browser's own storage. The search runs in your browser too, so what you look for is not sent to a search service. It stays in the page's address, so that the back button returns to it."
       },
       {
         question: "How reliable is the link between an example and its headword?",

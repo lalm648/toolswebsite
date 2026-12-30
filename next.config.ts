@@ -41,8 +41,7 @@ const nextConfig: NextConfig = {
           // Files users drop into the tools stay in the tab; do not let another
           // origin frame the page and drive it. SAMEORIGIN rather than DENY: the
           // stated intent is to block *another* origin, and DENY also blocks the
-          // site framing itself, which is how /tools/dictionary/brahui-dictionary
-          // hosts the self-contained Brahui app from public/brahui/index.html.
+          // site framing itself.
           // Cross-origin framing is still refused.
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           // Send the origin to cross-origin requests (Ahrefs included) but never the

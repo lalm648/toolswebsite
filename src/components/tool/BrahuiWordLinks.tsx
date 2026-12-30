@@ -14,9 +14,9 @@ export default function BrahuiWordLinks({ pages }: { pages: WordPage[] }) {
     .join("");
   return (
     <section aria-labelledby="brahui-word-pages" className="rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)] p-5 shadow-[var(--shadow-soft)] sm:p-7">
-      <h2 id="brahui-word-pages" className="text-2xl font-bold tracking-[-0.025em] text-[var(--ink-900)] sm:text-3xl">Common Brahui words, one page each</h2>
+      <h2 id="brahui-word-pages" className="text-2xl font-bold tracking-[-0.025em] text-[var(--ink-900)] sm:text-3xl">Brahui words with a page of their own</h2>
       <p className="mt-2 max-w-3xl text-base leading-7 text-[var(--muted-foreground)]">
-        {`${pages.length} words a Brahui speaker has confirmed as Brahui. Each page has the meaning, sentences from Brahui texts, and the sound where there is one.`}
+        {`${pages.length} words a Brahui speaker has confirmed as Brahui. Each page has the meaning, the sound, and sentences from Brahui texts.`}
       </p>
       <ul
         className="mt-5 columns-2 gap-x-8 text-sm leading-6 text-[var(--muted-foreground)] sm:columns-3 lg:columns-4 [&_a]:block [&_a]:py-1 [&_a:hover]:underline [&_b]:text-[var(--ink-900)]"

@@ -7,7 +7,7 @@ import vm from "node:vm";
 import { buildTranslatorData, loadBrahuiEngine } from "../src/lib/data/brahui-translator-data.ts";
 import { parseUrduMeanings } from "../src/lib/data/brahui-urdu.ts";
 import { pitchOf, steady } from "../src/lib/server/brahui-steady.ts";
-import { breaths, cleanEnd, oneSound, lengths, speakBrahui, spelled } from "../src/lib/server/brahui-voice.ts";
+import { breaths, cleanEnd, oneSound, lengths, speakBrahui, spelled, unhurried } from "../src/lib/server/brahui-voice.ts";
 import { asSaid, soundKey, typedInLetters, voiceAddress, voiceLetters } from "../src/lib/tools/brahui-sound.ts";
 
 const app = path.join(path.resolve(import.meta.dirname, ".."), "public/brahui");
@@ -56,8 +56,8 @@ test("our letters are written as the voice reads them, or not at all", () => {
 });
 
 test("a question stays a question in the address", () => {
-  assert.equal(voiceAddress("Ní antae bataves?"), `/api/brahui-voice?v=10&text=${encodeURIComponent("ní antae bataves?")}`);
-  assert.equal(voiceAddress("dá kasar."), "/api/brahui-voice?v=10&text=d%C3%A1%20kasar");
+  assert.equal(voiceAddress("Ní antae bataves?"), `/api/brahui-voice?v=11&text=${encodeURIComponent("ní antae bataves?")}`);
+  assert.equal(voiceAddress("dá kasar."), "/api/brahui-voice?v=11&text=d%C3%A1%20kasar");
 });
 
 test("Brahui typed without marks or in script is said as the dictionary writes it", () => {
@@ -145,7 +145,19 @@ test("silence is left alone", () => {
 });
 
 test("a g straight before another consonant opens for a moment, or the voice drops it", () => {
-  for (const [word, said] of [["agŕí", " agăṛī ."], ["bagjat", " bagăjat ."], ["laģor", " laghor ."], ["agar", " agar ."], ["búńgŕí", " būngṛī ."]]) {
+  for (const [word, said] of [["agŕí", " āgăṛī ."], ["jagŕa", " jagăṛa ."], ["laģor", " laghor ."], ["agar", " agar ."], ["búńgŕí", " būngṛī ."]]) {
     assert.equal(spelled(voiceLetters(word)).join(""), said);
   }
+});
+
+test("a short word by itself is not hurried, and its short vowel stays short", () => {
+  const said = spelled(voiceLetters("tak"));
+  const beats = new Array(said.length * 2 + 1).fill(2);
+  const slower = unhurried(said, beats);
+  const at = said.indexOf("t");
+  assert.ok(slower[at * 2 + 1] > 2, "its consonants take longer");
+  const vowel = said.indexOf("a") * 2 + 1;
+  assert.ok(slower[vowel] <= slower[at * 2 + 1], "its vowel does not become a long one");
+  assert.equal(unhurried(said, new Array(said.length * 2 + 1).fill(9)), undefined, "a word that is long enough is left alone");
+  assert.equal(unhurried(spelled(voiceLetters("tak tak")), beats), undefined, "a sentence keeps its speed");
 });

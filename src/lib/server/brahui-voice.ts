@@ -164,6 +164,25 @@ export function lengths(said: string[], held: number[] = []): { stretch: Float32
   return { stretch, least };
 }
 
+/** The fewest beats of a word said by itself, by how many vowels it has. */
+const ALONE = [0, 28, 31];
+/**
+ * A short word by itself was over too soon: đas and laŧ took a third of a second ("also shorter", the owner,
+ * 30 December 2026), huf a tenth. Mostly its consonants are slowed: a short vowel
+ * made longer is heard as another one ("kád" for kadd). The fewest beats for each place, or nothing when the word is long enough.
+ */
+export function unhurried(said: string[], beats: ArrayLike<number>): Float32Array | undefined {
+  const word = said.join("").trim().replace(/[\s.,]+$/, "");
+  if (/\s/.test(word)) return undefined;
+  const first = said.findIndex((letter) => /[^ .,?!']/.test(letter));
+  const last = said.findLastIndex((letter) => /[^ .,?!']/.test(letter));
+  let now = 0;
+  for (let place = first * 2 + 1; place <= last * 2 + 2; place++) now += beats[place];
+  const slower = Math.min(1.8, (ALONE[word.match(/[aeiouāīū]+/g)?.length ?? 0] ?? 0) / now);
+  if (!(slower > 1.05)) return undefined;
+  return Float32Array.from(beats, (count, place) => (place > first * 2 && place <= last * 2 + 2 ? Math.round(count * (/[aiu]/.test(said[(place - 1) >> 1]) ? 1 + (slower - 1) * 0.3 : slower)) : 0));
+}
+
 /*
   The voice lets go of a last consonant with a small vowel of its own: "dassa" for đas, "baga" for bag
   ("dass not dassa", the owner, 30 December 2026). It says it in the pause after the word, so the sound
@@ -233,12 +252,18 @@ async function say(part: string): Promise<Float32Array> {
     least[at * 2 + 1] = Math.max(least[at * 2 + 1], last ? 7 : 4);
     least[at * 2 + 2] = Math.max(least[at * 2 + 2], last ? 7 : 4);
   }
-  const { waveform, lengths: beats } = await speaks.run({
+  const speak = () => speaks.run({
     ...line,
     attention_mask: new Tensor("int64", new BigInt64Array(size).fill(BigInt(1)), [1, size]),
     stretch: new Tensor("float32", stretch, [1, 1, size]),
     least: new Tensor("float32", least, [1, 1, size]),
   }, ["waveform", "lengths"]);
+  let { waveform, lengths: beats } = await speak();
+  const slower = unhurried(said, beats.data as Float32Array);
+  if (slower) {
+    least.set(slower);
+    ({ waveform, lengths: beats } = await speak());
+  }
   // A question keeps its climb at the end.
   const calm = steady(waveform.data as Float32Array, RATE, { keep: 0.65, settle: /\?$/.test(part) ? 0 : 1.5, move: 0 });
   let end = 0;
