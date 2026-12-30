@@ -65,21 +65,22 @@ export function sideways(sound: Float32Array, rate: number, places: Side[], stre
   for (const { from, to, quiet } of places) {
     const last = quiet !== undefined;
     // One sound, not two joined: the breath begins mildly under the voice of the l and spreads
-    // louder while the voice fades away beneath it (the owner, 29 December 2026).
+    // louder while the voice fades away beneath it (the owner, 29 December 2026). It is soft, near to
+    // "lh" and without the edge of an s: "softer and gentler", a step towards the strong one (30 December).
     const start = from;
     const size = Math.min(to, sound.length) - start;
     if (size < ms(40)) continue;
     const raw = noise(size);
-    const spread = even(past(past(raw, rate, 2200, true), rate, 5200, false));
+    const spread = even(past(past(raw, rate, 1700, true), rate, 4200, false));
     const mouth = even(mouthed(raw, sound.subarray(from, to)));
-    const swell = size * (last ? 0.62 : 0.5);
-    const fall = ms(last ? 60 : 25);
+    const swell = size * (last ? 0.6 : 0.5);
+    const fall = last ? size * 0.4 : ms(25);
     const bend = (part: number) => Math.sin((Math.PI / 2) * Math.max(0, Math.min(1, part))) ** 2;
     for (let i = 0; i < size; i++) {
       const breath = bend(i / swell) * bend((size - i) / fall);
-      const fades = 1 - bend((i / size - 0.1) / (last ? 0.6 : 0.45));
+      const fades = 1 - bend((i / size - 0.1) / (last ? 0.65 : 0.45));
       const voice = last ? fades : Math.max(fades, 1 - bend((size - i) / fall));
-      out[start + i] = sound[start + i] * voice + (0.85 * spread[i] + 0.5 * mouth[i]) * loud * strength * breath;
+      out[start + i] = sound[start + i] * voice + (0.65 * spread[i] + 0.75 * mouth[i]) * loud * strength * breath;
     }
     // The model lets go of an l with a small voiced sound, which ļ does not have.
     if (last) {

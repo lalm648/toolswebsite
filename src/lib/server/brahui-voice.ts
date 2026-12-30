@@ -8,6 +8,7 @@
 import path from "node:path";
 import { Mp3Encoder } from "@breezystack/lamejs";
 import { InferenceSession, Tensor } from "onnxruntime-node";
+import { heldOnce } from "./brahui-double.ts";
 import { sideways } from "./brahui-side-l.ts";
 import { steady } from "./brahui-steady.ts";
 import letters from "../../../brahui-voice/letters.json" with { type: "json" };
@@ -16,7 +17,7 @@ const RATE = 16000;
 /** Samples in one beat of the model. */
 const BEAT = 256;
 /** How strong the breath of ļ is beside the voice. */
-const SIDE_BREATH = 0.26;
+const SIDE_BREATH = 0.38;
 const ids = letters as Record<string, number>;
 
 let sessions: Promise<[reads: InferenceSession, speaks: InferenceSession]> | undefined;
@@ -169,8 +170,8 @@ async function say(part: string): Promise<Float32Array> {
   // ļ is held, so that its breath is heard.
   const sides = letters.flatMap((letter, at) => (letter === "ḷ" ? [{ at, last: SPACE.includes(letters[at + 1]) }] : []));
   for (const { at, last } of sides) {
-    least[at * 2 + 1] = Math.max(least[at * 2 + 1], last ? 6 : 4);
-    least[at * 2 + 2] = Math.max(least[at * 2 + 2], last ? 6 : 4);
+    least[at * 2 + 1] = Math.max(least[at * 2 + 1], last ? 7 : 4);
+    least[at * 2 + 2] = Math.max(least[at * 2 + 2], last ? 7 : 4);
   }
   const { waveform, lengths: beats } = await speaks.run({
     ...line,
@@ -180,10 +181,13 @@ async function say(part: string): Promise<Float32Array> {
   }, ["waveform", "lengths"]);
   // A question keeps its climb at the end.
   const calm = steady(waveform.data as Float32Array, RATE, { keep: 0.65, settle: /\?$/.test(part) ? 0 : 1.5, move: 0 });
-  if (!sides.length) return finish(calm);
   let end = 0;
   const ends = Array.from(beats.data as Float32Array, (count) => (end += Number(count) * BEAT));
-  return finish(sideways(calm, RATE, sides.map(({ at, last }) => ({ from: ends[at * 2], to: ends[at * 2 + 2], quiet: !last ? undefined : /[a-zāīūḍḷṉṛṭ]/.test(letters.slice(at + 1).join("")) ? ends[at * 2 + 3] : Infinity })), SIDE_BREATH));
+  const doubles = said.flatMap((letter, at) => {
+    const size = /[ptkbdgjṭḍ]/.test(letter) && said[at + 1] === letter ? 2 : said.slice(at, at + 4).join("") === "chch" ? 4 : 0;
+    return size ? [{ from: ends[at * 2] - BEAT, to: ends[(at + size) * 2] + BEAT, last: SPACE.includes(said[at + size]) }] : [];
+  });
+  return finish(sideways(heldOnce(calm, RATE, doubles), RATE, sides.map(({ at, last }) => ({ from: ends[at * 2], to: ends[at * 2 + 2], quiet: !last ? undefined : /[a-zāīūḍḷṉṛṭ]/.test(letters.slice(at + 1).join("")) ? ends[at * 2 + 3] : Infinity })), SIDE_BREATH));
 }
 
 function finish(sound: Float32Array): Float32Array {
