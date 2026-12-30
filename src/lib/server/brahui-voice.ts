@@ -43,6 +43,8 @@ const voice = () => {
 const SPACE = " .?!,";
 const AWAY: Array<[letter: string, from: string, by: (said: string[], at: number) => number]> = [
   ["o", "ū", (said, at) => {
+    // "sob not sawb": further away and it opens.
+    if (said[at - 1] === "s") return 0.5;
     if (said[at - 1] === "m") return said[at + 1] === "n" ? 0.5 : 0.6;
     return /[dn]/.test(said[at - 1]) || /[dm]/.test(said[at + 1]) ? 1 : 0.75;
   }],
@@ -95,6 +97,8 @@ export function breaths(text: string, most = 140): string[] {
 
 /** The letters as the model reads them. */
 export const spelled = (part: string) => [...(/[?!]$/.test(part) ? ` ${part}` : ` ${part.replace(/[\s.,]+$/, "")} .`)
+  // ae after a pause has its hamza, or it starts with a "th": "aey not thay".
+  .replace(/^ ae(?=[ .?!,])/, " 'ae")
   // "de e": the second e starts afresh, or the two run together.
   .replace(/(?<=[aeiouāīū]) e(?=[ .?!,])/g, " 'e")];
 
@@ -107,7 +111,7 @@ export const spelled = (part: string) => [...(/[?!]$/.test(part) ? ` ${part}` : 
 const DOUBLE = /(?!gg)(?:(ch|sh|kh|gh|zh|[^\Waeiou])\1(?![a-zāīūḍḷṉṛṭ])|(ch|[ptkbdjṭḍ])\2)/gu;
 const STOP = /[ptkbdgjṭḍc]/;
 /** Beats for the place before a stop, where the mouth is closed: inside a word, after a long vowel, and at the end of a word. */
-const CLOSED = { inside: 8, afterLong: 10, end: 3 };
+const CLOSED = { inside: 8, afterLong: 10, end: 6 };
 /** Beats for any other double at the end of a word, and for the place after it. */
 const HELD = [5, 3];
 
@@ -154,6 +158,21 @@ export function lengths(said: string[], held: number[] = []): { stretch: Float32
     if (ends && /[aiu]/.test(said[at - 1])) stretch.fill(0.5, at * 2 - 1, at * 2 + 1);
   }
   return { stretch, least };
+}
+
+/*
+  The voice lets go of a last consonant with a small vowel of its own: "dassa" for đas, "baga" for bag
+  ("dass not dassa", the owner, 30 December 2026). It says it in the pause after the word, so the sound
+  stops where the letter does. A stop keeps the puff that opens it.
+*/
+export function cleanEnd(sound: Float32Array, said: string[], ends: number[]): Float32Array {
+  const last = said.findLastIndex((letter) => /[^ .,?!']/.test(letter));
+  if (last < 0 || /[aeiouāīū]/.test(said[last])) return sound;
+  const word = said.slice(0, last + 1).join("");
+  const puff = /[csz]h$|[kg]h$/.test(word) ? (word.endsWith("ch") ? 0.02 : 0) : /[ptkṭq]$/.test(word) ? 0.02 : /[bdgjḍ]$/.test(word) ? 0.008 : 0;
+  const stop = ends[last * 2 + 2] + puff * RATE;
+  const fade = (/[mnlrṛwy]$/.test(word) ? 0.03 : 0.012) * RATE;
+  return sound.map((value, at) => (at <= stop ? value : value * Math.max(0, 1 - (at - stop) / fade)));
 }
 
 async function say(part: string): Promise<Float32Array> {
@@ -215,7 +234,7 @@ async function say(part: string): Promise<Float32Array> {
   const calm = steady(waveform.data as Float32Array, RATE, { keep: 0.65, settle: /\?$/.test(part) ? 0 : 1.5, move: 0 });
   let end = 0;
   const ends = Array.from(beats.data as Float32Array, (count) => (end += Number(count) * BEAT));
-  return finish(sideways(calm, RATE, sides.map(({ at, last }) => ({ from: ends[at * 2], to: ends[at * 2 + 2], quiet: !last ? undefined : /[a-zāīūḍḷṉṛṭ]/.test(letters.slice(at + 1).join("")) ? ends[at * 2 + 3] : Infinity })), SIDE_BREATH));
+  return finish(sideways(letters[said.findLastIndex((letter) => /[^ .,?!']/.test(letter))] === "ḷ" ? calm : cleanEnd(calm, said, ends), RATE, sides.map(({ at, last }) => ({ from: ends[at * 2], to: ends[at * 2 + 2], quiet: !last ? undefined : /[a-zāīūḍḷṉṛṭ]/.test(letters.slice(at + 1).join("")) ? ends[at * 2 + 3] : Infinity })), SIDE_BREATH));
 }
 
 function finish(sound: Float32Array): Float32Array {
