@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-import { groupByLetter, parseBrahuiEntries } from "../src/lib/data/brahui-lexicon.ts";
+import { rowMarkup } from "../src/lib/tools/brahui-row.ts";
+import { parseBrahuiEntries } from "../src/lib/data/brahui-lexicon.ts";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -61,31 +62,6 @@ test("parseBrahuiEntries defaults a missing frequency to zero rather than NaN", 
   assert.equal(entries[0].frequency, 0);
 });
 
-test("groupByLetter buckets non-alphabetic headwords under #, sorted first", () => {
-  const groups = groupByLetter(parseBrahuiEntries(FIXTURE));
-
-  assert.equal(groups[0].letter, "#");
-  assert.deepEqual(
-    groups[0].entries.map((e) => e.latin),
-    ["-kon"],
-    "a headword starting with a hyphen is not a letter",
-  );
-  assert.deepEqual(
-    groups.map((g) => g.letter),
-    ["#", "A", "B", "P"],
-  );
-});
-
-test("groupByLetter preserves source order inside a group", () => {
-  const entries = parseBrahuiEntries(
-    `<article class="lexrow" id="w-b2" data-b="bz" data-e="second" data-p="n." data-c="noun"></article>
-     <article class="lexrow" id="w-b1" data-b="ba" data-e="first" data-p="n." data-c="noun"></article>`,
-  );
-  const group = groupByLetter(entries).find((g) => g.letter === "B");
-
-  assert.deepEqual(group.entries.map((e) => e.gloss), ["second", "first"]);
-});
-
 test("the real lexicon file parses to the full corpus", () => {
   const html = readFileSync(path.join(projectRoot, "public/brahui/index.html"), "utf8");
   const entries = parseBrahuiEntries(html);
@@ -103,7 +79,7 @@ test("the real lexicon file parses to the full corpus", () => {
 
 test("the number of words the pages give is the number there is", () => {
   const total = (3473 + bray.length).toLocaleString("en-US");
-  for (const file of ["src/app/tools/dictionary/brahui-dictionary/page.tsx", "src/components/tool/BrahuiDictionaryTool.tsx", "src/lib/data/tools.ts", "src/lib/data/tool-experience.ts", "public/brahui/manifest.webmanifest"]) assert.ok(source(file).includes(total), `${file}: ${total}`);
+  for (const file of ["src/app/tools/dictionary/brahui-dictionary/page.tsx", "src/lib/data/tools.ts", "src/lib/data/tool-experience.ts", "public/brahui/manifest.webmanifest"]) assert.ok(source(file).includes(total), `${file}: ${total}`);
   assert.ok(source("src/lib/seo/content.ts").includes(bray.length.toLocaleString("en-US")));
   assert.match(source("public/brahui/index.html"), new RegExp(`<title>Brahui Dictionary — ${3473 + bray.length} Brahui words`));
 });
@@ -123,111 +99,29 @@ function source(relativePath) {
   return readFileSync(path.join(projectRoot, relativePath), "utf8");
 }
 
-test("the word index spends one element per entry, not five", () => {
-  const component = source("src/components/tool/BrahuiWordIndex.tsx");
+test("the rows are sent once, as text, and ship no JavaScript of their own", () => {
+  const component = source("src/components/tool/BrahuiRows.tsx");
 
-  /*
-    Measured on this page, three shapes:
-      per-entry <dl>/<dt>/<dd>   18,530 elements   LCP 7,660 ms
-      per-entry bold headword     ~3,600 elements   LCP ~1,000 ms
-      plain text blocks              559 elements   LCP   792 ms
-
-    Five elements per entry cost roughly ten times the LCP to restyle a secondary
-    section that the interactive app above already presents better. One <b> around
-    the headword buys the scannability that matters; the rest of each line is a
-    text node, which is free.
-  */
-  assert.match(component, /<b /, "the headword gets exactly one element");
-  assert.match(component, /whitespace-pre-line/, "the rest of the line stays text");
-  assert.doesNotMatch(component, /<(dd|dt)\b/, "per-field elements measured 10x the LCP");
-  assert.match(component, /groups\.map/, "one section per letter group");
+  // Rows as elements are mirrored in the RSC payload, and 6,599 of them once made this a 3.4 MB page.
+  assert.match(component, /dangerouslySetInnerHTML/);
+  assert.doesNotMatch(component, /"use client"|useState|useEffect|onClick/);
+  assert.doesNotMatch(source("src/lib/tools/brahui-row.ts"), /class=/, "a row's look is in globals.css, not repeated in every row");
+  assert.match(source("src/app/globals.css"), /\.brahui-rows > li \{[^}]*content-visibility: auto/, "a row off the screen is not laid out");
 });
 
-test("the word index keeps the page short without hiding content from crawlers", () => {
-  const component = source("src/components/tool/BrahuiWordIndex.tsx");
+test("only the word and its script are declared Brahui, never the English meaning", () => {
+  const row = rowMarkup(["bádşá", "بَادشَا", "noun", "king", "بادشاہ", 9, "abc", "badsha-king"]);
 
-  /*
-    3,473 entries expanded would make the page an endless scroll. A closed
-    <details> is still in the DOM, so the words remain indexable while the reader
-    sees a compact letter index. Anything JavaScript-gated would not be.
-  */
-  assert.match(component, /<details/, "letter sections collapse");
-  assert.match(component, /<summary/, "and have a real disclosure control");
-  // `aria-hidden` on a decorative arrow is fine; the bare `hidden` attribute and
-  // display:none are not, because they remove content rather than collapse it.
-  assert.doesNotMatch(component, /(?<!aria-)\bhidden=/, "no bare hidden attribute");
-  assert.doesNotMatch(component, /display:\s*none/, "content must stay in the DOM");
+  assert.match(row, /<b lang="brh">bádşá<\/b>/);
+  assert.match(row, /<span lang="brh-Arab">بَادشَا<\/span>/);
+  assert.match(row, /<small lang="ur">بادشاہ<\/small>/);
+  assert.match(row, /<span>king<\/span>/);
+  assert.match(row, /dir="rtl"/, "the script reads from the right without upsetting the Latin beside it");
+  assert.match(row, /href="\/tools\/dictionary\/brahui-dictionary\/badsha-king"/);
 });
 
-test("the word index is a server component and ships no JavaScript", () => {
-  const component = source("src/components/tool/BrahuiWordIndex.tsx");
-
-  assert.doesNotMatch(component, /"use client"/);
-  assert.doesNotMatch(component, /useState|useEffect|onClick|onChange/);
-});
-
-test("the word index marks the Brahui script with language and direction", () => {
-  const component = source("src/components/tool/BrahuiWordIndex.tsx");
-
-  // Mixed Latin and Arabic on one line renders in the wrong visual order without
-  // an isolate. Unicode isolates cost zero DOM elements, unlike a wrapper span.
-  assert.match(component, /\\u2068|⁨/, "script forms need a first-strong isolate");
-  assert.match(component, /\\u2069|⁩/, "and a matching pop-directional-isolate");
-  assert.match(component, /lang="brh"/);
-});
-
-test("only the headword is declared Brahui, never the English gloss", () => {
-  const component = source("src/components/tool/BrahuiWordIndex.tsx");
-
-  /*
-    `lang="brh"` used to sit on the <p> wrapping every entry — and that paragraph
-    holds each entry's ENGLISH meaning. It declared 94% of this page's text to be
-    Brahui on a page whose job is to rank for English queries. The headword is the
-    only Brahui on the line, so the attribute belongs on its <b>.
-  */
-  assert.match(component, /<b lang="brh">/, "the headword carries the language");
-
-  const paragraph = component.match(/<p\b[\s\S]*?>/);
-  assert.ok(paragraph, "the entries still render into a paragraph");
-  assert.doesNotMatch(
-    paragraph[0],
-    /lang=/,
-    "the wrapper must not relabel the English glosses as Brahui",
-  );
-});
-
-test("the headword markup carries no per-entry class attribute", () => {
-  const component = source("src/components/tool/BrahuiWordIndex.tsx");
-
-  /*
-    `class="font-bold text-[var(--ink-900)]"` on each <b> is 40 bytes, and the RSC
-    flight payload mirrors the same markup, so 3,473 entries paid it twice — 278 KB
-    of an 803 KB page spent repeating one styling decision. The parent says it once
-    with a descendant selector instead.
-  */
-  const markup = component.match(/const headword = `[\s\S]*?`;/);
-  assert.ok(markup, "the headword is still built as a markup string");
-  assert.doesNotMatch(markup[0], /class=/, "styling belongs on the parent, not each entry");
-  assert.match(component, /\[&_b\]:font-bold/, "the parent styles its own <b> children");
-});
-
-test("the word list renders after the editorial content, not before it", () => {
-  const page = source("src/app/tools/dictionary/brahui-dictionary/page.tsx");
-  const shell = source("src/components/tool/ToolShell.tsx");
-
-  /*
-    In `afterWorkbench` the list sat between the H1 and every word of prose the
-    page has: 87 editorial words above 20,480 list words. `afterContent` renders
-    after the intro, use cases, how-to and FAQ. The words stay in this page's HTML
-    either way — only the order changes.
-  */
-  assert.match(page, /afterContent=\{[^}]*(\{[^}]*\}[^}]*)*<BrahuiWordIndex/);
-  assert.doesNotMatch(page, /afterWorkbench=/, "the list must not precede the prose");
-
-  assert.match(shell, /afterContent\?: ReactNode/, "the slot must be optional");
-  const contentSlot = shell.indexOf("{afterContent}");
-  const editorial = shell.indexOf("<ContentSection");
-  assert.ok(editorial !== -1 && contentSlot > editorial, "the slot follows the editorial section");
+test("a row cannot break out of its markup", () => {
+  assert.doesNotMatch(rowMarkup(["<b>", "\"", "", "a<script>", "", 0, "", "#w-x"]), /<script|lang="brh"><b>/);
 });
 
 test("ToolShell exposes a slot after the workbench without breaking callers", () => {
@@ -237,13 +131,15 @@ test("ToolShell exposes a slot after the workbench without breaking callers", ()
   assert.match(shell, /\{afterWorkbench\}/);
 });
 
-test("the Brahui route renders the word list into its own HTML", () => {
+test("every word is in the HTML of its letter, and the dictionary page stays light", () => {
   const page = source("src/app/tools/dictionary/brahui-dictionary/page.tsx");
+  const letter = source("src/app/tools/dictionary/brahui-dictionary/letter/[letter]/page.tsx");
 
-  assert.match(page, /from "@\/components\/tool\/BrahuiWordIndex"/);
-  assert.match(page, /parseBrahuiEntries/);
-  assert.match(page, /groupByLetter/);
-  assert.match(page, /readFileSync/, "the lexicon is read at build time");
-  // A client component here would ship 900 KB of words as JavaScript.
-  assert.doesNotMatch(page, /"use client"/);
+  assert.match(letter, /byLetter\(readDictionaryRows\(\)\)/);
+  assert.match(letter, /<BrahuiRows rows=\{rows\}/);
+  assert.match(letter, /generateStaticParams/, "the words are read at build time");
+  assert.match(page, /slice\(0, 40\)/, "the dictionary page shows the common words only");
+  assert.doesNotMatch(page, /<iframe|<BrahuiRows rows=\{rows\}/);
+  for (const file of [page, letter]) assert.doesNotMatch(file, /"use client"/);
+  assert.match(source("src/app/sitemap.ts"), /letter\//);
 });

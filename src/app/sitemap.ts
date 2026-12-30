@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { categories, tools } from "@/lib/data/tools";
 import { brahuiPages } from "@/lib/data/brahui-topics";
-import { readWordPages } from "@/lib/data/brahui-source";
+import { byLetter } from "@/lib/data/brahui-browse";
+import { readDictionaryRows, readWordPages } from "@/lib/data/brahui-source";
 import { siteUrl } from "@/lib/seo/metadata";
 
 const staticRoutes = [
@@ -40,6 +41,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...(lastModified ? { lastModified } : {}),
       changeFrequency: "monthly" as const,
       priority: 0.8,
+    })),
+    ...byLetter(readDictionaryRows()).map(({ letter }) => ({
+      url: `${siteUrl}/tools/dictionary/brahui-dictionary/letter/${letter}`,
+      ...(lastModified ? { lastModified } : {}),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
     })),
     ...readWordPages().map((page) => ({
       url: `${siteUrl}/tools/dictionary/brahui-dictionary/${page.slug}`,

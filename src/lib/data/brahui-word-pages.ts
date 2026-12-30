@@ -22,7 +22,7 @@ export type WordPage = {
   related: Array<{ slug: string; latin: string; sense: string }>;
 };
 
-const KINDS: Record<string, string> = {
+export const KINDS: Record<string, string> = {
   "n.": "noun", "a.": "adjective", "adv.": "adverb", "vt.": "verb", "vi.": "verb", "conj.": "conjunction",
   "pron.": "pronoun", "num.": "number", "postp.": "postposition", "onom.": "sound word", "intj.": "interjection",
 };

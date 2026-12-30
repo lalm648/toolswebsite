@@ -16,7 +16,7 @@ const VOICE_LETTERS: Record<string, string> = {
 const SAID_AS: Array<[word: string, said: string, endings: boolean]> = [
   ["savabbán", "savabán", true], ["gʰanŧ", "gʰánŧ", false], ["jʰaŧ", "jʰaŧŧ", false],
   ["bʰolú", "bʰollú", true], ["pʰur", "pʰurr", false], ["kʰoŧav", "kʰoŧáv", true], ["cuńk", "cunakk", false], ["kʰuriyá", "kʰurriyá", true], ["laŧ", "laŧŧ", false], ["đas", "đass", false], ["kar", "karr", false], ["macci", "maccí", false],
-  ["urá", "orá", true], ["eŕe", "eŕhe", false], ["hure", "hurey", false], ["haerán", "hayrán", true], ["áhválakárí", "áhvál kárí", true], ["áhvála kárí", "áhvál kárí", true],
+  ["urá", "orá", true], ["eŕe", "eŕhe", false], ["hure", "hurey", false], ["haerán", "hayrán", true], ["áhválakárí", "áhvál kárí", true], ["agŕí", "ágŕí", false], ["bagjat", "baggjat", false], ["áhvála kárí", "áhvál kárí", true],
 ];
 const saidByOwner = (text: string) =>
   SAID_AS.reduce((now, [word, said, endings]) => now.replace(new RegExp(`(?<!\\S)${word}${endings ? "" : "(?![^\\s.,?!])"}`, "g"), said), text);
@@ -35,7 +35,7 @@ export function voiceLetters(text: string): string {
 export const CLIP_REV = "20261230-clear";
 export const clipAddress = (key: string) => `/brahui/audio/${key}.m4a?v=${CLIP_REV}`;
 /** Where a sentence with no sound file is spoken. */
-export const voiceAddress = (text: string) => `/api/brahui-voice?v=10&text=${encodeURIComponent(asSaid(text.normalize("NFC").toLowerCase()) + (/\?\s*$/.test(text) ? "?" : ""))}`;
+export const voiceAddress = (text: string) => `/api/brahui-voice?v=11&text=${encodeURIComponent(asSaid(text.normalize("NFC").toLowerCase()) + (/\?\s*$/.test(text) ? "?" : ""))}`;
 
 const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, "").replace(/[^\p{L}]/gu, "");
 /**

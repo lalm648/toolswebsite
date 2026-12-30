@@ -6,6 +6,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import Container from "@/components/Container";
+import BrahuiBar from "@/components/tool/BrahuiBar";
 import { brahuiPages } from "@/lib/data/brahui-topics";
 import { siteUrl } from "@/lib/seo/metadata";
 
@@ -32,16 +33,18 @@ type BrahuiPageProps = {
   description: string;
   /* The language the page is written in. */
   language?: "en" | "ur";
-  faqTitle: string;
-  faq: Array<{ question: string; answer: string }>;
+  faqTitle?: string;
+  faq?: Array<{ question: string; answer: string }>;
+  /* The page this one belongs to, between the tools and itself. */
+  under?: [name: string, path: string];
   /* What the page is about, beside the page itself: the app, or the list. */
   about?: Record<string, unknown>;
   children: ReactNode;
 };
 
-export default function BrahuiPage({ path, name, description, language = "en", faqTitle, faq, about, children }: BrahuiPageProps) {
+export default function BrahuiPage({ path, name, description, language = "en", faqTitle, faq = [], under, about, children }: BrahuiPageProps) {
   const url = `${siteUrl}${path}`;
-  const crumbs = [["Home", siteUrl], ["Dictionary & Language Tools", `${siteUrl}${DICTIONARY}`], [name, url]];
+  const crumbs = [["Home", siteUrl], ["Dictionary & Language Tools", `${siteUrl}${DICTIONARY}`], ...(under ? [[under[0], `${siteUrl}${under[1]}`]] : []), [name, url]];
   const jsonLd = [
     {
       "@context": "https://schema.org", "@type": "WebPage", "@id": `${url}#webpage`, url, name, description, inLanguage: language,
@@ -55,19 +58,20 @@ export default function BrahuiPage({ path, name, description, language = "en", f
       "@context": "https://schema.org", "@type": "BreadcrumbList", "@id": `${url}#breadcrumb`,
       itemListElement: crumbs.map(([label, item], at) => ({ "@type": "ListItem", position: at + 1, name: label, item })),
     },
-    {
+    ...(faq.length ? [{
       "@context": "https://schema.org", "@type": "FAQPage", "@id": `${url}#faq`, inLanguage: language,
       mainEntity: faq.map((item) => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })),
-    },
+    }] : []),
   ];
 
   return (
-    <section className="py-3 sm:py-4">
-      <Container className="space-y-6">
+    <section className="pb-6 pt-1">
+      <Container className="space-y-5">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+        <BrahuiBar current={path} />
         {children}
 
-        <section aria-labelledby="questions" lang={language} dir={language === "ur" ? "rtl" : undefined} className={brahuiCard}>
+        {faq.length ? <section aria-labelledby="questions" lang={language} dir={language === "ur" ? "rtl" : undefined} className={brahuiCard}>
           <h2 id="questions" className={brahuiHeading}>{faqTitle}</h2>
           <div className="mt-3 divide-y divide-[var(--outline-soft)]">
             {faq.map((item) => (
@@ -80,13 +84,14 @@ export default function BrahuiPage({ path, name, description, language = "en", f
               </details>
             ))}
           </div>
-        </section>
+        </section> : null}
 
         <BrahuiPageLinks current={path} />
 
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-[var(--muted-foreground)]">
           <Link href="/" className="hover:text-[var(--accent-700)]">Home</Link><span aria-hidden="true">›</span>
           <Link href={DICTIONARY} className="hover:text-[var(--accent-700)]">Dictionary &amp; Language Tools</Link><span aria-hidden="true">›</span>
+          {under ? <><Link href={under[1]} className="hover:text-[var(--accent-700)]">{under[0]}</Link><span aria-hidden="true">›</span></> : null}
           <span className="font-medium text-[var(--ink-900)]">{name}</span>
         </nav>
       </Container>

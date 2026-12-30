@@ -498,8 +498,8 @@ const experienceBySlug: Record<string, ExperienceSeed> = {
   "brahui-dictionary": {
     intent: "Read, hear, and learn Brahui vocabulary from cited published sources",
     input: "Search in English, Brahui, or Urdu script",
-    controls: "Browse A–Z, filter by word class, or open a study deck",
-    preview: "Read senses, part of speech, and glossed example sentences",
+    controls: "Browse A to Z, or open the learning app",
+    preview: "Read meanings, part of speech and example sentences",
     output: "Hear the word spoken and track what you have learned",
     capabilities: [
       "6,599 entries",

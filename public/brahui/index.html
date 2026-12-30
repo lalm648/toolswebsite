@@ -167,6 +167,10 @@
     border-bottom:1px solid var(--line);
     padding:calc(8px + env(safe-area-inset-top)) 14px 8px;
   }
+  .tosite{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-size:14px;font-weight:600;color:var(--teal);text-decoration:none}
+  .tosite:hover{text-decoration:underline;text-underline-offset:3px}
+  @media (max-width:420px){ .tosite:first-of-type{display:none} }
+  .lexrow{content-visibility:auto;contain-intrinsic-size:auto 58px}
   .appbar-in{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:10px}
   .brand{display:flex;align-items:center;gap:10px;min-width:0}
   /* Same font stack as .ur. The mark asked for Nastaliq and then fell back to
@@ -544,6 +548,8 @@
       </div>
     </div>
     <div class="spacer"></div>
+    <a class="tosite" href="/tools/dictionary/brahui-dictionary">Quick search</a>
+    <a class="tosite" href="/tools/dictionary/brahui-translator">Translator</a>
     <button class="icon" id="themebtn" title="Theme" aria-label="Toggle theme">◐</button>
     <button class="icon" id="setbtn" title="Voice settings" aria-label="Voice settings">⚙</button>
   </div>
@@ -8533,7 +8539,7 @@ function playLive(latin,onFail,reps){
   clip=a; a.play().catch(()=>{});
   const wait=setTimeout(()=>{ if(mine===clipToken) toast('Making the sound…'); },700);
   const text=saidAs(latin.normalize('NFC').toLowerCase())+(/\?\s*$/.test(latin)?'?':'');
-  fetch('/api/brahui-voice?v=10&text='+encodeURIComponent(text)).then(r=>{ if(!r.ok) throw new Error(r.status); return r.blob(); }).then(sound=>{
+  fetch('/api/brahui-voice?v=11&text='+encodeURIComponent(text)).then(r=>{ if(!r.ok) throw new Error(r.status); return r.blob(); }).then(sound=>{
     clearTimeout(wait);
     if(mine!==clipToken) return;
     const url=URL.createObjectURL(sound), rate=document.getElementById('rate');
@@ -9465,6 +9471,8 @@ document.getElementById('lexrows').addEventListener('click',e=>{
 });
 /* deep links: brahui-dictionary.html#w-xolum opens that word */
 function openFromHash(){
+  // The site's menu opens a part of the app: #learn, #phr, #snd, #tools.
+  if(/^#(learn|phr|snd|tools)$/.test(location.hash)) return showTab(location.hash.slice(1));
   const m=(location.hash||'').match(/^#w-(.+)$/);
   if(!m) return;
   const w=findWord('I'+decodeURIComponent(m[1]));

@@ -2,9 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/Container";
+import BrahuiBar from "@/components/tool/BrahuiBar";
+import BrahuiLookup from "@/components/tool/BrahuiLookup";
+import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
 import BrahuiSound from "@/components/tool/BrahuiSound";
 import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
-import { readWordPages } from "@/lib/data/brahui-source";
+import { letterOf, rowAddress } from "@/lib/data/brahui-browse";
+import { readDictionaryRows, readWordPages } from "@/lib/data/brahui-source";
+import { sharedLink } from "@/lib/tools/brahui-kept";
 import type { WordPage, Written } from "@/lib/data/brahui-word-pages";
 import { buildMetadata, siteUrl } from "@/lib/seo/metadata";
 
@@ -57,7 +62,12 @@ export default async function BrahuiWordPage({ params }: Props) {
   if (!page) notFound();
 
   const url = `${siteUrl}${HOME}/${page.slug}`;
-  const crumbs = [["Home", siteUrl], ["Dictionary", `${siteUrl}/tools/dictionary`], ["Brahui Dictionary", `${siteUrl}${HOME}`], [page.latin, url]];
+  const letter = letterOf(page.latin);
+  const crumbs = [["Home", siteUrl], ["Dictionary", `${siteUrl}/tools/dictionary`], ["Brahui Dictionary", `${siteUrl}${HOME}`], [`Words with ${letter.toUpperCase()}`, `${siteUrl}${HOME}/letter/${letter}`], [page.latin, url]];
+  // What stands next to it in the dictionary, as on a printed page.
+  const all = readDictionaryRows();
+  const at = all.findIndex((row) => row[7] === page.slug);
+  const near = all.slice(Math.max(0, at - 5), at + 6);
   const jsonLd = [
     {
       "@context": "https://schema.org", "@type": "DefinedTerm", "@id": `${url}#term`, url, name: page.latin,
@@ -72,17 +82,19 @@ export default async function BrahuiWordPage({ params }: Props) {
   const columns = ([["past", "Past"], ["present", "In general, and “will”"], ["now", "Happening now"]] as const).filter(([key]) => page.forms.some((row) => row[key]));
 
   return (
-    <section className="py-3 sm:py-5">
-      <Container><div className="mx-auto max-w-4xl space-y-4">
+    <section className="pb-6 pt-1">
+      <Container className="space-y-4">
+        <BrahuiBar current={`${HOME}/${page.slug}`} />
+        <BrahuiLookup />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-[var(--muted-foreground)]">
-          <Link href="/" className="hover:text-[var(--accent-700)]">Home</Link><span aria-hidden="true">›</span>
-          <Link href="/tools/dictionary" className="hover:text-[var(--accent-700)]">Dictionary</Link><span aria-hidden="true">›</span>
           <Link href={HOME} className="hover:text-[var(--accent-700)]">Brahui Dictionary</Link><span aria-hidden="true">›</span>
+          <Link prefetch={false} href={`${HOME}/letter/${letter}`} className="hover:text-[var(--accent-700)]">{letter.toUpperCase()}</Link><span aria-hidden="true">›</span>
           <span className="font-medium text-[var(--ink-900)]">{page.latin}</span>
         </nav>
 
-        <article className="space-y-4">
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <article className="min-w-0 space-y-4">
           <header className={card}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink-900)] sm:text-4xl">
@@ -183,7 +195,30 @@ export default async function BrahuiWordPage({ params }: Props) {
             <a href="https://creativecommons.org/licenses/by/4.0/" className="underline underline-offset-2">CC BY 4.0</a>. The page numbers are from that book. The spelling marks that split words have been taken out, and the Urdu-style script and Urdu meanings were added by Webutilia.
           </footer>
         </article>
-      </div></Container>
+
+        <aside className="space-y-4 lg:sticky lg:top-20">
+          <nav aria-labelledby="near" className={card}>
+            <h2 id="near" className="text-lg font-bold text-[var(--ink-900)]">Next to it in the dictionary</h2>
+            <ul className="mt-2">
+              {near.map((row) => (
+                <li key={row[7]}>
+                  <Link prefetch={false} href={rowAddress(row)} aria-current={row[7] === page.slug ? "page" : undefined} className="flex min-h-11 items-baseline gap-2 rounded-[var(--radius-sm)] px-2 py-2 text-base hover:bg-[var(--accent-50)] aria-[current=page]:bg-[var(--accent-50)]">
+                    <b lang="brh" className="shrink-0 text-[var(--ink-900)]">{row[0]}</b>
+                    <span className="min-w-0 truncate text-[var(--muted-foreground)]">{row[3]}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link prefetch={false} href={`${HOME}/letter/${letter}`} className={`${link} mt-2 inline-flex min-h-11 items-center px-2 text-base`}>All words with {letter.toUpperCase()}</Link>
+          </nav>
+          <a href={sharedLink("/tools/dictionary/brahui-translator", { from: "en", text: page.senses[0] })} className={`${card} block transition-colors hover:border-[var(--accent-500)]`}>
+            <b className="text-lg text-[var(--ink-900)]">Use it in a sentence</b>
+            <span className="mt-1 block text-base leading-7 text-[var(--muted-foreground)]">Open “{page.senses[0]}” in the translator and add to it.</span>
+          </a>
+        </aside>
+        </div>
+        <BrahuiRowSounds />
+      </Container>
     </section>
   );
 }

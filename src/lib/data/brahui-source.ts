@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { buildTranslatorData, type LexiconDetail } from "@/lib/data/brahui-translator-data";
 import { parseUrduMeanings, readCheckedUrdu } from "@/lib/data/brahui-urdu";
+import { dictionaryRows, type DictionaryRow } from "@/lib/data/brahui-browse";
 import { buildWordPages, type WordPage } from "@/lib/data/brahui-word-pages";
 
 /* Runs during the static build only. The sidecar's name carries a content hash. */
@@ -28,3 +29,6 @@ export function readWordPages(): WordPage[] {
   const { html, detail, decisions } = readFiles();
   return (pages = buildWordPages(buildTranslatorData(html, detail, parseUrduMeanings(), readCheckedUrdu(decisions)), detail, decisions, html));
 }
+
+let rows: DictionaryRow[] | undefined;
+export const readDictionaryRows = () => (rows ??= dictionaryRows(readTranslatorData(), readWordPages()));

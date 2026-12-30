@@ -57,31 +57,3 @@ export function parseBrahuiEntries(html: string): BrahuiEntry[] {
 
   return entries;
 }
-
-export type BrahuiLetterGroup = {
-  letter: string;
-  entries: BrahuiEntry[];
-};
-
-export function groupByLetter(entries: BrahuiEntry[]): BrahuiLetterGroup[] {
-  const groups = new Map<string, BrahuiEntry[]>();
-
-  for (const entry of entries) {
-    // Brahui headwords carry Latin diacritics (á, í, ú, …). Strip them via NFD
-    // decomposition before grouping so "ábád" buckets under "A", not under "#".
-    const base = entry.latin.normalize("NFD").replace(/[̀-ͯ]/g, "");
-    const first = base.charAt(0).toUpperCase();
-    const letter = /[A-Z]/.test(first) ? first : "#";
-    const bucket = groups.get(letter);
-    if (bucket) bucket.push(entry);
-    else groups.set(letter, [entry]);
-  }
-
-  return [...groups.entries()]
-    .map(([letter, grouped]) => ({ letter, entries: grouped }))
-    .sort((a, b) => {
-      if (a.letter === "#") return -1;
-      if (b.letter === "#") return 1;
-      return a.letter.localeCompare(b.letter);
-    });
-}
