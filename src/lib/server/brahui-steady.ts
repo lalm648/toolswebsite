@@ -7,7 +7,11 @@
 */
 const STEP = 0.005;
 const LOW = 130;
+/** A tired voice drops to half its pitch, so beats are looked for down to here. */
+const DEEP = 78;
 const HIGH = 420;
+/** How much more a beat is like the one after the next than like the next, where the voice is tired. */
+const TIRED = 0.04;
 
 export type Melody = { /** How much of the rise and fall is kept, 0 to 1. */ keep: number; /** Semitones the end settles by. */ settle: number; /** Semitones the whole voice moves. */ move: number };
 
@@ -27,12 +31,15 @@ function softened(sound: Float32Array, reach: number): Float32Array {
   return out;
 }
 
+/** What a turn of so many octaves costs. A fall to half and back is no melody but a tired voice. */
+const turn = (octaves: number) => Math.min(2 * octaves, 0.3 + 2 * Math.abs(octaves - 1));
+
 /** The pitch every 5 ms, 0 where there is none: the best path through each moment's likely pitches. */
 export function pitchOf(sound: Float32Array, rate: number): Float32Array {
   const soft = softened(sound, Math.round(rate / 4000));
   const hop = Math.round(rate * STEP);
   const half = Math.round(rate * 0.016);
-  const [short, long] = [Math.floor(rate / HIGH), Math.ceil(rate / LOW)];
+  const [short, long] = [Math.floor(rate / HIGH), Math.ceil(rate / DEEP)];
   const count = Math.floor(sound.length / hop);
   const loudest = soft.reduce((most, value) => Math.max(most, Math.abs(value)), 0);
   const moments: Array<Array<{ pitch: number; cost: number; back: number }>> = [];
@@ -51,11 +58,11 @@ export function pitchOf(sound: Float32Array, rate: number): Float32Array {
           match[lag] = both / Math.sqrt(energy * other + 1e-12);
         }
         for (let lag = short; lag <= long; lag++) {
-          if (match[lag] < 0.5 || match[lag] < match[lag - 1] || match[lag] < match[lag + 1]) continue;
+          if (match[lag] < (lag > rate / LOW ? 0.7 : 0.5) || match[lag] < match[lag - 1] || match[lag] < match[lag + 1]) continue;
           const bend = match[lag - 1] - 2 * match[lag] + match[lag + 1];
           const exact = lag + (bend ? (0.5 * (match[lag - 1] - match[lag + 1])) / bend : 0);
           // A shorter beat wins a tie: twice the beat fits just as well.
-          options.push({ pitch: rate / exact, cost: 1 - match[lag] + 0.12 * Math.log2(lag / short), back: 0 });
+          options.push({ pitch: rate / exact, cost: 1 - match[lag] + 0.12 * Math.log2(Math.min(lag, rate / LOW) / short) + (lag > rate / LOW ? 0.03 : 0), back: 0 });
         }
       }
     }
@@ -63,7 +70,7 @@ export function pitchOf(sound: Float32Array, rate: number): Float32Array {
       for (const option of options) {
         let best = Infinity;
         moments[m - 1].forEach((before, index) => {
-          const jump = !option.pitch !== !before.pitch ? 0.25 : option.pitch ? 2 * Math.abs(Math.log2(option.pitch / before.pitch)) : 0;
+          const jump = !option.pitch !== !before.pitch ? 0.25 : option.pitch ? turn(Math.abs(Math.log2(option.pitch / before.pitch))) : 0;
           if (before.cost + jump < best) { best = before.cost + jump; option.back = index; }
         });
         option.cost += best;
@@ -74,7 +81,8 @@ export function pitchOf(sound: Float32Array, rate: number): Float32Array {
   const pitch = new Float32Array(count);
   let at = moments.length ? moments[count - 1].reduce((least, option, index, all) => (option.cost < all[least].cost ? index : least), 0) : 0;
   for (let m = count - 1; m >= 0; m--) { pitch[m] = moments[m][at].pitch; at = moments[m][at].back; }
-  return pitch;
+  // Half the pitch is a tired voice: it is taken as whole, and evenBeats() mends it.
+  return pitch.map((value) => (value && value < LOW ? value * 2 : value));
 }
 
 /** The sound between two samples: a windowed sinc over eight of them. */
@@ -88,6 +96,37 @@ function between(sound: Float32Array, at: number): number {
     sum += (sound[whole + k] ?? 0) * (Math.sin(x) / x) * (0.5 + 0.5 * Math.cos(x / 4.5));
   }
   return sum;
+}
+
+/**
+ * At the end of a phrase the voice often tires: every second beat goes weak, so it drops to half its
+ * pitch and rattles. There each weak beat is said as the strong one beside it. Returns, for every beat, the one to say.
+ */
+export function evenBeats(sound: Float32Array, beats: number[]): number[] {
+  const said = beats.map((_, at) => at);
+  const like = (one: number, two: number) => {
+    const reach = Math.round((beats[one + 1] - beats[one]) / 2);
+    const [a, b] = [Math.round(beats[one]), Math.round(beats[two])];
+    let [both, mine, other] = [0, 1e-9, 1e-9];
+    for (let i = -reach; i <= reach; i++) { const [x, y] = [sound[a + i] ?? 0, sound[b + i] ?? 0]; both += x * y; mine += x * x; other += y * y; }
+    // Alike in shape and in loudness.
+    return (2 * both) / (mine + other);
+  };
+  const tired = beats.map((_, at) => (at + 2 < beats.length ? like(at, at + 2) - like(at, at + 1) : 0));
+  const even = tired.map((_, at) => { const near = tired.slice(Math.max(0, at - 2), at + 3); return near.reduce((sum, value) => sum + value, 0) / near.length; });
+  const strength = (at: number) => { let sum = 0; const from = Math.round(beats[at]); for (let i = -30; i <= 30; i++) sum += (sound[from + i] ?? 0) ** 2; return sum; };
+  for (let at = 0; at < beats.length; at++) {
+    if (even[at] < TIRED) continue;
+    const from = at;
+    while (at + 1 < beats.length && even[at + 1] >= TIRED) at++;
+    const to = Math.min(beats.length - 1, at + 2);
+    if (to - from < 4) continue;
+    const sums = [0, 0];
+    for (let i = from; i <= to; i++) sums[(i - from) % 2] += strength(i);
+    const strong = sums[1] > sums[0] ? 1 : 0;
+    for (let i = from; i <= to; i++) if ((i - from) % 2 !== strong) said[i] = i > from ? i - 1 : i + 1;
+  }
+  return said;
 }
 
 export function steady(sound: Float32Array, rate: number, { keep, settle, move }: Melody): Float32Array {
@@ -167,11 +206,12 @@ export function steady(sound: Float32Array, rate: number, { keep, settle, move }
     const base = beats.length;
     beats.push(...mine);
     mine.forEach((_, at) => voiced.add(base + at));
+    const say = evenBeats(sound, mine);
     let near = 0;
     let put = mine[0];
     while (put <= mine[mine.length - 1]) {
       while (near + 1 < mine.length && Math.abs(mine[near + 1] - put) <= Math.abs(mine[near] - put)) near++;
-      laid.push([put, base + near]);
+      laid.push([put, base + say[near]]);
       put += rate / melody[Math.min(to, Math.max(from, Math.round(put / hop)))];
     }
     last = mine[mine.length - 1] + hop;

@@ -8616,7 +8616,7 @@ const AUDIOSET=new Set(AUDIOKEYS);
 const AUDIOCOLLISIONSET=new Set(AUDIOCOLLISIONKEYS);
 /* Bump after replacing prepared recordings so browsers cannot reuse an older
    pronunciation stored under the same stable word key. */
-const AUDIOREV='20261231-waao';
+const AUDIOREV='20261231-clear';
 /* Must stay identical to fnv1a() in build-audio.js. */
 function audioKey(s){
   let h=0x811c9dc5;
@@ -8655,7 +8655,7 @@ function playLive(latin,onFail,reps){
   clip=a; a.play().catch(()=>{});
   const wait=setTimeout(()=>{ if(mine===clipToken) toast('Making the sound…'); },700);
   const text=saidAs(latin.normalize('NFC').toLowerCase())+(/\?\s*$/.test(latin)?'?':'');
-  fetch('/api/brahui-voice?v=12&text='+encodeURIComponent(text)).then(r=>{ if(!r.ok) throw new Error(r.status); return r.blob(); }).then(sound=>{
+  fetch('/api/brahui-voice?v=13&text='+encodeURIComponent(text)).then(r=>{ if(!r.ok) throw new Error(r.status); return r.blob(); }).then(sound=>{
     clearTimeout(wait);
     if(mine!==clipToken) return;
     const url=URL.createObjectURL(sound), rate=document.getElementById('rate');
