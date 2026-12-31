@@ -534,33 +534,158 @@
     .slist{grid-template-columns:1fr}
     .stat{gap:8px;margin-bottom:8px}
   }
+  /* ---------- the site's dictionary, in the app (31 December 2026) ----------
+     Same menu, same rows, same sizes as /tools/dictionary/brahui-dictionary. */
+  body{font-size:16px}
+  main,.appbar-in{max-width:1080px}
+  main{padding:18px 16px 36px}
+  .appbar{padding-left:16px;padding-right:16px;padding-bottom:0}
+  .brand{text-decoration:none;color:inherit}
+  .brand b{font-size:18px;font-weight:700;letter-spacing:-.02em}
+  .appbar-in{flex-wrap:wrap;gap:0 10px}
+  .appbar .icon{border-radius:999px;margin-bottom:8px;font-size:20px}
+  .appbar .brand{margin-bottom:8px}
+  .sites{order:9;flex:1 0 100%;display:none;margin:0 -8px;overflow-x:auto;scrollbar-width:none}
+  .sites a,.tosite{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;font-size:16px;font-weight:600;
+    color:var(--ink-3);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+  .sites a:hover{color:var(--ink);border-color:var(--line-2)}
+  .sites a[aria-current]{color:var(--accent-strong);border-color:var(--accent-strong)}
+  .sites a:last-child{margin-left:auto}
+  .tosite{color:var(--accent-strong);padding:0 6px;margin-bottom:8px}
+  .nav button{font-size:12px;letter-spacing:0;color:var(--ink-3)}
+  .nav button.on{color:var(--accent-strong)}
+  .nav button svg{width:22px;height:22px}
+  @media(min-width:760px){
+    .sites{display:flex}
+    .tosite{display:none}
+    .nav{max-width:1080px;margin:14px auto 0;padding:0 16px;gap:8px;border-bottom:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;position:static}
+    .nav button{font-size:15px;padding:0 18px;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--surface);margin:0}
+    .nav button.on{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--surface)}
+    .nav button.on:hover{background:var(--accent-strong);color:var(--surface)}
+  }
+  h2,.secthead h2{font-size:20px;font-weight:600;letter-spacing:-.015em;margin:0;color:var(--ink)}
+  .secthead{margin:28px 0 12px}
+  .secthead .note{margin-top:4px}
+  .note,.panel .hint{font-size:15px;line-height:1.6;color:var(--ink-3)}
+  .panel{padding:20px;border-radius:18px;margin-bottom:16px}
+  .panel h3{font-size:18px;font-weight:600}
+  label{font-size:15px;letter-spacing:0;text-transform:none;color:var(--ink-2)}
+  input,textarea,select{font-size:16px}
+  .btn{font-size:15px;border-radius:999px;padding:10px 20px}
+  .searchwrap{margin-bottom:12px}
+  .searchwrap input{height:56px;font-size:19px;border-width:2px;border-color:var(--line-2);border-radius:18px;padding-left:50px}
+  .searchwrap svg{left:16px;width:23px;height:23px}
+  .chip{font-size:15px;color:var(--ink)}
+  .letters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .letters button{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:600 17px/1 inherit;font-family:inherit;cursor:pointer}
+  .letters button:hover{border-color:var(--accent)}
+  .letters button.on{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--surface)}
+  @media(max-width:759px){.letters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:0 16px}.letters button{flex:0 0 44px}.chips{margin:0 -16px;padding:1px 16px 8px}}
+  body.searching .letters{display:none}
+
+  .lexhead{font-size:20px;letter-spacing:-.015em;text-transform:none;color:var(--ink);font-weight:600;margin:16px 0 10px}
+  .lexlist,#dgrid{display:block;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:4px 16px;box-shadow:var(--shadow)}
+  #dgrid:empty{display:none}
+  .lexrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content);gap:0 8px;align-items:center;min-height:68px;padding:8px 0;border-bottom:1px solid var(--line);contain-intrinsic-size:auto 68px}
+  .lexrow:last-child{border-bottom:0}
+  .lexrow:hover{background:none}
+  .lexrow>.lex-ur{grid-column:2;grid-row:1/3;font-size:20px;line-height:1.8;max-width:16rem}
+  .lexrow>b{grid-column:1;grid-row:1;font-size:18px;font-weight:700}
+  .lexrow>i{display:none}
+  .lexrow>.lex-en{grid-column:1;grid-row:2;font-size:16px;color:var(--ink)}
+  /* A row the reader sees is made whole by fillRow(): play, word, kind, meaning, script and Urdu. */
+  .js .lexlist>.lexrow{display:none}
+  .js .lexlist>.lexrow.on{display:grid}
+  .js .lexrow.on,.lexrow.made{grid-template-columns:44px minmax(0,1fr) minmax(0,max-content)}
+  .rsay{width:44px;height:44px;border:0;border-radius:999px;background:none;color:var(--accent-strong);cursor:pointer;display:grid;place-items:center;padding:0}
+  .rsay:hover{background:var(--accent-soft)}
+  .rsay svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .rword{min-width:0;text-align:left;border:0;background:none;padding:4px 0;font:inherit;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+  .rword b{font-size:18px;font-weight:700;color:var(--accent-strong)}
+  .rword:hover b{text-decoration:underline;text-underline-offset:3px}
+  .rword small{font-size:14px;color:var(--ink-3)}
+  .rword span{display:block;line-height:1.5}
+  .rscript{text-align:right;max-width:9rem}
+  .rscript .ur{display:block;font-size:20px;line-height:1.8}
+  .rscript small{display:block;font-size:14px;line-height:1.9;color:var(--ink-3)}
+  @media(min-width:640px){.rscript{max-width:16rem}}
+  .stat{font-size:15px;margin-bottom:8px}
+
+  .lgrid,.pracrow{gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+  #l-topics{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .lcard,.praccard{border-radius:18px;padding:16px;box-shadow:none}
+  .lcard:hover,.praccard:hover{transform:none;box-shadow:none}
+  .lcard,.praccard{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+  .lcard .prog{margin-top:auto}
+  .lcard .lt{font-size:17px;font-weight:600}
+  .lcard .lt .lc{font-size:14px;font-variant-numeric:tabular-nums}
+  .lcard .ls{font-size:15px;margin:4px 0 12px}
+  #l-topics .ls:empty{margin:0 0 10px}
+  .prog{background:var(--bg-2)}
+  .prog>i{background:var(--accent)}
+  .praccard b{font-size:17px;font-weight:600}
+  .praccard span{font-size:15px;color:var(--ink-3)}
+  .contcard{border-radius:18px;padding:20px;border:0;background:var(--accent-strong);color:var(--surface)}
+  .contcard .ct b{font-size:22px;font-weight:600;letter-spacing:-.015em}
+  .contcard .note{color:inherit;opacity:.85}
+  .contcard .btn.primary{background:var(--surface);color:var(--accent-strong)}
+  .lstats{margin:14px 0 0;padding:0;border:0;gap:8px 24px}
+  .lstats div{font-size:15px;color:var(--ink-3)}
+  .lstats b{display:inline;font-size:17px;font-weight:600}
+
+  .srow{border-radius:14px}
+  .srow .sipa{font-size:14px;color:var(--ink-3);font-weight:400}
+  .srow .snote{font-size:15px;color:var(--ink)}
+  .grouphead{font-size:18px;letter-spacing:-.01em;text-transform:none;color:var(--ink);font-weight:600;margin:18px 0 4px}
+  .out .k{font-size:14px;letter-spacing:0;text-transform:none;font-weight:600}
+  details.more{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}
+  details.more>summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--accent-strong);cursor:pointer}
+  .facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:16px 0 0;font-size:15px}
+  .facts dt{color:var(--ink-3)}
+  .facts dd{margin:0}
+  .senses{font-size:17px}
+  .sheet{border-radius:22px}
+  .sheet-head{padding:18px 20px}
+  .sheet-body{padding:16px 20px 24px}
+  .whead{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
+  #sheet-lat{font-size:28px;font-weight:700;letter-spacing:-.02em}
+  #sheet-ur{font-size:28px}
+  #sheet-en{font-size:18px;color:var(--ink)}
+  .ex{border-left:0;border-bottom:1px solid var(--line);padding:12px 0;margin:0;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:0 8px}
+  .ex:last-child{border-bottom:0}
+  .ex-lat{font-size:17px;margin:0}
+  .ex-br{grid-column:1/-1;font-size:20px}
+  .ex-en{grid-column:1/-1;font-size:16px;margin:0}
+  .ex-en small{color:var(--ink-3);font-size:14px}
 </style>
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 
 <div class="appbar">
   <div class="appbar-in">
-    <div class="brand">
-      <div class="mark">ب</div>
-      <div>
-        <h1>Brahui Dictionary</h1>
-        <span class="tag">براہوئی — Latin · script · sound</span>
-      </div>
-    </div>
+    <a class="brand" href="/tools/dictionary/brahui-dictionary"><span class="mark">ب</span><b>Brahui</b></a>
     <div class="spacer"></div>
-    <a class="tosite" href="/tools/dictionary/brahui-dictionary">Quick search</a>
     <a class="tosite" href="/tools/dictionary/brahui-translator">Translator</a>
-    <button class="icon" id="themebtn" title="Theme" aria-label="Toggle theme">◐</button>
-    <button class="icon" id="setbtn" title="Voice settings" aria-label="Voice settings">⚙</button>
+    <button class="icon" id="themebtn" title="Light or dark" aria-label="Light or dark">◐</button>
+    <button class="icon" id="setbtn" title="Voice and speed" aria-label="Voice and speed">⚙</button>
+    <!-- The menu of every Brahui page of the site (BrahuiBar.tsx). -->
+    <nav class="sites" aria-label="Brahui">
+      <a href="/tools/dictionary/brahui-translator">Translator</a>
+      <a href="/tools/dictionary/brahui-dictionary">Dictionary</a>
+      <a href="/tools/dictionary/brahui-phrases">Phrases</a>
+      <a href="/tools/dictionary/brahui-tamil-words">Tamil</a>
+      <a href="#learn" aria-current="page">Learn</a>
+    </nav>
   </div>
 </div>
 
-<nav class="nav" id="nav">
-  <button data-tab="learn"><svg viewBox="0 0 24 24"><path d="M12 4 2 9l10 5 10-5z"/><path d="M6 11.5V17c0 1.1 2.7 2.5 6 2.5s6-1.4 6-2.5v-5.5"/></svg>Learn</button>
-  <button data-tab="dict" class="on"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h7M8 11h7"/></svg>Dictionary</button>
+<nav class="nav" id="nav" aria-label="This app">
+  <button data-tab="learn"><svg viewBox="0 0 24 24"><path d="M12 4 2 9l10 5 10-5z"/><path d="M6 11.5V17c0 1.1 2.7 2.5 6 2.5s6-1.4 6-2.5v-5.5"/></svg>Lessons</button>
+  <button data-tab="dict" class="on"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h7M8 11h7"/></svg>Words</button>
   <button data-tab="phr"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></svg>Phrases</button>
   <button data-tab="snd"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>Sounds</button>
-  <button data-tab="tools"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 1-5 5L4 17v3h3l5.7-5.7a4 4 0 0 1 5-5l-2.3-2.3 2.3-2.3a4 4 0 0 0-3 3z"/></svg>Tools</button>
+  <button data-tab="tools"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 1-5 5L4 17v3h3l5.7-5.7a4 4 0 0 1 5-5l-2.3-2.3 2.3-2.3a4 4 0 0 0-3 3z"/></svg>Write</button>
 </nav>
 
 <!-- Without JavaScript the Learn tab is empty — it is built from the word list
@@ -573,41 +698,36 @@
 <!-- ============ LEARN ============ -->
 <section class="tab" id="tab-learn">
   <div id="l-continue"></div>
+  <div id="l-stats"></div>
 
-  <div class="secthead"><h2>Levels</h2>
-    <p class="note">The corpus counts how often each word really occurs. Learn them
-      in that order and the commonest words — the ones you cannot read a sentence
-      without — come first.</p></div>
+  <div class="secthead"><h2>Start with the words used most</h2></div>
   <div class="lgrid" id="l-levels"></div>
 
-  <div class="secthead"><h2>Topics</h2>
-    <p class="note">The same words grouped by what they are about.</p></div>
-  <div class="lgrid" id="l-topics"></div>
-
-  <div class="secthead"><h2>Practice</h2>
-    <p class="note">Cards you get wrong come back sooner; cards you know are spaced
-      further apart each time.</p></div>
+  <div class="secthead"><h2>Practise</h2>
+    <p class="note">A word you miss comes back soon. A word you know comes back later.</p></div>
   <div class="pracrow" id="l-practice"></div>
 
-  <div id="l-stats"></div>
+  <div class="secthead"><h2>Words by topic</h2></div>
+  <div class="lgrid" id="l-topics"></div>
 </section>
 
 <!-- ============ DICTIONARY ============ -->
 <section class="tab on" id="tab-dict">
   <div class="searchwrap">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" placeholder="Search English, Brahui or script…" autocomplete="off" spellcheck="false">
+    <input id="q" placeholder="English, اردو or Brahui" aria-label="Search the Brahui words" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false">
     <button class="clearq" id="clearq" aria-label="Clear">×</button>
   </div>
+  <div class="letters" id="letters"></div>
   <div class="chips" id="cats"></div>
-  <div class="stat" id="dstat"></div>
+  <div class="stat" id="dstat" role="status"></div>
   <!-- Search results are built here. The browse list below is static. -->
   <div class="grid" id="dgrid"></div>
   <div id="dmore"></div>
 
   <!-- The whole dictionary as real HTML: this is what a crawler reads and what
        shows without JavaScript, and it is the browse view the app filters. -->
-  <h2 class="lexhead">All <!--LEXSTATS:START-->
+  <h2 class="lexhead" id="lexhead">All <!--LEXSTATS:START-->
 6599
 <!--LEXSTATS:END--> Brahui words, A–Z</h2>
   <!--LEXROWS:START-->
@@ -7218,23 +7338,27 @@
 <!-- ============ CONVERTER ============ -->
 <section class="tab" id="tab-tools">
   <div class="panel">
-    <h3>Latin → Urdu script</h3>
-    <p class="hint">Type Brahui in Brolikva Latin. You get the orthography to store and a fully vocalized string an Urdu TTS voice can read correctly.</p>
+    <h3>Write Brahui in its script</h3>
+    <p class="hint">Type Brahui in Latin letters and get the script.</p>
+    <label for="src">Brahui in Latin letters</label>
     <textarea id="src" oninput="convert()" placeholder="e.g.  baŧŧa   xudá   ŕáşid   nem-á">baŧŧa</textarea>
-    <div class="btnrow" style="margin-top:10px">
-      <button class="btn primary" onclick="speakOut()">Speak</button>
-      <button class="btn" onclick="copyOut()">Copy script</button>
-      <button class="btn" onclick="copySSML()">Copy SSML</button>
-      <button class="btn ghost" onclick="addFromConverter()">Save to dictionary</button>
+    <div class="out"><div class="k">In the script</div><div class="v ur" id="o-ur">&nbsp;</div></div>
+    <div class="btnrow" style="margin-top:12px">
+      <button class="btn primary" onclick="speakOut()">Listen</button>
+      <button class="btn" onclick="copyOut()">Copy</button>
+      <button class="btn ghost" onclick="addFromConverter()">Save as my word</button>
     </div>
-    <div class="out"><div class="k">IPA</div><div class="v mono" id="o-ipa" style="color:var(--teal)">/ /</div></div>
-    <div class="out"><div class="k">Brahui orthography — store this</div><div class="v ur" id="o-ur">&nbsp;</div></div>
-    <div class="out"><div class="k">Vocalized for TTS — send this to the voice</div><div class="v ur" id="o-tts">&nbsp;</div></div>
-    <div class="out"><div class="k">Respelled — diacritic-stripping fallback</div><div class="v ur" id="o-plain">&nbsp;</div></div>
-    <div class="out"><div class="k">Devanagari — what a Hindi voice is sent</div><div class="v" id="o-deva">&nbsp;</div></div>
+    <details class="more"><summary>For language experts</summary>
+    <div class="out"><div class="k">IPA</div><div class="v mono" id="o-ipa">/ /</div></div>
+    <div class="out"><div class="k">With every vowel mark</div><div class="v ur" id="o-tts">&nbsp;</div></div>
+    <div class="out"><div class="k">Without marks</div><div class="v ur" id="o-plain">&nbsp;</div></div>
+    <div class="out"><div class="k">Devanagari</div><div class="v" id="o-deva">&nbsp;</div></div>
     <div class="out"><div class="k">English respelling</div><div class="v" id="o-eng" style="font-weight:700">&nbsp;</div></div>
+    <div class="btnrow" style="margin-top:12px"><button class="btn" onclick="copySSML()">Copy SSML</button></div>
+    </details>
+    <details class="more"><summary>How to type ş, ŧ, á and the others</summary>
     <div class="callout">
-      ASCII accepted: <code>sh</code>=ş · <code>zh</code>=ź · <code>LH</code>=ļ · <code>GH</code>=ģ ·
+      You can type: <code>sh</code>=ş · <code>zh</code>=ź · <code>LH</code>=ļ · <code>GH</code>=ģ ·
       <code>T</code>=ŧ · <code>D</code>=đ · <code>R</code>=ŕ · <code>N</code>=ń ·
       <code>aa</code>=á · <code>ii</code>=í · <code>uu</code>=ú.<br>
       <b>Not</b> shortcuts, because they destroyed real contrasts:
@@ -7242,55 +7366,47 @@
       <code>kh gh ch</code> are aspirated loan consonants (<code>khuriyá</code>, <code>bhallo</code>).
       For /x/ and /ɣ/ type <code>x</code> and <code>ģ</code>.
     </div>
+    </details>
   </div>
 
   <div class="panel">
-    <h3>Urdu script → Latin</h3>
-    <p class="hint">Paste Brahui written in Perso-Arabic script and read it back.</p>
+    <h3>Read the script in Latin letters</h3>
+    <label for="rsrc">Brahui in its script</label>
     <textarea id="rsrc" class="ur" style="font-size:22px" oninput="reverse()" placeholder="دِیر"></textarea>
     <div class="btnrow" style="margin-top:10px">
-      <button class="btn primary" onclick="speakReverse()">Speak</button>
-      <button class="btn" onclick="sendToConverter()">Send to converter</button>
-      <button class="btn ghost" onclick="addFromReverse()">Add to dictionary</button>
+      <button class="btn primary" onclick="speakReverse()">Listen</button>
+      <button class="btn ghost" onclick="addFromReverse()">Save as my word</button>
     </div>
-    <div class="out"><div class="k">Brahui — Latin</div><div class="v" id="r-lat" style="font-weight:700">&nbsp;</div></div>
+    <div class="out"><div class="k">In Latin letters</div><div class="v" id="r-lat" style="font-weight:700">&nbsp;</div></div>
     <div class="out"><div class="k">Say as</div><div class="v" id="r-eng">&nbsp;</div></div>
-    <div class="out"><div class="k">IPA</div><div class="v mono" id="r-ipa" style="color:var(--teal)">&nbsp;</div></div>
+    <div class="out"><div class="k">IPA</div><div class="v mono" id="r-ipa">&nbsp;</div></div>
     <div class="note" style="margin-top:10px;color:var(--warn)" id="r-note"></div>
     <div class="note" style="margin-top:6px;color:var(--warn)" id="r-issues"></div>
   </div>
 
-  <div class="callout">
-    <strong>Why the diacritics matter.</strong> Urdu text normally omits short-vowel marks and a TTS engine
-    guesses them from its own Urdu lexicon — which contains no Brahui words. Every output here is fully
-    vocalized (zabar / zer / pesh / sukun) so the engine reads exactly what is written and the
-    long–short vowel contrast survives.
-  </div>
-
   <div class="panel">
-    <h3>Add a word</h3>
-    <p class="hint">Write it in script or in Latin — each fills the other. The Latin is the source of truth; script and IPA are regenerated on every read.</p>
+    <h3>Add a word of your own</h3>
+    <p class="hint">Write it in the script or in Latin letters. It is kept in this browser only.</p>
     <div class="fields">
-      <div><label for="d-sc">Brahui — script</label><input id="d-sc" class="ur" style="font-size:21px" placeholder="دِیر" oninput="previewEntry()"></div>
-      <div><label for="d-br">Latin — derived, correct any ₐ</label><input id="d-br" placeholder="dír" oninput="previewEntry()"></div>
+      <div><label for="d-sc">Brahui, in the script</label><input id="d-sc" class="ur" style="font-size:21px" placeholder="دِیر" oninput="previewEntry()"></div>
+      <div><label for="d-br">Brahui, in Latin letters</label><input id="d-br" placeholder="dír" oninput="previewEntry()"></div>
       <div><label for="d-en">Meaning</label><input id="d-en" placeholder="water"></div>
-      <div><label for="d-cat">Category</label><select id="d-cat"></select></div>
+      <div><label for="d-cat">Topic</label><select id="d-cat"></select></div>
     </div>
     <div class="out"><div class="k">Say as</div><div class="v" id="d-eng" style="font-weight:700">&nbsp;</div></div>
     <div class="btnrow" style="margin-top:12px"><button class="btn primary" onclick="addWord()">Add word</button></div>
   </div>
 
   <div class="panel">
-    <h3>Bulk add</h3>
-    <p class="hint">One <code>meaning = brahui</code> per line, script or Latin.</p>
+    <h3>Add many words</h3>
+    <p class="hint">One word on each line: <code>water = dír</code></p>
     <textarea id="bulk" placeholder="water = دِیر&#10;house = urá&#10;one = asiŧ"></textarea>
     <div class="btnrow" style="margin-top:10px"><button class="btn primary" onclick="bulkAdd()">Add all</button></div>
   </div>
 
   <div class="panel">
     <h3>Your progress</h3>
-    <p class="hint">Progress lives in this browser only. Save it to a file to keep it
-      through a browser reset, or to carry it to another machine.</p>
+    <p class="hint">It is kept in this browser only. Save it to a file to keep it safe, or to use it on another phone or computer.</p>
     <div class="btnrow">
       <button class="btn" onclick="exportProgress()">Save progress to file</button>
       <button class="btn" onclick="document.getElementById('progfile').click()">Load progress from file</button>
@@ -7302,12 +7418,11 @@
   </div>
 
   <div class="panel">
-    <h3>Export &amp; reset the word list</h3>
-    <p class="hint">The review sheet puts every unverified row in front of a Brahui speaker first.</p>
+    <h3>Download the words</h3>
     <div class="btnrow">
-      <button class="btn" onclick="exportDict()">Export JSON</button>
-      <button class="btn" onclick="exportReview()">Export review sheet</button>
-      <button class="btn danger" onclick="resetDict()">Reset to seed</button>
+      <button class="btn" onclick="exportDict()">Download all words</button>
+      <button class="btn" onclick="exportReview()">Download a list to check</button>
+      <button class="btn danger" onclick="resetDict()">Remove my words</button>
     </div>
   </div>
 
@@ -7321,9 +7436,8 @@
 <section class="tab" id="tab-phr">
   <div class="searchwrap">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="pq" placeholder="Search phrases…" autocomplete="off" oninput="renderPhrases()">
+    <input id="pq" placeholder="Search the phrases" aria-label="Search the phrases" autocomplete="off" oninput="renderPhrases()">
   </div>
-  <p class="note" style="margin:0 0 12px">Connected speech, not isolated words — intonation is where a word list stops helping.</p>
   <div class="plist" id="plist"></div>
 </section>
 
@@ -7331,12 +7445,7 @@
 <section class="tab" id="tab-snd">
   <div class="searchwrap">
     <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="filter" placeholder="Filter sounds…" oninput="renderSounds()">
-  </div>
-  <div class="btnrow" style="margin-bottom:14px">
-    <button class="btn" onclick="phTest()">Retroflex check</button>
-    <button class="btn" onclick="lhTest()">ڷ check</button>
-    <button class="btn" onclick="testVoice()">Test voice</button>
+    <input id="filter" placeholder="Search the sounds" aria-label="Search the sounds" oninput="renderSounds()">
   </div>
   <div class="slist" id="slist"></div>
 </section>
@@ -7359,18 +7468,34 @@
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="settings">
   <div class="sheet-head">
-    <div class="t"><b>Voice settings</b><div class="note">The prepared Brahui voice is an AI voice, and the default.</div></div>
-    <button class="icon" onclick="closeAll()">×</button>
+    <div class="t"><b>Voice and speed</b><div class="note">The Brahui voice is an AI voice, not a recording of a person.</div></div>
+    <button class="icon" onclick="closeAll()" aria-label="Close">×</button>
   </div>
   <div class="sheet-body">
     <div class="fields">
-      <div><label for="engine">Engine</label>
+      <div style="grid-column:1/-1">
+        <label for="rate">Speed: <span id="rv">1</span>×</label>
+        <input type="range" id="rate" min="0.3" max="1" step="0.05" value="1"
+               oninput="document.getElementById('rv').textContent=this.value;saveVoicePrefs()"
+               style="padding:0;background:transparent;border:0;accent-color:var(--accent)">
+      </div>
+      <div id="wordgapwrap" style="grid-column:1/-1">
+        <label for="wordgap">Pause between words: <span id="wg">150</span> ms</label>
+        <input type="range" id="wordgap" min="0" max="600" step="25" value="150"
+               oninput="document.getElementById('wg').textContent=this.value;saveVoicePrefs()"
+               style="padding:0;background:transparent;border:0;accent-color:var(--accent)">
+        <p class="note" style="margin:6px 0 0">A short silence after each word makes a sentence easier to follow.</p>
+      </div>
+    </div>
+    <div class="btnrow" style="margin-top:14px"><button class="btn primary" onclick="testVoice()">Listen</button></div>
+    <details class="more"><summary>Use another voice</summary>
+    <div class="fields">
+      <div><label for="engine">Voice</label>
         <select id="engine" onchange="engineChanged()">
-          <option value="recorded">Prepared Brahui voice (AI)</option>
-          <option value="browser">Device voice — manual only</option>
-          <option value="azure">Azure Speech — needs a key</option>
-        </select>
-        <p class="note" style="margin:6px 0 0">Uses the recorded Brahui library immediately. It never scans, switches to, or waits for a device voice.</p></div>
+          <option value="recorded">Brahui voice (AI)</option>
+          <option value="browser">A voice of this device</option>
+          <option value="azure">Azure Speech (needs a key)</option>
+        </select></div>
       <div id="modewrap"><label for="mode">Send as</label>
         <select id="mode">
           <option value="ipa">Auto — IPA for Azure, matched to the voice for a device voice</option>
@@ -7397,28 +7522,8 @@
       <div id="brvoicewrap" style="grid-column:1/-1"><label for="voice">Device voice</label>
         <select id="voice" onchange="showVoiceStatus()"></select>
         <div id="voicestatus" style="margin-top:10px"></div></div>
-      <div id="wordgapwrap" style="grid-column:1/-1">
-        <label for="rate">Speed — <span id="rv">0.9</span>×</label>
-        <input type="range" id="rate" min="0.3" max="1" step="0.05" value="0.9"
-               oninput="document.getElementById('rv').textContent=this.value;saveVoicePrefs()"
-               style="padding:0;background:transparent;border:0;accent-color:var(--accent)">
-      </div>
-      <div style="grid-column:1/-1">
-        <label for="wordgap">Breath between words — <span id="wg">150</span> ms</label>
-        <input type="range" id="wordgap" min="0" max="600" step="25" value="150"
-               oninput="document.getElementById('wg').textContent=this.value;saveVoicePrefs()"
-               style="padding:0;background:transparent;border:0;accent-color:var(--accent)">
-        <p class="note" style="margin:6px 0 0">A silence after each word, so a phrase
-          or an example sentence can be followed word by word instead of arriving as
-          one run. Set it to 0 for natural, connected speech. A single word is
-          unaffected either way.</p>
-      </div>
     </div>
-    <div class="btnrow" style="margin-top:14px">
-      <button class="btn primary" onclick="testVoice()">Test voice</button>
-      <button class="btn" onclick="phTest()">Retroflex check</button>
-      <button class="btn" onclick="lhTest()">ڷ check</button>
-    </div>
+    </details>
     <div id="voicewarn"></div>
   </div>
 </div>
@@ -7427,13 +7532,12 @@
 <div class="sheet" id="wordsheet">
   <div class="sheet-head">
     <div class="t">
-      <div class="ur" id="w-ur" style="font-size:30px"></div>
-      <div id="w-lat" style="font-weight:700;font-size:16px"></div>
-      <div class="note" id="w-en"></div>
+      <div class="whead"><span id="sheet-lat" lang="brh"></span><span class="ur" id="sheet-ur"></span></div>
+      <div id="sheet-en"></div>
     </div>
-    <button class="icon" onclick="closeAll()">×</button>
+    <button class="icon" onclick="closeAll()" aria-label="Close">×</button>
   </div>
-  <div class="sheet-body" id="w-body"></div>
+  <div class="sheet-body" id="sheet-body"></div>
 </div>
 
 <script>/* ============================================================
@@ -9051,10 +9155,10 @@ function FRAME(k,isC){
   return 'b'+k+'b';
 }
 const GROUPS=[
-  ['Stops & affricates',['b','p','t','ŧ','d','đ','k','g','c','j']],
-  ['Fricatives',['f','v','s','z','ş','ź','x','ģ','h']],
-  ['Nasals, liquids & glide',['m','n','ń','l','ļ','r','ŕ','y',"'"]],
-  ['Aspirates — loan phonemes',['bh','ph','th','ŧh','dh','đh','kh','gh','ch','jh','ŕh']],
+  ['p, t, k and the like',['b','p','t','ŧ','d','đ','k','g','c','j']],
+  ['f, s, x and the like',['f','v','s','z','ş','ź','x','ģ','h']],
+  ['m, n, l, r and y',['m','n','ń','l','ļ','r','ŕ','y',"'"]],
+  ['With a breath: bʰ, kʰ',['bh','ph','th','ŧh','dh','đh','kh','gh','ch','jh','ŕh']],
   ['Vowels',['a','á','i','í','u','ú','e','o','ai','au']]
 ];
 function renderSounds(){
@@ -9090,7 +9194,7 @@ function renderSounds(){
           <div class="sipa">[${ipa}]</div>
           <div class="snote">${note}${vx?` — as in <b>${vx[0]}</b> (${vx[1]})`:''}${gap?' <b>· no English equivalent</b>':''}</div>
         </div>
-        <button class="play" title="Say once" onclick="speak(${esc(say)},${esc(lat)},${lit})">${PLAYSVG}</button>
+        <button class="play" title="Listen" aria-label="Listen" onclick="speak(${esc(say)},${esc(lat)},${lit})">${PLAYSVG}</button>
         <button class="btn ghost" style="padding:7px 10px;font-size:12px;min-width:44px"
                 onclick="drill(${esc(say)},3,${esc(lat)},${lit})">×3</button>
       </div>`;
@@ -9243,8 +9347,10 @@ function applyDetail(w,d){
   return w;
 }
 
+/* The book also lists endings and grammar codes ("COP.PRS.3SG") beside its words. They mean nothing to a reader. */
+const CODE=/[A-Z]{3,}|(^|[-.= ])[123](SG|PL)|[-=](ADJ|IDF)\b/;
 function baseLayer(){
-  const ilcaa=indexLayer();
+  const ilcaa=indexLayer().filter(w=>/^\p{L}/u.test(w.br)&&!CODE.test(w.en));
   const have=new Set(ilcaa.filter(w=>w.src==='ILCAA').map(w=>canon(w.br)));
   /* Where both have the word, the published entry wins; the seeded rows that
      survive are the ones ILCAA does not cover (paradigm forms, numerals). */
@@ -9262,7 +9368,7 @@ async function loadDict(){
   MINE.forEach((w,i)=>{ if(!w.id) w.id='M'+i; });
   DICT=baseLayer().filter(w=>!HIDDEN.has(w.id)).concat(MINE);
   DICT.forEach(w=>{ if(!w.cat) w.cat='misc'; });
-  sortDict(); renderCats(); renderDict();
+  sortDict(); renderCats(); renderLetters(); renderDict();
 }
 async function saveDict(){
   try{ await store.set(KEY,JSON.stringify({mine:MINE,hidden:[...HIDDEN]})); }catch(e){}
@@ -9324,6 +9430,53 @@ function delWord(id){
 }
 function unhideAll(){ HIDDEN=new Set(); saveDict(); loadDict(); }
 
+/* ---------- rows ----------
+   One row for the A to Z, for what a search finds and for phrases, the same as the site's. */
+const SAYSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>';
+const KINDS={'n.':'noun','a.':'adjective','adv.':'adverb','v.':'verb','vt.':'verb','vi.':'verb','conj.':'conjunction','pron.':'pronoun','num.':'number','postp.':'postposition','onom.':'sound word','itj.':'interjection','intj.':'interjection'};
+let URDU={}, SITEPHRASES=[];
+const brOf=w=>saidAs(w.br);
+const enOf=w=>w.en.split(/\s*;\s*/).join(', ');
+const urduOf=w=>(w.slug&&URDU[w.slug])||'';
+function rowInside(say,br,kind,en,script,urdu){
+  return `<button class="rsay" type="button" data-say="${h(say)}" aria-label="Listen to ${h(br)}">${SAYSVG}</button>`
+    +`<button class="rword" type="button"><b lang="brh">${h(br)}</b>${kind?` <small>${kind}</small>`:''}<span>${h(en)}</span></button>`
+    +`<div class="rscript" dir="rtl"><span class="ur">${h(script)}</span>${urdu?`<small lang="ur">${h(urdu)}</small>`:''}</div>`;
+}
+const wordInside=w=>rowInside(w.br,brOf(w),KINDS[w.pos]||'',enOf(w),urOf(w),urduOf(w));
+function fillRow(w){ w.el.innerHTML=wordInside(w); w.el.classList.add('made'); }
+function sayRow(e){
+  const b=e.target.closest('.rsay'); if(!b) return false;
+  speak(line(b.dataset.say,{sukun:false}),b.dataset.say); return true;
+}
+/* The Urdu of the words and the everyday phrases come after the app is on the screen. Without them it still works. */
+function loadSite(){
+  fetch('/tools/dictionary/brahui-dictionary/app.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+    URDU=d.urdu||{}; SITEPHRASES=d.phrases||[];
+    document.querySelectorAll('.lexrow.on').forEach(el=>{ const w=findWord(el.id.replace(/^w-/,'I')); if(w) fillRow(w); });
+    renderPhrases(); if(document.getElementById('q').value) renderDict();
+  }).catch(()=>{});
+}
+
+/* ---------- A to Z ---------- */
+const plain=t=>saidAs(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ŧ/g,'t').replace(/đ/g,'d').replace(/ʰ/g,'h');
+let LETTER='a';
+const letterOf=w=>(plain(w.br).match(/[a-z]/)||[''])[0];
+function showLetter(l){
+  LETTER=l;
+  document.querySelectorAll('.lexrow.on').forEach(el=>el.classList.remove('on'));
+  let n=0;
+  for(const w of DICT) if(w.el&&letterOf(w)===l){ if(!w.el.classList.contains('made')) fillRow(w); w.el.classList.add('on'); n++; }
+  document.querySelectorAll('#letters button').forEach(b=>b.classList.toggle('on',b.dataset.letter===l));
+  document.getElementById('lexhead').textContent=`${n.toLocaleString('en-US')} Brahui words with ${l.toUpperCase()}`;
+}
+function renderLetters(){
+  const have=[...new Set(DICT.map(letterOf))].filter(Boolean).sort();
+  document.getElementById('letters').innerHTML=have.map(l=>`<button type="button" data-letter="${l}">${l.toUpperCase()}</button>`).join('');
+  showLetter(have.includes(LETTER)?LETTER:have[0]);
+}
+document.getElementById('letters').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) showLetter(b.dataset.letter); });
+
 const SRCLABEL={
   ILCAA:'Ali, Liaquat & Masato Kobayashi (2024), Brahui Texts: Glossed and Translated Short Stories and Folktales, Asian and African Lexicon 66, Tokyo: ILCAA — published glossary, pp. 685–735, with examples from its 28 interlinear texts. CC BY 4.0',
   BRAY:'Denys Bray (1934), The Brāhūī Language, Part III: Etymological Vocabulary, Delhi — meanings shortened here; a word may be old, or said only in some places',
@@ -9358,26 +9511,26 @@ function renderCats(){
    device. Now the common cases are plain substring tests, the script is only
    generated when the query is itself in Arabic script, and the respelling pass
    runs only if nothing matched at all. */
-function matches(w,q,arabic){
-  if(!q) return true;
-  if(arabic) return urOf(w).includes(q);
-  return w.br.toLowerCase().includes(q)
-      || w.en.toLowerCase().includes(q)
-      || (w.gem||'').toLowerCase().includes(q)
-      || (w.ex||[]).some(x=>x.b.toLowerCase().includes(q)||x.t.toLowerCase().includes(q));
+const bare=t=>t.normalize('NFD').replace(/[\u064b-\u065f\u0670\u0300-\u036f]/g,'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').normalize('NFC');
+/* badsha and baadshah both find bádşá. */
+const heard=t=>plain(t).replace(/kh/g,'x').replace(/([a-z])h(?![aeiou])/g,'$1').replace(/([scgz])h/g,'$1').replace(/(.)\1+/g,'$1');
+/* 0 is no match. A word whose meaning it is comes before words that only mention it. */
+function score(w,q,arabic){
+  if(arabic){
+    const s=w._bare||(w._bare=bare(urOf(w))), u=bare(urduOf(w)), all=u.split(/\s*،\s*/);
+    return s===q?6:all.includes(q)?5:s.startsWith(q)?4:all.some(x=>x.startsWith(q))?3:s.includes(q)||u.includes(q)?1:0;
+  }
+  const br=w._plain||(w._plain=heard(w.br)), en=w.en.toLowerCase(), all=en.split(/\s*[;,]\s*/), p=heard(q);
+  if(brOf(w).toLowerCase()===q) return 7;
+  if(all.includes(q)||all.includes('to '+q)) return 6;
+  if(br===p) return 5.5;
+  if(all.some(x=>x.startsWith(q+' ')||x.startsWith('to '+q+' '))) return 4;
+  if(br.startsWith(p)) return 3;
+  if(new RegExp('(^|[^a-z])'+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(en)) return 2;
+  return br.includes(p)||en.includes(q)?1:0;
 }
 function matchesLoose(w,q){
   return (w._eng||(w._eng=lineEnglish(w.br).toLowerCase())).includes(q);
-}
-function score(w,q){
-  const en=w.en.toLowerCase(), br=w.br.toLowerCase();
-  if(br===q) return 5;
-  if(en===q) return 4;
-  if(br.startsWith(q)) return 3;
-  if(en.startsWith(q)) return 2;
-  /* an exact match on one of several senses still beats a substring hit */
-  if((w.senses||[]).some(s=>s.toLowerCase()===q)) return 2;
-  return 1;
 }
 /* Rendering is capped. Building 3,473 cards took seconds on a slow phone and
    almost all of them were below the fold; a page of 60 plus a sentinel that
@@ -9389,14 +9542,16 @@ function renderDict(){
   const q=(document.getElementById('q').value||'').trim().toLowerCase();
   document.getElementById('clearq').classList.toggle('show',!!q);
   const arabic=ARABIC.test(q);
-  let rows=DICT.filter(w=>(CAT==='all'||w.cat===CAT)&&matches(w,q,arabic));
-  if(!rows.length&&q&&!arabic)
-    rows=DICT.filter(w=>(CAT==='all'||w.cat===CAT)&&matchesLoose(w,q));
-  if(q) rows.sort((a,b)=>score(b,q)-score(a,q));
+  const asked=arabic?bare(q):q, inCat=DICT.filter(w=>CAT==='all'||w.cat===CAT);
+  let rows=inCat;
+  if(q){
+    const by=new Map(inCat.map(w=>[w,score(w,asked,arabic)]));
+    rows=inCat.filter(w=>by.get(w));
+    if(!rows.length&&!arabic) rows=inCat.filter(w=>matchesLoose(w,q));
+    rows.sort((a,b)=>by.get(b)-by.get(a)||(b.freq||0)-(a.freq||0));
+  }
   RESULTS=rows; SHOWN=0;
-  const need=DICT.filter(w=>NEEDCHK.has(w.src)).length;
-  document.getElementById('dstat').innerHTML=
-    `<span><b>${rows.length}</b> shown</span><span><b>${DICT.length}</b> entries</span><span><b>${need}</b> awaiting a speaker check</span>`;
+  document.getElementById('dstat').textContent=q||CAT!=='all'?`${rows.length.toLocaleString('en-US')} word${rows.length===1?'':'s'}`:'';
   const g=document.getElementById('dgrid');
   /* With no query and no category filter the static A–Z list is already the
      answer, so leave it alone and render nothing — the cheapest possible path
@@ -9405,7 +9560,7 @@ function renderDict(){
   document.body.classList.toggle('searching',!browsing);
   g.innerHTML=''; document.getElementById('dmore').innerHTML='';
   if(browsing) return;
-  if(!rows.length){ g.innerHTML='<div class="empty" style="grid-column:1/-1">Nothing matches. Add it from the Add tab.</div>'; return; }
+  if(!rows.length){ g.innerHTML='<div class="empty" style="grid-column:1/-1">This word is not here yet. Try a simpler word, or <a href="/tools/dictionary/brahui-translator">ask the translator</a>.</div>'; return; }
   growDict();
 }
 
@@ -9420,23 +9575,7 @@ function exUr(x){
   if(p.length!==k.length||b.length!==u.length) return ur;
   return u.map((t,i)=>/^[“‘(]*xalk/i.test(b[i])&&/^(family|village)\b/.test(g[i])?t.replace('خَلک','خَلق'):t).join(' ');
 }
-function cardHTML(w){
-    const ur=urOf(w);
-    const chk=NEEDCHK.has(w.src);
-    return `<article class="card" data-id="${h(w.id)}">
-      <div class="row1">
-        <div class="script ur">${ur}</div>
-        <button class="play" data-say="1" title="Say">${PLAYSVG}</button>
-      </div>
-      <div class="lat">${h(w.br)}<span class="ipa mono">/${lineIPA(w.br)}/</span></div>
-      <div class="en">${w.pos?`<span class="pos">${h(w.pos)}</span> `:''}${h(w.en)}</div>
-      <div class="foot">
-        <span class="badge${chk?' chk':(w.src==='MINE'?' mine':'')}">${h(w.src||'—')}</span>
-        <span class="catlab">${CATLABEL[w.cat]||'Other'}</span>
-        ${w.nex||(w.ex&&w.ex.length)?`<span class="catlab" title="has examples from the texts">&#9656; ${w.nex||w.ex.length}</span>`:''}
-      </div>
-    </article>`;
-}
+function cardHTML(w){ return `<article class="lexrow made" data-id="${h(w.id)}">${wordInside(w)}</article>`; }
 
 /* Append the next page, and re-arm the sentinel that pulls in the one after.
    The sentinel is its own element after the grid, not a cell inside it, so it
@@ -9450,7 +9589,7 @@ function growDict(){
   if(!more) return;
   if(SHOWN>=RESULTS.length){ more.innerHTML=''; return; }
   more.innerHTML=`<div style="text-align:center;padding:16px">`
-    +`<button class="btn" onclick="growDict()">Show more — ${RESULTS.length-SHOWN} left</button></div>`;
+    +`<button class="btn" onclick="growDict()">Show more words</button></div>`;
   if(window.IntersectionObserver){
     if(moreObserver) moreObserver.disconnect();
     moreObserver=new IntersectionObserver(es=>{
@@ -9463,13 +9602,14 @@ function findWord(id){ return DICT.find(w=>w.id===id); }
 
 /* card interactions */
 document.getElementById('dgrid').addEventListener('click',e=>{
-  const card=e.target.closest('.card'); if(!card) return;
+  if(sayRow(e)) return;
+  const card=e.target.closest('.lexrow'); if(!card) return;
   const w=findWord(card.dataset.id); if(!w) return;
-  if(e.target.closest('[data-say]')){ e.stopPropagation(); speak(line(w.br,{sukun:false}),w.br); return; }
   ensureDetail(w).then(openWord);
 });
 /* the pre-rendered browse rows open the same sheet */
 document.getElementById('lexrows').addEventListener('click',e=>{
+  if(sayRow(e)) return;
   const row=e.target.closest('.lexrow'); if(!row) return;
   const w=findWord(row.id.replace(/^w-/,'I')); if(!w) return;
   ensureDetail(w).then(openWord);
@@ -9477,7 +9617,7 @@ document.getElementById('lexrows').addEventListener('click',e=>{
 /* deep links: brahui-dictionary.html#w-xolum opens that word */
 function openFromHash(){
   // The site's menu opens a part of the app: #learn, #phr, #snd, #tools.
-  if(/^#(learn|phr|snd|tools)$/.test(location.hash)) return showTab(location.hash.slice(1));
+  if(/^#(learn|phr|snd|tools|dict)$/.test(location.hash)) return showTab(location.hash.slice(1));
   const m=(location.hash||'').match(/^#w-(.+)$/);
   if(!m) return;
   const w=findWord('I'+decodeURIComponent(m[1]));
@@ -9503,71 +9643,54 @@ document.getElementById('clearq').addEventListener('click',()=>{
    the loanword source, the underlying geminate, how often the word occurs in
    the 28 texts, and real sentences. Build those blocks only when present, so
    seeded entries render exactly as before. */
-function ilcaaBlocks(w){
-  let s='';
-  if(w.senses&&w.senses.length>1)
-    s+=`<div class="out"><div class="k">Senses</div><div class="v">`
-      +`<ol class="senses">${w.senses.map(x=>`<li>${h(x)}</li>`).join('')}</ol></div></div>`;
+function wordFacts(w){
   const facts=[];
-  if(w.pos)  facts.push(['Part of speech',h(w.pos)]);
-  if(w.gem)  facts.push(['Underlying form',
-    `<span class="mono">${h(w.gem)}</span> <span class="note">— the doubled `
-    +`consonant appears before a vowel-initial suffix, as in ${h(w.gem)}-e</span>`]);
-  if(w.etym) facts.push(['Loan from',h(w.etym.join(', '))]);
-  if(w.form) facts.push(['Inflected form',h(w.form)]);
-  if(w.sp) facts.push(['Spelling',h(w.sp)]);
+  if(w.etym) facts.push(['Borrowed from',h(w.etym.join(', '))]);
+  if(w.gem)  facts.push(['Full form',`<span lang="brh">${h(w.gem)}</span>, as in ${h(w.gem)}e`]);
+  if(w.form) facts.push(['Changed form',h(w.form)]);
+  if(w.sp)   facts.push(['Spelling',h(w.sp)]);
   if(w.xref) facts.push(['See also',w.xref.map(x=>h(x)).join(', ')]);
-  if(w.note) facts.push(['Governs',h(w.note)]);
-  if(w.freq) facts.push(['In the texts',
-    `${w.freq} occurrence${w.freq===1?'':'s'}`]);
-  if(w.page) facts.push([w.src==='BRAY'?'Page in Bray':'Glossary page',`p.${w.page}`]);
-  for(const [k,v] of facts)
-    s+=`<div class="out"><div class="k">${k}</div><div class="v" style="font-size:14px">${v}</div></div>`;
-  if(w.ex&&w.ex.length){
-    s+=`<div class="out"><div class="k">From the texts</div><div class="v">`
-      +w.ex.map(x=>`<div class="ex">
-           <div class="ex-br ur">${exUr(x)}</div>
-           <div class="ex-lat">${h(x.b)}</div>
-           <div class="ex-gl mono">${h(x.g)}</div>
-           <div class="ex-en">${h(x.t)}</div>
-           <div class="ex-ref">${h(x.r)} · p.${x.p}
-             <button class="btn ghost ex-say" data-br="${h(x.b)}">Speak</button></div>
-         </div>`).join('')
-      +`</div></div>`;
-  }
-  return s;
+  if(w.note) facts.push(['Used with',h(w.note)]);
+  if(w.freq) facts.push(['In the texts',`${w.freq} time${w.freq===1?'':'s'}`]);
+  facts.push(['Source',h(SRCSHORT[w.src]||w.src||'')+(w.page?`, page ${h(String(w.page))}`:'')]);
+  return `<dl class="facts">${facts.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
 }
+const SRCSHORT={ILCAA:'Brahui Texts (Ali and Kobayashi, 2024)',BRAY:'Denys Bray, 1934. It may be old, or said only in some places',UDHR:'Universal Declaration of Human Rights, in Brahui',TOC:'Brahui Texts (Ali and Kobayashi, 2024)',GRAM:'A published grammar',CORP:'Brahui Texts, meaning taken from the sentence',LOAN:'A word shared with Urdu, Persian or Balochi',MINE:'Added by you'};
 
 function openWord(w){
-  document.getElementById('w-ur').textContent=urOf(w);
-  document.getElementById('w-lat').textContent=w.br;
-  document.getElementById('w-en').textContent=w.en+' · '+(CATLABEL[w.cat]||'Other');
-  const chk=NEEDCHK.has(w.src);
-  document.getElementById('w-body').innerHTML=`
-    <div class="btnrow" style="margin-bottom:4px">
-      <button class="btn primary" onclick="speak(${esc(line(w.br,{sukun:false}))},${esc(w.br)})">Speak</button>
-      <button class="btn" onclick="drill(${esc(line(w.br,{sukun:false}))},3,${esc(w.br)})">Repeat ×3</button>
-      <button class="btn" onclick="navigator.clipboard.writeText(${esc(urOf(w))})">Copy script</button>
+  const br=brOf(w), say=`${esc(line(w.br,{sukun:false}))}`;
+  document.getElementById('sheet-ur').textContent=urOf(w);
+  document.getElementById('sheet-lat').textContent=br;
+  document.getElementById('sheet-en').innerHTML=`${KINDS[w.pos]?`<span class="note">${KINDS[w.pos]}</span> `:''}${h(enOf(w))}${urduOf(w)?`<div class="note" lang="ur" dir="rtl" style="text-align:left">${h(urduOf(w))}</div>`:''}`;
+  document.getElementById('sheet-body').innerHTML=`
+    <div class="btnrow">
+      <button class="btn primary" onclick="speak(${say},${esc(w.br)})">Listen</button>
+      <button class="btn" onclick="drill(${say},3,${esc(w.br)})">Listen 3 times</button>
+      <button class="btn ghost" onclick="navigator.clipboard.writeText(${esc(urOf(w))})">Copy the script</button>
     </div>
-    ${ilcaaBlocks(w)}
-    <div class="out"><div class="k">Say as — English respelling</div><div class="v" style="font-weight:700">${h(lineEnglish(w.br))}</div></div>
-    <div class="out"><div class="k">IPA</div><div class="v mono" style="color:var(--teal)">/${lineIPA(w.br)}/</div></div>
-    <div class="out"><div class="k">Vocalized for TTS</div><div class="v ur">${line(w.br)}</div></div>
-    <div class="out"><div class="k">Plain script — no aerab</div><div class="v ur">${linePlain(w.br)}</div></div>
-    <div class="out"><div class="k">Devanagari — what a Hindi voice is sent</div><div class="v">${h(lineDeva(w.br))}</div></div>
-    <div class="out"><div class="k">Azure IPA</div><div class="v mono" style="font-size:14px">${h(lineAzIPA(w.br).join(' '))}</div></div>
-    <div class="out"><div class="k">Source</div>
-      <div class="v" style="font-size:14px"><span class="badge${chk?' chk':(w.src==='MINE'?' mine':'')}">${h(w.src)}</span>
-      <span class="note"> ${h(SRCLABEL[w.src]||'')}</span></div></div>
-    ${chk?'<div class="callout">This row has not been confirmed by a Brahui speaker. Export the review sheet and get it checked before you rely on it.</div>':''}
+    ${w.senses&&w.senses.length>1?`<ol class="senses" style="margin-top:16px">${w.senses.map(x=>`<li>${h(x)}</li>`).join('')}</ol>`:''}
+    ${w.ex&&w.ex.length?`<h2 style="margin-top:24px">Sentences</h2>`+w.ex.map(x=>`<div class="ex">
+      <div class="ex-lat" lang="brh">${h(x.b.replace(/[-=]/g,''))}</div>
+      <button class="rsay ex-say" type="button" data-br="${h(x.b)}" aria-label="Listen to the sentence">${SAYSVG}</button>
+      <div class="ex-br ur">${exUr(x)}</div>
+      <div class="ex-en">${h(x.t)} <small>(page ${x.p})</small></div></div>`).join(''):''}
+    ${wordFacts(w)}
+    ${NEEDCHK.has(w.src)?'<div class="callout">A Brahui speaker has not checked this word yet.</div>':''}
+    <details class="more"><summary>For language experts</summary>
+      ${w.ex&&w.ex.length?`<div class="out"><div class="k">Word by word</div>${w.ex.map(x=>`<div class="ex-gl mono">${h(x.b)}<br>${h(x.g)}</div>`).join('')}</div>`:''}
+      <div class="out"><div class="k">IPA</div><div class="v mono">/${lineIPA(w.br)}/</div></div>
+      <div class="out"><div class="k">With every vowel mark</div><div class="v ur">${line(w.br)}</div></div>
+      <div class="out"><div class="k">Without marks</div><div class="v ur">${linePlain(w.br)}</div></div>
+      <div class="out"><div class="k">English spelling of the sound</div><div class="v">${h(lineEnglish(w.br))}</div></div>
+      <div class="out"><div class="k">Devanagari</div><div class="v">${h(lineDeva(w.br))}</div></div>
+    </details>
     <div class="btnrow" style="margin-top:14px">
-      <button class="btn ghost" onclick="document.getElementById('src').value=${esc(w.br)};convert();closeAll();showTab('tools')">Open in converter</button>
-      <button class="btn danger" onclick="delWord(${esc(w.id)})">${w.src==='MINE'?'Delete':'Hide this entry'}</button>
+      <button class="btn danger ghost" onclick="delWord(${esc(w.id)})">${w.src==='MINE'?'Delete my word':'Hide this word'}</button>
     </div>`;
   openSheet('wordsheet');
 }
 /* Speak an example sentence. */
-document.getElementById('w-body').addEventListener('click',e=>{
+document.getElementById('sheet-body').addEventListener('click',e=>{
   const b=e.target.closest('.ex-say'); if(!b) return;
   speak(line(b.dataset.br,{sukun:false}),b.dataset.br);
 });
@@ -9644,7 +9767,7 @@ function bulkAdd(){
   });
   DICT=baseLayer().filter(w=>!HIDDEN.has(w.id)).concat(MINE);
   DICT.forEach(w=>{ if(!w.cat) w.cat='misc'; });
-  sortDict();
+  sortDict(); renderLetters();
   document.getElementById('bulk').value='';
   saveDict(); renderCats(); renderDict(); showTab('dict');
 }
@@ -9652,24 +9775,18 @@ function bulkAdd(){
 /* ---------- 7. PHRASES ---------- */
 function renderPhrases(){
   const q=(document.getElementById('pq').value||'').trim().toLowerCase();
-  const rows=SEED_PHRASES.filter(p=>!q||p.en.toLowerCase().includes(q)||p.br.toLowerCase().includes(q));
-  const el=document.getElementById('plist');
-  if(!rows.length){ el.innerHTML='<div class="empty">No match.</div>'; return; }
-  el.innerHTML=rows.map(p=>{
-    const chk=NEEDCHK.has(p.src);
-    return `<div class="pcard">
-      <div class="pur ur">${line(p.br,{sukun:false})}</div>
-      <div class="plat">${h(p.br)}</div>
-      <div class="pen">${h(p.en)}</div>
-      <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
-        <button class="play" onclick="speak('',${esc(p.br)})">${PLAYSVG}</button>
-        <button class="btn ghost" style="padding:7px 11px;font-size:12.5px"
-                onclick="document.getElementById('src').value=${esc(p.br)};convert();showTab('tools')">Convert</button>
-        <span class="badge${chk?' chk':''}">${h(p.src)}</span>
-      </div>
-    </div>`;
-  }).join('');
+  const row=(br,script,en,urdu)=>`<article class="lexrow made">${rowInside(br,br,'',en,script,urdu)}</article>`;
+  const has=(...texts)=>!q||texts.some(t=>t.toLowerCase().includes(q)||plain(t).includes(plain(q)));
+  const groups=SITEPHRASES.map(([title,rows])=>[title,rows.filter(r=>has(...r)).map(r=>row(...r))])
+    .concat([['From Brahui texts',SEED_PHRASES.filter(p=>has(p.en,p.br)).map(p=>row(p.br,line(p.br,{sukun:false}),p.en,''))]])
+    .filter(([,rows])=>rows.length);
+  document.getElementById('plist').innerHTML=groups.map(([title,rows])=>`<section class="panel"><h2>${h(title)}</h2>${rows.join('')}</section>`).join('')
+    ||'<div class="empty">No phrase has this.</div>';
 }
+document.getElementById('plist').addEventListener('click',e=>{
+  if(sayRow(e)) return;
+  const b=e.target.closest('.rword'); if(b) b.previousElementSibling.click();
+});
 
 /* ---------- 7b. LEARN ----------
    A dictionary answers a question you already have. Learning needs the other
@@ -9732,9 +9849,9 @@ function touchStreak(){
 }
 
 const LEVELS=[
-  {id:'core100', n:100,  t:'Core 100',  s:'The hundred commonest words in the corpus'},
-  {id:'core300', n:300,  t:'Core 300',  s:'Enough to follow the gist of a folktale'},
-  {id:'core1000',n:1000, t:'Core 1000', s:'The long tail where reading gets comfortable'}
+  {id:'core100', n:100,  t:'First 100 words',  s:'You meet these in almost every sentence'},
+  {id:'core300', n:300,  t:'First 300 words',  s:'Enough to follow a simple story'},
+  {id:'core1000',n:1000, t:'First 1,000 words', s:'Reading becomes comfortable'}
 ];
 /* Only words the corpus actually counted can be ordered by frequency. */
 function byFreq(){
@@ -9752,7 +9869,7 @@ function deckCard(kind,key,title,sub,ws){
   const p=pct(done,n);
   return `<button class="lcard${p===100?' done':''}" data-deck="${kind}:${h(key)}">
     <div class="lt">${h(title)}<span class="lc">${done}/${n}</span></div>
-    <div class="ls">${h(sub)}${due?` · <b>${due} due</b>`:''}</div>
+    <div class="ls">${h(sub)}${due?`${sub?' · ':''}<b>${due} to review</b>`:''}</div>
     <div class="prog"><i style="width:${p}%"></i></div>
   </button>`;
 }
@@ -9764,34 +9881,32 @@ function renderLearn(){
   if(!cont) return;
   if(!DICT.length){ cont.innerHTML=''; return; }
 
-  const due=allDue(), learned=DICT.filter(w=>isLearned(w.id));
+  const due=allDue(), learned=DICT.filter(w=>isLearned(w.id)), seen=Object.keys(PROG.cards).length;
   cont.innerHTML=due.length
     ? `<div class="contcard"><div class="ct"><b>${due.length} word${due.length===1?'':'s'} to review</b>
-         <div class="note">Due today. Reviewing on the day it falls due is the whole point of the schedule.</div></div>
+         <div class="note">You learned these before. Look at them again today to keep them.</div></div>
        <button class="btn primary" data-deck="due:all">Review now</button></div>`
-    : `<div class="contcard"><div class="ct"><b>Nothing due today</b>
-         <div class="note">${learned.length?'Everything you have learned is still resting. Start a new level or topic below.':'Start with Core 100 — the hundred words you cannot read a sentence without.'}</div></div>
-       <button class="btn primary" data-deck="level:core100">${learned.length?'Learn something new':'Start Core 100'}</button></div>`;
+    : `<div class="contcard"><div class="ct"><b>${seen?'Nothing to review today':'Learn your first Brahui words'}</b>
+         <div class="note">${seen?'Learn some new words, or choose a topic below.':'20 words at a time, with sound. Start with the 100 used most.'}</div></div>
+       <button class="btn primary" data-deck="level:core100">${seen?'Learn new words':'Start'}</button></div>`;
 
   document.getElementById('l-levels').innerHTML=
     LEVELS.map(lv=>deckCard('level',lv.id,lv.t,lv.s,levelWords(lv))).join('');
 
-  document.getElementById('l-topics').innerHTML=CATS.filter(([k])=>k!=='all')
-    .map(([k,label])=>{ const ws=topicWords(k); return ws.length?deckCard('topic',k,label,`${ws.length} words`,ws):''; })
+  document.getElementById('l-topics').innerHTML=CATS.filter(([k])=>k!=='all'&&k!=='gram')
+    .map(([k,label])=>{ const ws=topicWords(k); return ws.length?deckCard('topic',k,label,'',ws):''; })
     .join('');
 
   document.getElementById('l-practice').innerHTML=`
-    <button class="praccard" data-deck="mode:flash"><b>Flashcards</b><span>See the word, recall the meaning</span></button>
-    <button class="praccard" data-deck="mode:quiz"><b>Multiple choice</b><span>Pick the Brahui for an English word</span></button>
-    <button class="praccard" data-deck="mode:listen"><b>Listening</b><span>Hear it, choose the meaning</span></button>`;
+    <button class="praccard" data-deck="mode:flash"><b>Flashcards</b><span>See the word and remember its meaning</span></button>
+    <button class="praccard" data-deck="mode:quiz"><b>Choose the word</b><span>Find the Brahui for an English word</span></button>
+    <button class="praccard" data-deck="mode:listen"><b>Listening</b><span>Hear a word and choose its meaning</span></button>`;
 
-  const seen=Object.keys(PROG.cards).length;
-  document.getElementById('l-stats').innerHTML=`<div class="lstats">
+  document.getElementById('l-stats').innerHTML=seen?`<div class="lstats">
     <div><b>${learned.length}</b> learned</div>
     <div><b>${seen}</b> started</div>
-    <div><b>${due.length}</b> due today</div>
-    <div><b>${PROG.streak||0}</b> day streak</div>
-    <div><b>${DICT.length}</b> in the dictionary</div></div>`;
+    <div><b>${due.length}</b> to review today</div>
+    <div><b>${PROG.streak||0}</b> day${PROG.streak===1?'':'s'} in a row</div></div>`:'';
 }
 
 /* One delegated listener covers every deck button, including the ones that are
@@ -9804,7 +9919,7 @@ document.getElementById('tab-learn').addEventListener('click',e=>{
   else if(kind==='topic') startStudy('flash',topicWords(key),CATLABEL[key]||key);
   else if(kind==='due')   startStudy('flash',allDue(),'Review');
   else if(kind==='mode')  startStudy(key,studyPool(),
-    key==='quiz'?'Multiple choice':key==='listen'?'Listening':'Flashcards');
+    key==='quiz'?'Choose the word':key==='listen'?'Listening':'Flashcards');
 });
 /* Practice with no deck chosen: what is due first, then what is new. */
 function studyPool(){
@@ -9845,7 +9960,7 @@ function renderStudy(){
   if(ST.i>=ST.queue.length){
     touchStreak();
     body.innerHTML=`<div class="stdone"><div class="big">${ST.right}/${ST.queue.length}</div>
-      <p class="note">Session finished. Cards you missed come back today; the rest are scheduled further out.</p>
+      <p class="note">Well done. The words you missed come back today, and the others later.</p>
       <div class="btnrow" style="justify-content:center">
         <button class="btn primary" onclick="endStudy()">Done</button></div></div>`;
     return;
@@ -9858,12 +9973,11 @@ function renderStudy(){
 function renderFlash(w,body){
   const ur=urOf(w);
   body.innerHTML=`<div class="flash">
-      <div class="fq">${h(w.br)}</div>
+      <div class="fq">${h(brOf(w))}</div>
       <div class="fur ur">${ur}</div>
-      <div class="fipa">/${lineIPA(w.br)}/</div>
-      <div class="btnrow" style="justify-content:center;margin-top:14px">
-        <button class="btn" data-say-now>▶ Hear it</button></div>
-      ${ST.shown?`<div class="fa">${h(w.en)}</div>${exHTML(w)}`:''}
+            <div class="btnrow" style="justify-content:center;margin-top:14px">
+        <button class="btn" data-say-now>Listen</button></div>
+      ${ST.shown?`<div class="fa">${h(enOf(w))}${urduOf(w)?`<div class="note" lang="ur" dir="rtl">${h(urduOf(w))}</div>`:''}</div>${exHTML(w)}`:''}
     </div>
     ${ST.shown
       ? `<div class="grades">
@@ -9890,11 +10004,11 @@ function renderChoice(w,body){
   const listen=ST.mode==='listen';
   body.innerHTML=`<div class="flash">
       ${listen
-        ? `<div class="btnrow" style="justify-content:center"><button class="btn primary" data-say-now>▶ Play again</button></div>`
-        : `<div class="fq">${h(w.en)}</div>`}
+        ? `<div class="btnrow" style="justify-content:center"><button class="btn primary" data-say-now>Listen again</button></div>`
+        : `<div class="fq">${h(enOf(w))}</div>`}
     </div>
     <div class="choices">${opts.map(o=>`<button class="choice" data-pick="${h(o.id)}">${
-      listen?h(o.en):`${h(o.br)} <span class="note">${line(o.br,{sukun:false})}</span>`}</button>`).join('')}</div>`;
+      listen?h(enOf(o)):`${h(brOf(o))} <span class="ur" style="font-size:20px">${h(urOf(o))}</span>`}</button>`).join('')}</div>`;
   if(listen) speak(line(w.br,{sukun:false}),w.br);
 }
 
@@ -9997,6 +10111,8 @@ loadVoicePrefs();
 engineChanged();
 renderSounds();
 renderPhrases();
+/* The page's own weight first, then the Urdu and the phrases. */
+if(document.readyState==='complete') loadSite(); else addEventListener('load',loadSite);
 /* loadDict is async, so anything that needs DICT waits on it. */
 loadDict().then(function(){
   /* Learn is built from DICT — frequency order and category counts — so it can
