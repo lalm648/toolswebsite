@@ -32,7 +32,7 @@ export function voiceLetters(text: string): string {
   return /[a-zāīū]/.test(read) && /^[a-zāīūḍḷṉṛṭ' ,.?!]+$/.test(read) ? read : "";
 }
 /** Changed when clips are remade, so nobody keeps hearing the earlier ones. AUDIOREV in public/brahui/index.html is the same. */
-export const CLIP_REV = "20261231-clear";
+export const CLIP_REV = "20261231-smooth";
 export const clipAddress = (key: string) => `/brahui/audio/${key}.m4a?v=${CLIP_REV}`;
 /** Where a sentence with no sound file is spoken. */
 export const voiceAddress = (text: string) => `/api/brahui-voice?v=13&text=${encodeURIComponent(asSaid(text.normalize("NFC").toLowerCase()) + (/\?\s*$/.test(text) ? "?" : ""))}`;
