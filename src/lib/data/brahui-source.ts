@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { APP_DATA_SHAPE, buildAppData } from "@/lib/data/brahui-app-data";
 import { buildTranslatorData, type LexiconDetail } from "@/lib/data/brahui-translator-data";
 import { parseUrduMeanings, readCheckedUrdu } from "@/lib/data/brahui-urdu";
 import { dictionaryRows, type DictionaryRow } from "@/lib/data/brahui-browse";
@@ -32,3 +34,14 @@ export function readWordPages(): WordPage[] {
 
 let rows: DictionaryRow[] | undefined;
 export const readDictionaryRows = () => (rows ??= dictionaryRows(readTranslatorData(), readWordPages()));
+
+let app: { words: string; more: string; made: string } | undefined;
+/** What the Android app fetches when the words have changed. `made` is the same mark brahui-app/scripts/make-data.mjs gives. */
+export function readAppData() {
+  if (app) return app;
+  const { html, detail, decisions } = readFiles();
+  const data = buildAppData(html, detail, decisions);
+  const [words, more] = [JSON.stringify(data.words), JSON.stringify(data.more)];
+  const made = createHash("sha256").update(words).update(more).digest("hex").slice(0, 12);
+  return (app = { words, more, made: JSON.stringify({ made, shape: APP_DATA_SHAPE }) });
+}

@@ -29,6 +29,8 @@ const eslintConfig = defineConfig([
     "brahui-studio/vendor/**",
     "brahui-studio/models/**",
     "brahui-studio/data/**",
+    // The Android app has its own packages and its own checks (brahui-app/package.json).
+    "brahui-app/**",
   ]),
 ]);
 

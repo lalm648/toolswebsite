@@ -38,7 +38,7 @@ const withoutTo = (sense: string) => sense.toLowerCase().replace(/^to /, "");
 /** The meaning is part of the address: vaŕ and vár are the same in plain letters. */
 export const wordSlug = (latin: string, gloss: string) => `${address(plainLetters(latin))}-${address(sensesOf(gloss)[0])}`;
 
-export function buildWordPages(data: TranslatorData, detail: LexiconDetail, decisions: Record<string, { v?: string }>, html: string): WordPage[] {
+export function buildWordPages(data: TranslatorData, detail: LexiconDetail, decisions: Record<string, { v?: string }>, html: string, withRelated = true): WordPage[] {
   const engine = loadBrahuiEngine(html);
   const checked = new Map(data.checked);
   const urdu = new Map(data.urdu.map(([sense, words, headword]) => [`${sense}|${headword}`, words]));
@@ -64,11 +64,19 @@ export function buildWordPages(data: TranslatorData, detail: LexiconDetail, deci
   /** What the book says this word is in this sentence: "king-ALL", "do.IMP", "PROP". */
   function glossesOf([brahui, gloss]: Example, latin: string, verb: boolean) {
     const [words, glosses] = [brahui.split(/\s+/), gloss.split(/\s+/)];
-    const stem = verb ? latin.replace(/i[nń]g$/, "") : latin;
+    const stem = stemOf(latin, verb);
     return words.length !== glosses.length ? [] : glosses.filter((_, at) => {
-      const start = trim(words[at]).split("-")[0];
-      return start === stem || start.replace(/(.)\1$/, "$1") === stem;
+      return startsOf(words[at]).includes(stem);
     });
+  }
+  const stemOf = (latin: string, verb: boolean) => (verb ? latin.replace(/i[nń]g$/, "") : latin);
+  /** What a word of a text can be an entry's form of: itself without its endings, and that with one letter for a double at its end. */
+  const startsOf = (word: string) => { const start = trim(word).split("-")[0]; return [start, start.replace(/(.)\1$/, "$1")]; };
+  /* The whole sentences by the words in them. Without this every word would read every text: over a minute for the app's 6,900. */
+  const wholeWith = new Map<string, Example[]>();
+  for (const example of texts.values()) if (isWhole(example)) for (const start of new Set(example[0].split(/\s+/).flatMap(startsOf))) {
+    const list = wholeWith.get(start);
+    if (list) list.push(example); else wholeWith.set(start, [example]);
   }
   const means = (gloss: string, wanted: Set<string>) => wanted.has(gloss.split("-")[0].replace(/\./g, " ").toLowerCase());
   /* The app lists sentences by spelling alone, so xalk "village" came with xalk "struck",
@@ -78,7 +86,7 @@ export function buildWordPages(data: TranslatorData, detail: LexiconDetail, deci
   function sentencesFor(own: Example[], latin: string, verb: boolean, senses: string[]) {
     const wanted = new Set(senses.map(withoutTo));
     const about = (example: Example) => glossesOf(example, latin, verb).some((gloss) => means(gloss, wanted));
-    const sure = [...own.filter(about), ...[...texts.values()].filter((example) => isWhole(example) && about(example)).sort((a, b) => a[2].length - b[2].length)];
+    const sure = [...own.filter(about), ...(wholeWith.get(stemOf(latin, verb)) ?? []).filter(about).sort((a, b) => a[2].length - b[2].length)];
     // The book words a meaning in more than one way ("cock", "rooster"), so its own choice may stay.
     const likely = own.filter((example) => !about(example) && !glossesOf(example, latin, verb).some((gloss) => another(gloss, verb)));
     const unique = [...new Map(sure.map((example) => [example[0], example])).values()];
@@ -130,6 +138,7 @@ export function buildWordPages(data: TranslatorData, detail: LexiconDetail, deci
     used.add(page.slug);
   }
 
+  if (!withRelated) return pages;
   /* Words that share a meaning first, then the same kind of word, then what is next to it. */
   pages.forEach((page, at) => {
     const mine = new Set(page.senses.map(withoutTo));
