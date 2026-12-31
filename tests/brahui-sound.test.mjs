@@ -48,6 +48,7 @@ test("our letters are written as the voice reads them, or not at all", () => {
   assert.equal(voiceLetters("kʰaŧŧár gʰorí bʰallun"), "kaṭṭār gorī bhallun");
   // خوا is one sound: "khuā" was heard as "qwá".
   assert.equal(voiceLetters("xuája xurma"), "khwāja khurma");
+  assert.equal(voiceLetters("kane xuaş e"), "kane khwash e");
   // Words from the owner's tick list are said as heard there, with their endings but not inside another word.
   assert.equal(voiceLetters("pʰur kʰuriyáná pʰursilá jʰaŧ."), "purr kurriyānā pursilā jhaṭṭ");
   for (const text of ["", "5 meļ", "نن مشا", "...", "a<b"]) assert.equal(voiceLetters(text), "", text);
@@ -56,8 +57,8 @@ test("our letters are written as the voice reads them, or not at all", () => {
 });
 
 test("a question stays a question in the address", () => {
-  assert.equal(voiceAddress("Ní antae bataves?"), `/api/brahui-voice?v=11&text=${encodeURIComponent("ní antae bataves?")}`);
-  assert.equal(voiceAddress("dá kasar."), "/api/brahui-voice?v=11&text=d%C3%A1%20kasar");
+  assert.equal(voiceAddress("Ní antae bataves?"), `/api/brahui-voice?v=12&text=${encodeURIComponent("ní antae bataves?")}`);
+  assert.equal(voiceAddress("dá kasar."), "/api/brahui-voice?v=12&text=d%C3%A1%20kasar");
 });
 
 test("Brahui typed without marks or in script is said as the dictionary writes it", () => {

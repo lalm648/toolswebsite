@@ -183,7 +183,7 @@ The owner asked for the first two on 24 December. Both are built.
   - Not settled, to ask the owner: ونے، ہنچ. Long sentences stay word by word.
 - [ ] **Latin spelling of 13 words to add.** On 24 December the owner chose Add for اللہ، بھاز، اسکان، بابت، ادب، خوش، کوئٹہ، شوندار، کروئی، متل، خواست، ہڑتوم and لاک ("luck"). Their Latin spelling in `decisions.json` is a computer guess from the script (*alalh*, *koŧh*), so get the owner's spelling before adding them to the dictionary. *Lák* is also "hundred thousand" there already.
 - [x] **Giant and fever** (26 December). Giant is *deb*, دیب with dál and a long *e*; *dev* stays, after it. Fever is *iļ*, اِڷ (the owner typed "illh"), and "I have a fever" is *kane iļ e*. Both are in the app's own list, marked SPKR.
-- [ ] **91 words with two vowels together.** *Xuája* is written خَُاجہ, *guan* گَُن and *raís* رَِیس. Suggested: خواجہ، گوَن، رئیس. Needs a decision, then a change to `toUrdu` in `public/brahui/index.html`.
+- [ ] **Words with two vowels together.** *Xuaş* and every word with *xua* or *xuá* is settled (31 December): the owner says "khowash, waao has zabar", so it is خوَش and خوَاجہ, and the voice says "khwash". `isXua` in `public/brahui/index.html` writes it, and 35 clips were made again. Still to ask: *guan* گَُن (گوَن?) and *raís* رَِیس (رئیس?).
 - [ ] **6,025 possible new words** in the "Words to add" tab. The meanings are computer guesses.
 - [ ] **Recording.** The recorder was tested with a simulated microphone only, never with a real one or a real voice.
 - [ ] **Google Search Console:** request indexing for `/tools/dictionary/brahui-translator`, and share the search data or the names of the rival sites. Semrush has no results data for "brahui dictionary".

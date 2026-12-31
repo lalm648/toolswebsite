@@ -41,3 +41,7 @@ test("a rewrite touches nothing but the script, and a second run changes nothing
   assert.equal(changed.length, 1);
   assert.equal(fixed, html);
 });
+
+test("xuaş and xuája have a waao that carries the vowel", () => {
+  for (const [latin, script] of [["xuaş", "خوَش"], ["xuaşşí", "خوَشِّی"], ["xuája", "خوَاجہ"], ["xudá", "خُدَا"], ["kan-e xuaş e", "کَنے خوَش اے"]]) assert.equal(spell(latin).normalize("NFC"), script.normalize("NFC"));
+});
