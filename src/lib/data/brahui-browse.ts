@@ -3,7 +3,7 @@
   less the grammar codes the source book lists beside its words ("COP.PRS.3SG"), which mean nothing to a reader.
 */
 import { plainLetters, type TranslatorData } from "../tools/brahui-translate.ts";
-import { letterOf, type DictionaryRow } from "./brahui-address.ts";
+import { letterName, letterOf, type DictionaryRow } from "./brahui-address.ts";
 import { KINDS, type WordPage } from "./brahui-word-pages.ts";
 
 export * from "./brahui-address.ts";
@@ -46,5 +46,5 @@ export function byLetter(rows: DictionaryRow[]): Array<{ letter: string; rows: D
     const letter = letterOf(row[0]);
     groups.set(letter, [...(groups.get(letter) ?? []), row]);
   }
-  return [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([letter, list]) => ({ letter, rows: list }));
+  return [...groups].sort(([a], [b]) => letterName(a).localeCompare(letterName(b))).map(([letter, list]) => ({ letter, rows: list }));
 }

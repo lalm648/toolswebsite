@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type FormEvent } from "react";
 import { DICTIONARY_HOME, rowAddress, type DictionaryRow } from "@/lib/data/brahui-address";
+import { easyLetters } from "@/lib/tools/brahui-easy";
 import { createLookup } from "@/lib/tools/brahui-lookup";
 import { sharedLink } from "@/lib/tools/brahui-kept";
 
@@ -37,7 +38,7 @@ function Open({ href, ...rest }: ComponentProps<"a"> & { href: string }) {
   return href.includes("#") ? <a href={href} {...rest} /> : <Link prefetch={false} href={href} {...rest} />;
 }
 
-const EXAMPLES = ["water", "to eat", "پانی", "bádşá"];
+const EXAMPLES = ["water", "to eat", "پانی", "baadshaa"];
 const chip = "inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--outline-soft)] bg-[var(--surface-card)] px-4 text-base text-[var(--ink-900)] transition-colors hover:border-[var(--accent-500)] hover:text-[var(--accent-700)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring-soft)]";
 
 export default function BrahuiLookup({ main = false }: { main?: boolean }) {
@@ -101,8 +102,8 @@ export default function BrahuiLookup({ main = false }: { main?: boolean }) {
               const [latin, script, kind, meaning, urdu, , audio, at] = row;
               return (
                 <li key={at}>
-                  {audio ? <button type="button" data-say={audio} aria-label={`Listen to ${latin}`} /> : <i />}
-                  <p><Open href={rowAddress(row)} onClick={() => remember(row)}><b lang="brh">{latin}</b></Open>{kind ? <> <small>{kind}</small></> : null}<span>{meaning}</span></p>
+                  {audio ? <button type="button" data-say={audio} aria-label={`Listen to ${easyLetters(latin)}`} /> : <i />}
+                  <p><Open href={rowAddress(row)} onClick={() => remember(row)}><b lang="brh">{easyLetters(latin)}</b></Open>{kind ? <> <small>{kind}</small></> : null}<span>{meaning}</span></p>
                   <p dir="rtl"><span lang="brh-Arab">{script}</span>{urdu ? <small lang="ur">{urdu}</small> : null}</p>
                 </li>
               );
@@ -116,7 +117,7 @@ export default function BrahuiLookup({ main = false }: { main?: boolean }) {
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-[var(--muted-foreground)]">{seen.length ? "Opened before" : "Try"}</span>
           {seen.length
-            ? seen.map(([latin, meaning, href]) => <Open key={href} href={href} className={chip}><b lang="brh" className="font-semibold">{latin}</b><span className="text-[var(--muted-foreground)]">{meaning}</span></Open>)
+            ? seen.map(([latin, meaning, href]) => <Open key={href} href={href} className={chip}><b lang="brh" className="font-semibold">{easyLetters(latin)}</b><span className="text-[var(--muted-foreground)]">{meaning}</span></Open>)
             : EXAMPLES.map((example) => <button key={example} type="button" dir="auto" onClick={() => type(example)} className={chip}>{example}</button>)}
         </div>
       ) : null}

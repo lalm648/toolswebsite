@@ -7,6 +7,7 @@ import BrahuiRows from "@/components/tool/BrahuiRows";
 import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
 import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
 import BrahuiWordLinks from "@/components/tool/BrahuiWordLinks";
+import { easyLetters } from "@/lib/tools/brahui-easy";
 import { byLetter, DICTIONARY_HOME } from "@/lib/data/brahui-browse";
 import { readDictionaryRows, readWordPages } from "@/lib/data/brahui-source";
 import { getToolBySlug } from "@/lib/data/tools";
@@ -32,7 +33,7 @@ export default function BrahuiDictionaryPage() {
       path={tool.href} name={tool.title} description={tool.description} faqTitle="Questions about the Brahui dictionary" faq={content.faq}
       about={{
         "@type": "DefinedTermSet", name: "Brahui Dictionary", description: tool.description, inLanguage: ["brh", "en", "ur"], isAccessibleForFree: true,
-        hasDefinedTerm: common.map(([latin, script, , meaning, , , , slug]) => ({ "@type": "DefinedTerm", "@id": `https://www.webutilia.com${DICTIONARY_HOME}/${slug}#term`, name: latin, alternateName: script, description: meaning, inLanguage: "brh" })),
+        hasDefinedTerm: common.map(([latin, script, , meaning, , , , slug]) => ({ "@type": "DefinedTerm", "@id": `https://www.webutilia.com${DICTIONARY_HOME}/${slug}#term`, name: easyLetters(latin), alternateName: [script, latin], description: meaning, inLanguage: "brh" })),
       }}
     >
       <header className="mx-auto max-w-4xl space-y-4 pt-2 sm:pt-6">

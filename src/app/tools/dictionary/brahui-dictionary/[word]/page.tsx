@@ -7,8 +7,9 @@ import BrahuiLookup from "@/components/tool/BrahuiLookup";
 import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
 import BrahuiSound from "@/components/tool/BrahuiSound";
 import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
-import { letterOf, rowAddress } from "@/lib/data/brahui-browse";
+import { letterName, letterOf, rowAddress } from "@/lib/data/brahui-browse";
 import { readDictionaryRows, readWordPages } from "@/lib/data/brahui-source";
+import { easyLetters, sayLetters } from "@/lib/tools/brahui-easy";
 import { sharedLink } from "@/lib/tools/brahui-kept";
 import type { WordPage, Written } from "@/lib/data/brahui-word-pages";
 import { buildMetadata, siteUrl } from "@/lib/seo/metadata";
@@ -39,8 +40,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const count = page.examples.length;
   const offers = [count && `see it in ${count} Brahui ${count === 1 ? "sentence" : "sentences"} with English`, page.audio && "hear how it sounds"].filter(Boolean).join(", and ");
   return buildMetadata(
-    `${page.latin}${page.typed === page.latin ? "" : ` (${page.typed})`} in Brahui means “${page.senses[0]}” | Webutilia`,
-    `The Brahui word ${page.latin} (${page.script}) means ${meaning(page)}.${urdu}${offers ? ` ${offers[0].toUpperCase()}${offers.slice(1)}.` : ""}`,
+    `${easyLetters(page.latin)} in Brahui means “${page.senses[0]}” | Webutilia`,
+    `The Brahui word ${easyLetters(page.latin)} (${page.script}) means ${meaning(page)}.${urdu}${offers ? ` ${offers[0].toUpperCase()}${offers.slice(1)}.` : ""}`,
     { path: `${HOME}/${page.slug}`, category: "Dictionary" },
   );
 }
@@ -52,7 +53,7 @@ function Script({ children, className = "" }: { children: string; className?: st
 function Cell({ form }: { form?: Written }) {
   return (
     <td className="py-2 pr-4 align-top">
-      {form ? <><b lang="brh" className="block font-semibold">{form[0]}</b><Script className="text-base text-[var(--muted-foreground)]">{form[1]}</Script></> : <span className="text-[var(--muted-foreground)]">—</span>}
+      {form ? <><b lang="brh" className="block font-semibold">{easyLetters(form[0])}</b><Script className="text-base text-[var(--muted-foreground)]">{form[1]}</Script></> : <span className="text-[var(--muted-foreground)]">—</span>}
     </td>
   );
 }
@@ -63,15 +64,17 @@ export default async function BrahuiWordPage({ params }: Props) {
 
   const url = `${siteUrl}${HOME}/${page.slug}`;
   const letter = letterOf(page.latin);
-  const crumbs = [["Home", siteUrl], ["Dictionary", `${siteUrl}/tools/dictionary`], ["Brahui Dictionary", `${siteUrl}${HOME}`], [`Words with ${letter.toUpperCase()}`, `${siteUrl}${HOME}/letter/${letter}`], [page.latin, url]];
+  const easy = easyLetters(page.latin);
+  const said = sayLetters(page.latin);
+  const crumbs = [["Home", siteUrl], ["Dictionary", `${siteUrl}/tools/dictionary`], ["Brahui Dictionary", `${siteUrl}${HOME}`], [`Words with ${letterName(letter)}`, `${siteUrl}${HOME}/letter/${letter}`], [easy, url]];
   // What stands next to it in the dictionary, as on a printed page.
   const all = readDictionaryRows();
   const at = all.findIndex((row) => row[7] === page.slug);
   const near = all.slice(Math.max(0, at - 5), at + 6);
   const jsonLd = [
     {
-      "@context": "https://schema.org", "@type": "DefinedTerm", "@id": `${url}#term`, url, name: page.latin,
-      alternateName: [...new Set([page.script, page.typed])], description: page.senses.join("; "), inLanguage: "brh",
+      "@context": "https://schema.org", "@type": "DefinedTerm", "@id": `${url}#term`, url, name: easy,
+      alternateName: [...new Set([page.script, page.typed, page.latin])], description: page.senses.join("; "), inLanguage: "brh",
       inDefinedTermSet: { "@type": "DefinedTermSet", name: "Brahui Dictionary", url: `${siteUrl}${HOME}` },
     },
     {
@@ -89,8 +92,8 @@ export default async function BrahuiWordPage({ params }: Props) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-[var(--muted-foreground)]">
           <Link href={HOME} className="hover:text-[var(--accent-700)]">Brahui Dictionary</Link><span aria-hidden="true">›</span>
-          <Link prefetch={false} href={`${HOME}/letter/${letter}`} className="hover:text-[var(--accent-700)]">{letter.toUpperCase()}</Link><span aria-hidden="true">›</span>
-          <span className="font-medium text-[var(--ink-900)]">{page.latin}</span>
+          <Link prefetch={false} href={`${HOME}/letter/${letter}`} className="hover:text-[var(--accent-700)]">{letterName(letter)}</Link><span aria-hidden="true">›</span>
+          <span className="font-medium text-[var(--ink-900)]">{easy}</span>
         </nav>
 
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
@@ -98,31 +101,32 @@ export default async function BrahuiWordPage({ params }: Props) {
           <header className={card}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink-900)] sm:text-4xl">
-                <span lang="brh">{page.latin}</span>{" "}
+                <span lang="brh">{easy}</span>{" "}
                 <Script className="text-3xl sm:text-4xl">{page.script}</Script>
               </h1>
               {page.audio ? <BrahuiSound audio={page.audio} word={page.latin} /> : null}
             </div>
+            {said === easy ? null : <p className="mt-2 text-lg leading-8 text-[var(--ink-900)]"><span className="text-[var(--muted-foreground)]">Say it: </span>{said}</p>}
             <p className="mt-4 text-lg leading-8 text-[var(--ink-900)]">
               <span className="text-[var(--muted-foreground)]">Brahui {page.kind}: </span>
               <strong>{page.senses.join(", ")}</strong>
             </p>
             {page.urdu.length ? <p className="mt-1 text-lg leading-9 text-[var(--ink-900)]"><span className="text-[var(--muted-foreground)]">In Urdu: </span><span lang="ur" dir="rtl">{page.urdu.join("، ")}</span></p> : null}
             <p className="mt-3 text-sm leading-6 text-[var(--muted-foreground)]">
-              {page.typed !== page.latin ? <>In plain letters: <b className="text-[var(--ink-900)]">{page.typed}</b>. </> : null}
+              {page.latin === easy ? null : <>In the letters of the books: <span lang="brh">{page.latin}</span>. </>}
               A Brahui speaker has confirmed this word.
               {page.audio ? <> The sound is an <BrahuiVoiceCredit /></> : null}
             </p>
           </header>
 
           <section aria-labelledby="sentences" className={card}>
-            <h2 id="sentences" className={heading}>Sentences with {page.latin}</h2>
+            <h2 id="sentences" className={heading}>Sentences with {easy}</h2>
             {page.examples.length ? null : <p className="mt-3 text-base leading-7 text-[var(--muted-foreground)]">We have not found a sentence with this meaning yet.</p>}
             <ul className="mt-4 divide-y divide-[var(--outline-soft)] empty:hidden">
               {page.examples.map((example) => (
                 <li key={example.latin} className="space-y-1 py-4 first:pt-0 last:pb-0">
                   <div className="flex items-start justify-between gap-3">
-                    <p lang="brh" className="pt-2 text-lg font-semibold leading-7 text-[var(--ink-900)]">{example.latin}</p>
+                    <p lang="brh" className="pt-2 text-lg font-semibold leading-7 text-[var(--ink-900)]">{easyLetters(example.latin)}</p>
                     {example.audio ? <BrahuiSound small audio={example.audio} word={example.latin} /> : null}
                   </div>
                   <p lang="brh-Arab" dir="rtl" className="text-lg leading-9 text-[var(--ink-900)]">{example.script}</p>
@@ -139,7 +143,7 @@ export default async function BrahuiWordPage({ params }: Props) {
                 {page.phrases.map((phrase) => (
                   <li key={phrase.latin} className="flex items-start justify-between gap-3 text-lg leading-8 text-[var(--ink-900)]">
                     <div>
-                      <b lang="brh">{phrase.latin}</b> <Script>{phrase.script}</Script>
+                      <b lang="brh">{easyLetters(phrase.latin)}</b> <Script>{phrase.script}</Script>
                       <span className="block text-base text-[var(--muted-foreground)]">{phrase.english} · <span lang="ur" dir="rtl">{phrase.urdu}</span></span>
                     </div>
                     {phrase.audio ? <BrahuiSound small audio={phrase.audio} word={phrase.latin} /> : null}
@@ -151,10 +155,10 @@ export default async function BrahuiWordPage({ params }: Props) {
 
           {page.forms.length ? (
             <section aria-labelledby="forms" className={card}>
-              <h2 id="forms" className={heading}>Forms of {page.latin}</h2>
+              <h2 id="forms" className={heading}>Forms of {easy}</h2>
               <p className="mt-2 text-base leading-7 text-[var(--muted-foreground)]">
                 Taken from Brahui texts and a Brahui speaker. A dash means we have not found that form yet.
-                {page.command ? <> To tell one person to do it: <b lang="brh" className="text-[var(--ink-900)]">{page.command[0]}</b>.</> : null}
+                {page.command ? <> To tell one person to do it: <b lang="brh" className="text-[var(--ink-900)]">{easyLetters(page.command[0])}</b>.</> : null}
               </p>
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-left text-base text-[var(--ink-900)]">
@@ -177,7 +181,7 @@ export default async function BrahuiWordPage({ params }: Props) {
               {page.related.map((next) => (
                 <li key={next.slug}>
                   <Link prefetch={false} href={`${HOME}/${next.slug}`} className="block min-h-11 rounded-[var(--radius-sm)] border border-[var(--outline-soft)] bg-[var(--surface-panel)] px-3 py-2 hover:border-[var(--accent-300)]">
-                    <b lang="brh" className="block text-[var(--ink-900)]">{next.latin}</b>
+                    <b lang="brh" className="block text-[var(--ink-900)]">{easyLetters(next.latin)}</b>
                     <span className="text-sm text-[var(--muted-foreground)]">{next.sense}</span>
                   </Link>
                 </li>
@@ -203,13 +207,13 @@ export default async function BrahuiWordPage({ params }: Props) {
               {near.map((row) => (
                 <li key={row[7]}>
                   <Link prefetch={false} href={rowAddress(row)} aria-current={row[7] === page.slug ? "page" : undefined} className="flex min-h-11 items-baseline gap-2 rounded-[var(--radius-sm)] px-2 py-2 text-base hover:bg-[var(--accent-50)] aria-[current=page]:bg-[var(--accent-50)]">
-                    <b lang="brh" className="shrink-0 text-[var(--ink-900)]">{row[0]}</b>
+                    <b lang="brh" className="shrink-0 text-[var(--ink-900)]">{easyLetters(row[0])}</b>
                     <span className="min-w-0 truncate text-[var(--muted-foreground)]">{row[3]}</span>
                   </Link>
                 </li>
               ))}
             </ul>
-            <Link prefetch={false} href={`${HOME}/letter/${letter}`} className={`${link} mt-2 inline-flex min-h-11 items-center px-2 text-base`}>All words with {letter.toUpperCase()}</Link>
+            <Link prefetch={false} href={`${HOME}/letter/${letter}`} className={`${link} mt-2 inline-flex min-h-11 items-center px-2 text-base`}>All words with {letterName(letter)}</Link>
           </nav>
           <a href={sharedLink("/tools/dictionary/brahui-translator", { from: "en", text: page.senses[0] })} className={`${card} block transition-colors hover:border-[var(--accent-500)]`}>
             <b className="text-lg text-[var(--ink-900)]">Use it in a sentence</b>

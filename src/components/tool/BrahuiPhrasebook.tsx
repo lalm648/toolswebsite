@@ -6,6 +6,7 @@
 */
 import Link from "next/link";
 import type { WordPage } from "@/lib/data/brahui-word-pages";
+import { easyLetters } from "@/lib/tools/brahui-easy";
 import { urduForMeaning, type TranslatorData } from "@/lib/tools/brahui-translate";
 
 export const everydayWords: Array<[heading: string, words: string[]]> = [
@@ -61,7 +62,7 @@ export default function BrahuiPhrasebook({ data, pages }: { data: TranslatorData
                 <tr key={row.english + row.latin}>
                   <td className="py-2 pr-3">{row.english}</td>
                   <td className="py-2 pr-3" lang="ur" dir="rtl">{row.urdu}</td>
-                  <td className="py-2 pr-3 font-semibold" lang="brh">{linked(row.latin, row.english) ? <Link prefetch={false} href={`/tools/dictionary/brahui-dictionary/${linked(row.latin, row.english)}`} className="text-[var(--accent-700)] underline underline-offset-2">{row.latin}</Link> : row.latin}</td>
+                  <td className="py-2 pr-3 font-semibold" lang="brh">{linked(row.latin, row.english) ? <Link prefetch={false} href={`/tools/dictionary/brahui-dictionary/${linked(row.latin, row.english)}`} className="text-[var(--accent-700)] underline underline-offset-2">{easyLetters(row.latin)}</Link> : easyLetters(row.latin)}</td>
                   <td className="py-2 text-lg" lang="brh" dir="rtl">{row.script}</td>
                 </tr>
               ))}

@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
+import { SOUND_STARTS } from "@/components/tool/BrahuiRowSounds";
+import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
 import BrahuiOtherLanguages from "@/components/tool/BrahuiOtherLanguages";
 import { Button } from "@/components/ui/button";
 import type { PhraseGroup } from "@/lib/data/brahui-topics";
+import { easyLetters, easyNote } from "@/lib/tools/brahui-easy";
 import { playSounds, type Playing } from "@/lib/tools/brahui-play";
 import { asSaid, clipAddress, soundKey, typedInLetters, voiceAddress, voiceLetters } from "@/lib/tools/brahui-sound";
 import { sentenceLines } from "@/lib/tools/brahui-sentences";
@@ -22,7 +25,7 @@ const WORDS_URL = "/tools/dictionary/brahui-translator/words.json";
 const directions: Array<{ id: Direction; name: string; placeholder: string; examples: string[] }> = [
   { id: "en", name: "English", placeholder: "Type in English", examples: ["where is your house", "how are you", "I was not ill"] },
   { id: "ur", name: "Urdu", placeholder: "اردو میں لکھیں", examples: ["آپ کا نام کیا ہے", "میں گھر جا رہا ہوں", "ان کے لیے"] },
-  { id: "brh", name: "Brahui", placeholder: "Type in Brahui", examples: ["kaná ílum", "ná pin ant e", "نا ارا اراڑیک اے"] },
+  { id: "brh", name: "Brahui", placeholder: "Type in Brahui", examples: ["kanaa eelum", "naa pin ant e", "نا ارا اراڑیک اے"] },
 ];
 /* Letters that English and Urdu keyboards lack. */
 const LETTERS = { latin: [..."áíúŧđŕģļşźń"], script: [..."ڷٹڈڑغخگچپژںے"] };
@@ -175,6 +178,7 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
 
   const play = (addresses: string[]) => {
     audio.current?.stop();
+    document.dispatchEvent(new Event(SOUND_STARTS));
     audio.current = playSounds(addresses, (state) => setSound(state === "failed" || (state === "making" && addresses.some((address) => address.startsWith("/api/"))) ? state : ""));
   };
 
@@ -191,7 +195,7 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
   const turn = () => show(turned, toBrahui ? "brh" : turned ? "ur" : from === "brh" ? "en" : from);
   const hasForm = several && found.some((pick) => pick.verb === "attested");
   const hasRule = several && toBrahui && found.some((pick) => pick.verb === "rule");
-  const plainVerbs = several && toBrahui ? [...new Set(found.filter((pick) => pick.verb === "dictionary").map((pick) => pick.latin))] : [];
+  const plainVerbs = several && toBrahui ? [...new Set(found.filter((pick) => pick.verb === "dictionary").map((pick) => easyLetters(pick.latin)))] : [];
 
   /* What would be kept: only a text that came out whole. */
   const now = useMemo<Kept | null>(() => {
@@ -301,13 +305,13 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
                           {item.latin ? (
                             <>
                               {item.script ? <Line text={item.script} lang={toBrahui ? "brh" : "ur"} /> : null}
-                              <Line text={item.latin} lang={toBrahui ? "brh" : "en"} />
+                              <Line text={toBrahui ? easyLetters(item.latin) : item.latin} lang={toBrahui ? "brh" : "en"} />
                               {!toBrahui && item.byWord && several ? <p className="mt-2 inline-block rounded-[var(--radius-sm)] bg-[var(--warning-surface)] px-3 py-1.5 text-sm font-medium text-[var(--warning-foreground)]">Word by word, not a whole sentence yet</p> : null}
                               {item.other ? (
                                 <div className="mt-3 border-l-[3px] border-[var(--outline-soft)] pl-4">
-                                  <p className="text-sm text-[var(--muted-foreground)]">{item.other.note}</p>
+                                  <p className="text-sm text-[var(--muted-foreground)]">{easyNote(item.other.note)}</p>
                                   <Line small text={`${item.other.script}${item.mark === "?" ? "؟" : item.mark ? "۔" : ""}`} lang="brh" />
-                                  <Line small text={`${item.other.latin}${item.mark}`} lang="brh" />
+                                  <Line small text={`${easyLetters(item.other.latin)}${item.mark}`} lang="brh" />
                                 </div>
                               ) : null}
                             </>
@@ -328,7 +332,7 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
                 </div>
                 {now ? (
                   <div className="flex min-h-12 items-center gap-1 px-2 pb-1 md:px-4">
-                    {canHear ? <button type="button" onClick={() => play(sounds)} aria-label="Listen" title="Listen" className={ICON_BUTTON}><Icon name="play" /></button> : null}
+                    {canHear ? <button type="button" onClick={() => play(sounds)} className={`ml-1 inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent-700)] px-5 text-base font-semibold text-[var(--surface-card)] hover:opacity-90 ${FOCUS}`}><span aria-hidden="true" className="brahui-say" />Listen</button> : null}
                     <span role="status" className="ml-auto text-sm text-[var(--accent-700)]">{shared ? "Link copied" : ""}</span>
                     <button type="button" aria-pressed={starred} onClick={() => star(now)} aria-label="Save this translation" title="Save this translation" className={`${ICON_BUTTON} aria-pressed:text-[var(--accent-700)]`}><Icon name="star" filled={starred} /></button>
                     <button type="button" onClick={share} aria-label="Share this translation" title="Share this translation" className={ICON_BUTTON}><Icon name="share" /></button>
@@ -354,7 +358,7 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
                   {result.words.map((word, index) => picks[index] ? (
                     <button key={index} type="button" aria-expanded={opened === index} aria-pressed={opened === index} onClick={() => setOpened(opened === index ? null : index)} className={`${CHIP} rounded-[var(--radius-sm)] px-3 py-1.5 text-left`}>
                       <span dir="auto" className="block text-sm text-[var(--muted-foreground)]">{toBrahui ? word.source : picks[index]!.english.split(/[;,]/)[0]}</span>
-                      <b lang="brh" className="block font-semibold">{picks[index]!.latin}</b>
+                      <b lang="brh" className="block font-semibold">{easyLetters(picks[index]!.latin)}</b>
                     </button>
                   ) : null)}
                 </div>
@@ -368,7 +372,7 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
                           {openWord.matches.slice(0, 4).map((other, choice) => choice === (chosen[opened!] ?? 0) ? null : (
                             <li key={`${other.id}-${other.latin}-${choice}`} className="flex items-start gap-2 py-3">
                               <div className="min-w-0 flex-1"><Word match={other} play={play} /></div>
-                              <Button type="button" size="sm" variant="secondary" onClick={() => setChosen((picked) => ({ ...picked, [opened!]: choice }))} aria-label={`Use ${other.latin} for ${openWord.source}`}>Use</Button>
+                              <Button type="button" size="sm" variant="secondary" onClick={() => setChosen((picked) => ({ ...picked, [opened!]: choice }))} aria-label={`Use ${easyLetters(other.latin)} for ${openWord.source}`}>Use</Button>
                             </li>
                           ))}
                         </ul>
@@ -396,8 +400,8 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
                   <li key={latin} className="px-4 py-3 text-base leading-7 md:px-6">
                     <p lang="brh" dir="rtl" className="text-xl leading-10 text-[var(--ink-900)]">{script}</p>
                     <p lang="brh" className="flex items-center gap-1 font-semibold text-[var(--ink-900)]">
-                      {soundOf(latin) ? <button type="button" onClick={() => play([soundOf(latin)])} aria-label={`Listen to ${latin}`} title="Listen" className={`${ICON_BUTTON} -ml-2.5`}><Icon name="play" /></button> : null}
-                      {latin}
+                      {soundOf(latin) ? <button type="button" onClick={() => play([soundOf(latin)])} aria-label={`Listen to ${easyLetters(latin)}`} title="Listen" className={`${ICON_BUTTON} -ml-2.5`}><Icon name="play" /></button> : null}
+                      {easyLetters(latin)}
                     </p>
                     <p className="text-[var(--muted-foreground)]">{english}</p>
                   </li>
@@ -429,9 +433,9 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
         <ul className="grid md:grid-cols-2">
           {phrases[group].rows.map((row) => (
             <li key={row.english} className="flex items-center border-b border-[var(--outline-soft)]">
-              {row.audio ? <button type="button" onClick={() => play([clipAddress(row.audio)])} aria-label={`Listen to ${row.brahui[0][0]}`} title="Listen" className={`${ICON_BUTTON} ml-2 md:ml-4`}><Icon name="play" /></button> : null}
+              {row.audio ? <button type="button" data-say={row.audio} aria-label={`Listen to ${easyLetters(row.brahui[0][0])}`} title="Listen" className="ml-2 shrink-0 md:ml-4" /> : null}
               <button type="button" onClick={() => { show(row.typed, "en"); field.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={`grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-4 px-4 py-3 text-left hover:bg-[var(--accent-50)] md:px-6 ${FOCUS}`}>
-                <b lang="brh" className="text-lg font-semibold text-[var(--ink-900)]">{row.brahui[0][0]}</b>
+                <b lang="brh" className="text-lg font-semibold text-[var(--ink-900)]">{easyLetters(row.brahui[0][0])}</b>
                 <span lang="brh" dir="rtl" className="text-xl leading-9 text-[var(--ink-900)]">{row.brahui[0][1]}</span>
                 <span className="text-base text-[var(--muted-foreground)]">{row.english}</span>
                 <span lang="ur" dir="rtl" className="text-base text-[var(--muted-foreground)]">{row.urdu}</span>
@@ -440,6 +444,7 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
           ))}
         </ul>
       </section>
+      <BrahuiRowSounds />
     </div>
   );
 }
@@ -451,9 +456,9 @@ function KeptList({ items, open, star, play }: { items: Kept[]; open: (item: Kep
         <li key={`${item.from}-${item.text}`} className="flex items-center gap-2 py-1">
           <button type="button" onClick={() => open(item)} className={`min-h-11 min-w-0 flex-1 rounded-[var(--radius-sm)] py-1.5 text-left hover:text-[var(--accent-700)] ${FOCUS}`}>
             <span dir="auto" className="block truncate text-sm text-[var(--muted-foreground)]">{item.text}</span>
-            <span className="block truncate text-base font-semibold">{item.latin}</span>
+            <span className="block truncate text-base font-semibold">{item.from === "brh" ? item.latin : easyLetters(item.latin)}</span>
           </button>
-          {item.from !== "brh" && voiceLetters(item.latin) ? <button type="button" onClick={() => play(item.latin)} aria-label={`Listen to ${item.latin}`} title="Listen" className={ICON_BUTTON}><Icon name="play" /></button> : null}
+          {item.from !== "brh" && voiceLetters(item.latin) ? <button type="button" onClick={() => play(item.latin)} aria-label={`Listen to ${easyLetters(item.latin)}`} title="Listen" className={ICON_BUTTON}><Icon name="play" /></button> : null}
           <button type="button" aria-pressed={item.star} onClick={() => star(item)} aria-label={item.star ? `Stop saving ${item.text}` : `Save ${item.text}`} className={`${ICON_BUTTON} aria-pressed:text-[var(--accent-700)]`}><Icon name="star" filled={item.star} /></button>
         </li>
       ))}
@@ -466,13 +471,13 @@ function Word({ match, play }: { match: Match; play: (addresses: string[]) => vo
   return (
     <>
       <div className="flex items-center gap-2">
-        {address ? <button type="button" onClick={() => play([address])} aria-label={`Listen to ${match.latin}`} title="Listen" className={`${ICON_BUTTON} -my-1.5 -ml-2.5`}><Icon name="play" /></button> : null}
-        {match.latin === match.script ? null : <b lang="brh" className="min-w-0 break-words text-lg font-semibold text-[var(--ink-900)]">{match.latin}</b>}
+        {address ? <button type="button" onClick={() => play([address])} aria-label={`Listen to ${easyLetters(match.latin)}`} title="Listen" className={`${ICON_BUTTON} -my-1.5 -ml-2.5`}><Icon name="play" /></button> : null}
+        {match.latin === match.script ? null : <b lang="brh" className="min-w-0 break-words text-lg font-semibold text-[var(--ink-900)]">{easyLetters(match.latin)}</b>}
         <span lang="brh" dir="rtl" className="ml-auto text-xl leading-9 text-[var(--ink-900)]">{match.script}</span>
       </div>
       <p className="break-words text-base leading-7 text-[var(--ink-900)]">{match.english}{match.urdu ? <> · <span lang="ur" dir="rtl">{match.urdu}</span></> : null}</p>
-      {match.latin !== match.script && !/ /.test(match.latin) ? <Link prefetch={false} href={`/tools/dictionary/brahui-dictionary?q=${encodeURIComponent(match.latin)}`} className="inline-block py-1 text-sm font-semibold text-[var(--accent-700)] underline underline-offset-2">In the dictionary</Link> : null}
-      {match.note || match.borrowedFrom ? <p className="text-sm leading-6 text-[var(--muted-foreground)]">{[match.note, match.borrowedFrom && `Borrowed from ${match.borrowedFrom}`].filter(Boolean).join(". ")}</p> : null}
+      {match.latin !== match.script && !/ /.test(match.latin) ? <Link prefetch={false} href={`/tools/dictionary/brahui-dictionary?q=${encodeURIComponent(easyLetters(match.latin))}`} className="inline-block py-1 text-sm font-semibold text-[var(--accent-700)] underline underline-offset-2">In the dictionary</Link> : null}
+      {match.note || match.borrowedFrom ? <p className="text-sm leading-6 text-[var(--muted-foreground)]">{[match.note && easyNote(match.note), match.borrowedFrom && `Borrowed from ${match.borrowedFrom}`].filter(Boolean).join(". ")}</p> : null}
     </>
   );
 }

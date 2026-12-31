@@ -6,8 +6,9 @@ import BrahuiLookup from "@/components/tool/BrahuiLookup";
 import BrahuiPage, { brahuiCard } from "@/components/tool/BrahuiPage";
 import BrahuiRows from "@/components/tool/BrahuiRows";
 import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
-import { byLetter, DICTIONARY_HOME } from "@/lib/data/brahui-browse";
+import { byLetter, DICTIONARY_HOME, letterName } from "@/lib/data/brahui-browse";
 import { readDictionaryRows } from "@/lib/data/brahui-source";
+import { easyLetters } from "@/lib/tools/brahui-easy";
 import { buildMetadata } from "@/lib/seo/metadata";
 
 type Props = { params: Promise<{ letter: string }> };
@@ -17,13 +18,13 @@ const letters = groups.map(({ letter }) => letter);
 export const dynamicParams = false;
 export const generateStaticParams = () => letters.map((letter) => ({ letter }));
 
-const some = (rows: (typeof groups)[number]["rows"]) => [...rows].filter((row) => row[5]).sort((a, b) => b[5] - a[5]).slice(0, 4).map((row) => `${row[0]} (${row[3].split(", ")[0]})`).join(", ");
+const some = (rows: (typeof groups)[number]["rows"]) => [...rows].filter((row) => row[5]).sort((a, b) => b[5] - a[5]).slice(0, 4).map((row) => `${easyLetters(row[0])} (${row[3].split(", ")[0]})`).join(", ");
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { letter } = await params;
   const group = groups.find((one) => one.letter === letter);
   if (!group) return {};
-  const name = letter.toUpperCase();
+  const name = letterName(letter);
   return buildMetadata(
     `Brahui Words Starting with ${name}: Meanings & Sound | Webutilia`,
     `${group.rows.length} Brahui words with ${name}, with English meanings, Brahui script and sound: ${some(group.rows)}.`,
@@ -36,13 +37,13 @@ export default async function BrahuiLetterPage({ params }: Props) {
   const at = letters.indexOf(letter);
   if (at < 0) notFound();
   const { rows } = groups[at];
-  const name = `Brahui words starting with ${letter.toUpperCase()}`;
+  const name = `Brahui words starting with ${letterName(letter)}`;
   const step = "flex min-h-11 items-center rounded-full border border-[var(--outline-soft)] bg-[var(--surface-card)] px-5 text-base font-semibold text-[var(--accent-700)] hover:border-[var(--accent-500)]";
 
   return (
     <BrahuiPage
       path={`${DICTIONARY_HOME}/letter/${letter}`} name={name} under={["Brahui Dictionary", DICTIONARY_HOME]}
-      description={`${rows.length} Brahui words with ${letter.toUpperCase()}, with their meanings.`}
+      description={`${rows.length} Brahui words with ${letterName(letter)}, with their meanings.`}
       about={{ "@type": "DefinedTermSet", name, inLanguage: "brh", isAccessibleForFree: true }}
     >
       <header className="space-y-4">
@@ -55,8 +56,8 @@ export default async function BrahuiLetterPage({ params }: Props) {
         <BrahuiRows rows={rows} label={name} className="brahui-rows-wide" />
       </section>
       <nav aria-label="Next letters" className="flex justify-between gap-3">
-        {at ? <Link prefetch={false} className={step} href={`${DICTIONARY_HOME}/letter/${letters[at - 1]}`}>← {letters[at - 1].toUpperCase()}</Link> : <span />}
-        {letters[at + 1] ? <Link prefetch={false} className={step} href={`${DICTIONARY_HOME}/letter/${letters[at + 1]}`}>{letters[at + 1].toUpperCase()} →</Link> : null}
+        {at ? <Link prefetch={false} className={step} href={`${DICTIONARY_HOME}/letter/${letters[at - 1]}`}>← {letterName(letters[at - 1])}</Link> : <span />}
+        {letters[at + 1] ? <Link prefetch={false} className={step} href={`${DICTIONARY_HOME}/letter/${letters[at + 1]}`}>{letterName(letters[at + 1])} →</Link> : null}
       </nav>
       <BrahuiRowSounds />
     </BrahuiPage>

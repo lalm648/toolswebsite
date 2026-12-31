@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import BrahuiPage, { brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
+import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
 import BrahuiSound from "@/components/tool/BrahuiSound";
 import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
 import BrahuiPhrasebook from "@/components/tool/BrahuiPhrasebook";
 import { readTranslatorData, readWordPages } from "@/lib/data/brahui-source";
 import { phraseGroups } from "@/lib/data/brahui-topics";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { easyLetters } from "@/lib/tools/brahui-easy";
 import { sayingKey } from "@/lib/tools/brahui-translate";
 
 const PATH = "/tools/dictionary/brahui-phrases";
@@ -18,16 +20,16 @@ const groups = phraseGroups(data, (text) => sayingKey(text, "en"));
 const counted = [...Array.from({ length: 20 }, (_, index) => index + 1), 30, 40, 50, 60, 70, 80, 90, 100].map((value) => {
   const found = data.numbers[value];
   if (!found) throw new Error(`No Brahui number for ${value}`);
-  return { value, latin: found[0], script: found[1] };
+  return { value, latin: easyLetters(found[0]), script: found[1] };
 });
-const said = (english: string) => groups.flatMap((group) => group.rows).find((row) => row.typed === english)!.brahui.map(([latin]) => latin).join(" or ");
+const said = (english: string) => groups.flatMap((group) => group.rows).find((row) => row.typed === english)!.brahui.map(([latin]) => easyLetters(latin)).join(" or ");
 
 const faq = [
   { question: "How do you say hello in Brahui?", answer: `Hello is ${said("hello")}. The answer is ${said("and upon you peace")}.` },
   { question: "How do you say “how are you” in Brahui?", answer: `${said("how are you")}. You can answer ${said("I am fine")}, “I am fine”.` },
   { question: "How do you say thank you in Brahui?", answer: `${said("thank you")}.` },
   { question: "How do you say “I love you” in Brahui?", answer: `${said("I love you")}.` },
-  { question: "How do you count in Brahui?", answer: `${counted.slice(0, 10).map(({ value, latin }) => `${value} ${latin}`).join(", ")}. Thirty-nine is ${data.numbers[39][0]}, “thirty and nine”.` },
+  { question: "How do you count in Brahui?", answer: `${counted.slice(0, 10).map(({ value, latin }) => `${value} ${latin}`).join(", ")}. Thirty-nine is ${easyLetters(data.numbers[39][0])}, “thirty and nine”.` },
 ];
 
 export default function BrahuiPhrasesPage() {
@@ -58,7 +60,7 @@ export default function BrahuiPhrasesPage() {
                 <li key={row.typed} className="flex items-center gap-2 py-3">
                   {row.audio ? <BrahuiSound small audio={row.audio} word={row.brahui[0][0]} /> : null}
                   <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-4">
-                  <b lang="brh" className="text-lg font-semibold text-[var(--ink-900)]">{row.brahui.map(([latin]) => latin).join(" / ")}</b>
+                  <b lang="brh" className="text-lg font-semibold text-[var(--ink-900)]">{row.brahui.map(([latin]) => easyLetters(latin)).join(" / ")}</b>
                   <span lang="brh" dir="rtl" className="text-xl leading-9 text-[var(--ink-900)]">{row.brahui[0][1]}</span>
                   <span className="text-base text-[var(--muted-foreground)]">{row.english}</span>
                   <span lang="ur" dir="rtl" className="text-base text-[var(--muted-foreground)]">{row.urdu}</span>
@@ -82,11 +84,12 @@ export default function BrahuiPhrasesPage() {
           ))}
         </ol>
         <p className="mt-4 max-w-3xl text-base leading-7 text-[var(--muted-foreground)]">
-          Numbers between are joined with <i lang="brh">o</i>, “and”: 39 is <b lang="brh" className="text-[var(--ink-900)]">{data.numbers[39][0]}</b>. That example and the words for nine and thirty come from a 2020 paper by Behrooz Barjasteh Delforooz.
+          Numbers between are joined with <i lang="brh">o</i>, “and”: 39 is <b lang="brh" className="text-[var(--ink-900)]">{easyLetters(data.numbers[39][0])}</b>. That example and the words for nine and thirty come from a 2020 paper by Behrooz Barjasteh Delforooz.
         </p>
       </section>
 
       <BrahuiPhrasebook data={data} pages={readWordPages()} />
+      <BrahuiRowSounds />
     </BrahuiPage>
   );
 }

@@ -51,7 +51,8 @@ test("the dictionary has the whole word list, with no grammar codes in it", () =
 
 test("every word is under its letter, and every word page is among them", () => {
   const groups = byLetter(rows);
-  assert.deepEqual(groups.map(({ letter }) => letter), [..."abcdefghijklmnopqrstuvwxyz"].filter((letter) => groups.some((group) => group.letter === letter)));
+  // x is shown as Kh, so it comes after K.
+  assert.deepEqual(groups.map(({ letter }) => letter), [..."abcdefghijkxlmnopqrstuvwyz"].filter((letter) => groups.some((group) => group.letter === letter)));
   assert.equal(groups.reduce((sum, group) => sum + group.rows.length, 0), rows.length);
   assert.equal(letterOf("ŧik"), "t");
   assert.equal(letterOf("áhvál"), "a");
