@@ -243,7 +243,7 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
       },
       {
         question: "Which spelling system does it use?",
-        answer: "The Brolikva Latin romanisation used by the source edition — á í ú, ŧ đ ŕ ń, ļ, ş ź ģ. Urdu script and Devanagari are generated from it. Searching works without the marks too, so typing 'badsha' finds 'bádşá'."
+        answer: "Plain English letters, written as they sound: aa, ee and oo are long, kh is خ, gh is غ, and llh is the Brahui sound ڷ. So بَادشَا is baadshaa. Each word page also shows the letters used in the source books, such as bádşá. You can search with either, or simply type badsha."
       },
       {
         question: "Who speaks the words?",
@@ -277,7 +277,7 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
     faq: [
       {
         question: "Can it translate full sentences into Brahui?",
-        answer: "Short, simple ones. It handles ownership and the place of \"is\", so \"what is your name\" gives ná pin ant e. Verbs take the form that published Brahui texts use, so \"they came\" and وہ آئے both give bassur, and the page tells you when no such form is known. The verb goes last, as in ní ode xanissa (you see her); other words keep their English order, so ask a speaker before using a sentence for anything important. Long text is broken into sentences, and a sentence is only shown when every word in it is known."
+        answer: "Short, simple ones. It handles ownership and the place of \"is\", so \"what is your name\" gives naa pin ant e. Verbs take the form that published Brahui texts use, so \"they came\" and وہ آئے both give bassur, and the page tells you when no such form is known. The verb goes last, as in nee ode khanissa (you see her); other words keep their English order, so ask a speaker before using a sentence for anything important. Long text is broken into sentences, and a sentence is only shown when every word in it is known."
       },
       {
         question: "Can I translate Urdu to Brahui?",
@@ -285,7 +285,7 @@ export const toolSeoContent: Record<string, ToolSeoContent> = {
       },
       {
         question: "How do you say my, your, his and their in Brahui?",
-        answer: "My is kaná, your is ná for one person and numá for several, his and her are both oná, our is naná, and their is oftá. Ní means you, not your: your name is ná pin, never ní pin. For a person or thing, the owner takes an ending: ílumná urá is the brother's house."
+        answer: "My is kanaa, your is naa for one person and numaa for several, his and her are both onaa, our is nanaa, and their is oftaa. Nee means you, not your: your name is naa pin, never nee pin. For a person or thing, the owner takes an ending: eelumnaa uraa is the brother's house."
       },
       {
         question: "Is Brahvi the same as Brahui?",

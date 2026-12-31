@@ -112,7 +112,7 @@ test("the rows are sent once, as text, and ship no JavaScript of their own", () 
 test("only the word and its script are declared Brahui, never the English meaning", () => {
   const row = rowMarkup(["bádşá", "بَادشَا", "noun", "king", "بادشاہ", 9, "abc", "badsha-king"]);
 
-  assert.match(row, /<b lang="brh">bádşá<\/b>/);
+  assert.match(row, /<b lang="brh">baadshaa<\/b>/, "in the easy spelling");
   assert.match(row, /<span lang="brh-Arab">بَادشَا<\/span>/);
   assert.match(row, /<small lang="ur">بادشاہ<\/small>/);
   assert.match(row, /<span>king<\/span>/);

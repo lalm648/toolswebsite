@@ -3,6 +3,7 @@ import BrahuiPage, { brahuiCard, brahuiHeading } from "@/components/tool/BrahuiP
 import BrahuiTranslatorTool from "@/components/tool/BrahuiTranslatorTool";
 import { readTranslatorData } from "@/lib/data/brahui-source";
 import { phraseGroups } from "@/lib/data/brahui-topics";
+import { easyLetters } from "@/lib/tools/brahui-easy";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { sentenceLines } from "@/lib/tools/brahui-sentences";
 import { createTranslator, sayingKey } from "@/lib/tools/brahui-translate";
@@ -19,7 +20,7 @@ const examples = ["میرا نام", "آپ کا نام کیا ہے", "وہ گھ�
   const result = translate(urdu, "ur");
   const [line] = sentenceLines(result, result.words.map((word) => word.matches[0]), true);
   if (!line?.latin) throw new Error(`No whole translation for the example: ${urdu}`);
-  return { urdu, latin: line.latin, script: line.script };
+  return { urdu, latin: easyLetters(line.latin), script: line.script };
 });
 
 const faq = [

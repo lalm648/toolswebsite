@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import BrahuiPage, { brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
+import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
 import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
 import BrahuiTamilFinder from "@/components/tool/BrahuiTamilFinder";
 import { readTranslatorData } from "@/lib/data/brahui-source";
 import tamil from "@/lib/data/brahui-tamil.json";
 import { relatedRows, tamilRows, type TamilRow } from "@/lib/data/brahui-tamil";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { easyLetters } from "@/lib/tools/brahui-easy";
 import { plainLatin } from "@/lib/tools/brahui-plain";
 
 const PATH = "/tools/dictionary/brahui-tamil-words";
@@ -27,14 +29,14 @@ for (const row of rows) {
 /* One string for each letter, for the reasons given in BrahuiWordIndex. */
 const escapeHtml = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const isolate = (value: string) => `\u2068${escapeHtml(value)}\u2069`;
-const head = ({ latin, audio }: TamilRow) => (audio ? `<button type="button" data-a="${audio}" lang="brh">${escapeHtml(latin)}</button>` : `<b lang="brh">${escapeHtml(latin)}</b>`);
+const head = ({ latin, audio }: TamilRow) => `${audio ? `<button type="button" data-say="${audio}" aria-label="Listen to ${escapeHtml(easyLetters(latin))}"></button> ` : ""}<b lang="brh" data-b="${escapeHtml(latin)}">${escapeHtml(easyLetters(latin))}</b>`;
 const line = (row: TamilRow) => `<p>${head(row)} ${isolate(row.script)} <i lang="ta">${row.tamil}</i> ${row.sound} — ${escapeHtml(row.english)}${row.urdu ? ` ${isolate(row.urdu)}` : ""}</p>`;
 
-const listClass = "text-base leading-7 text-[var(--muted-foreground)] [&_p]:break-inside-avoid [&_p]:border-b [&_p]:border-[var(--outline-soft)] [&_p]:py-2 [&_b]:font-bold [&_b]:text-[var(--ink-900)] [&_button]:font-bold [&_button]:text-[var(--accent-700)] [&_button]:underline-offset-4 [&_button:hover]:underline [&_i]:font-semibold [&_i]:not-italic [&_i]:text-[var(--ink-900)]";
+const listClass = "text-base leading-7 text-[var(--muted-foreground)] [&_p]:break-inside-avoid [&_p]:border-b [&_p]:border-[var(--outline-soft)] [&_p]:py-2 [&_b]:font-bold [&_b]:text-[var(--ink-900)] [&_button]:-my-1 [&_button]:align-middle [&_i]:font-semibold [&_i]:not-italic [&_i]:text-[var(--ink-900)]";
 
 const pair = (english: string) => {
   const row = related.find((item) => item.english === english)!;
-  return `${english} is ${row.latin} in Brahui and ${row.tamil} (${row.sound}) in Tamil`;
+  return `${english} is ${easyLetters(row.latin)} in Brahui and ${row.tamil} (${row.sound}) in Tamil`;
 };
 const faq = [
   { question: "Is Brahui related to Tamil?", answer: "Yes. Both belong to the Dravidian language family. Brahui is spoken mainly in Balochistan, far from Tamil and the other large Dravidian languages of South India, and it has taken many words from Balochi, Persian, Arabic and Urdu." },
@@ -65,9 +67,10 @@ export default function BrahuiTamilPage() {
             {related.map((row) => (
               <li key={row.latin} className="grid grid-cols-2 gap-x-3 rounded-[var(--radius-sm)] bg-[var(--surface-panel)] px-4 py-3">
                 <span className="col-span-2 text-base text-[var(--muted-foreground)]">{row.english} {row.urdu ? <span lang="ur" dir="rtl">{row.urdu}</span> : null}</span>
-                <button type="button" data-a={row.audio} lang="brh" aria-label={`Listen to ${row.latin}`} className="min-h-11 text-left text-lg font-bold text-[var(--accent-700)] underline-offset-4 hover:underline">
-                  {row.latin} <span dir="rtl" className="font-normal text-[var(--ink-900)]">{row.script}</span>
-                </button>
+                <span className="flex items-center gap-2 text-lg">
+                  <button type="button" data-say={row.audio} aria-label={`Listen to ${easyLetters(row.latin)}`} className="shrink-0" />
+                  <span lang="brh"><b className="text-[var(--ink-900)]">{easyLetters(row.latin)}</b> <span dir="rtl">{row.script}</span></span>
+                </span>
                 <span className="self-center text-lg font-semibold text-[var(--ink-900)]"><span lang="ta">{row.tamil}</span> <span className="text-base font-normal text-[var(--muted-foreground)]">{row.sound}</span></span>
               </li>
             ))}
@@ -91,6 +94,7 @@ export default function BrahuiTamilPage() {
           </div>
         </section>
       </BrahuiTamilFinder>
+      <BrahuiRowSounds />
 
       <section aria-labelledby="sources" className={brahuiCard}>
         <h2 id="sources" className={brahuiHeading}>Where this comes from</h2>

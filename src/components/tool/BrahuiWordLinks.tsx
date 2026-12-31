@@ -3,6 +3,7 @@
   reason given in BrahuiWordIndex: two hundred links as elements would be carried
   twice, once in the page and once in the data the browser reads.
 */
+import { easyLetters } from "@/lib/tools/brahui-easy";
 import type { WordPage } from "@/lib/data/brahui-word-pages";
 
 const escapeHtml = (value: string) =>
@@ -10,7 +11,7 @@ const escapeHtml = (value: string) =>
 
 export default function BrahuiWordLinks({ pages }: { pages: WordPage[] }) {
   const items = pages
-    .map((page) => `<li><a href="/tools/dictionary/brahui-dictionary/${page.slug}"><b lang="brh">${escapeHtml(page.latin)}</b> ${escapeHtml(page.senses[0])}</a></li>`)
+    .map((page) => `<li><a href="/tools/dictionary/brahui-dictionary/${page.slug}"><b lang="brh">${escapeHtml(easyLetters(page.latin))}</b> ${escapeHtml(page.senses[0])}</a></li>`)
     .join("");
   return (
     <section aria-labelledby="brahui-word-pages" className="rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)] p-5 shadow-[var(--shadow-soft)] sm:p-7">

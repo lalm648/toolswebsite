@@ -8,6 +8,7 @@ import { phraseGroups } from "@/lib/data/brahui-topics";
 import { getToolBySlug } from "@/lib/data/tools";
 import { toolSeoContent } from "@/lib/seo/content";
 import { buildToolMetadata } from "@/lib/seo/metadata";
+import { easyLetters } from "@/lib/tools/brahui-easy";
 import { sayingKey } from "@/lib/tools/brahui-translate";
 
 export const metadata: Metadata = buildToolMetadata("brahui-translator");
@@ -48,7 +49,7 @@ export default function BrahuiTranslatorPage() {
           {popular.map(({ english, page }) => (
             <li key={page.slug}>
               <Link prefetch={false} href={`/tools/dictionary/brahui-dictionary/${page.slug}`} className="flex min-h-11 items-center gap-2 rounded-full border border-[var(--outline-soft)] bg-[var(--surface-card)] px-4 text-base text-[var(--muted-foreground)] transition-colors hover:border-[var(--accent-500)]">
-                {english} <b lang="brh" className="font-semibold text-[var(--ink-900)]">{page.latin}</b>
+                {english} <b lang="brh" className="font-semibold text-[var(--ink-900)]">{easyLetters(page.latin)}</b>
               </Link>
             </li>
           ))}

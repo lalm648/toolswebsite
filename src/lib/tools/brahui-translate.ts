@@ -149,8 +149,10 @@ export const plainLetters = (value: string) =>
 /* Lets "khal", "xal", "maash" and "mash" find what the dictionary writes with
    letters nobody has on a keyboard. */
 export function latinKey(value: string): string {
-  return plainLetters(value.replace(/[-=.']/g, "")).replace(/w/g, "v")
-    .replace(/ee/g, "i").replace(/oo/g, "u").replace(/(.)\1+/g, "$1").trim();
+  return plainLetters(value.replace(/e-ee/g, "ei").replace(/[-=.']/g, "")).replace(/w/g, "v")
+    .replace(/ee/g, "i").replace(/oo/g, "u").replace(/([ckgszl])\1h/g, "$1h").replace(/([ckgszl]h)\1+/g, "$1").replace(/(.)\1+/g, "$1")
+    // As brahui-easy.ts writes them: khwash is xuaş, juwaan is juán and khaltiyaa is xaltiá.
+    .replace(/khv(?=a)/g, "khu").replace(/uv(?=[aeo])/g, "u").replace(/iy(?=[aeo])/g, "i").trim();
 }
 
 /** The last letter of a word changes shape once something follows it. */

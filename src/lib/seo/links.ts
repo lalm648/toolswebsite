@@ -272,7 +272,7 @@ export function getToolTips(tool: ToolDefinition) {
   // would have printed three sentences of nonsense on the page.
   if (tool.category === "dictionary") {
     return [
-      "Search with plain ASCII if the diacritics are awkward to type — 'tuus' finds 'tús'.",
+      "Type a Brahui word the way it sounds. You do not have to get every letter right: 'badsha' finds 'baadshaa'.",
       "Read the example sentences, not only the gloss: they show which sense is actually used.",
       "Learn the frequency-ordered decks first. The commonest words are the ones you cannot read a sentence without.",
     ];

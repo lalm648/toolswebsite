@@ -257,6 +257,12 @@ npm run build
 
 Pushing to `main` updates the live site within a few minutes.
 
+## The spelling people read
+
+- The site and the app show Brahui first in plain English letters: khaachis, tugh, kane khwash e. Long sounds are aa, ee and oo (the owner, 31 December 2026). `src/lib/tools/brahui-easy.ts` makes it, and `public/brahui/index.html` has a copy that `tests/brahui-easy.test.mjs` compares.
+- It is for reading only. Data, search, sound names and page addresses keep the letters of the sources (xácis), which each word page also shows.
+- A new screen shows Brahui with `easyLetters(...)`. A new play button is an empty `<button data-say="clip">` on a page that has `<BrahuiRowSounds />`.
+
 ## Sources that need permission
 
 - The 2021 *Brahui English Dictionary* (Balochi Academy, Quetta) is all rights reserved. Do not copy from it.

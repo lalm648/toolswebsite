@@ -597,9 +597,15 @@
   .js .lexlist>.lexrow{display:none}
   .js .lexlist>.lexrow.on{display:grid}
   .js .lexrow.on,.lexrow.made{grid-template-columns:44px minmax(0,1fr) minmax(0,max-content)}
-  .rsay{width:44px;height:44px;border:0;border-radius:999px;background:none;color:var(--accent-strong);cursor:pointer;display:grid;place-items:center;padding:0}
-  .rsay:hover{background:var(--accent-soft)}
-  .rsay svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .rsay{width:44px;height:44px;border:4px solid transparent;border-radius:999px;background:var(--accent-strong) padding-box;color:var(--surface);cursor:pointer;display:grid;place-items:center;padding:0}
+  .rsay:hover{background-color:var(--accent)}
+  .rsay svg{width:20px;height:20px;fill:currentColor}
+  .rsay.playing{box-shadow:0 0 0 4px var(--accent-soft)}
+  .lexrow:has(.rsay.playing){background:var(--accent-soft)}
+  .readall{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;display:none;align-items:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:999px;background:var(--accent-strong);color:var(--surface);font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;box-shadow:var(--shadow-lg)}
+  .readall.on{display:inline-flex}
+  .readall svg{width:18px;height:18px;fill:currentColor}
+  @media(min-width:760px){.readall{bottom:20px}}
   .rword{min-width:0;text-align:left;border:0;background:none;padding:4px 0;font:inherit;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
   .rword b{font-size:18px;font-weight:700;color:var(--accent-strong)}
   .rword:hover b{text-decoration:underline;text-underline-offset:3px}
@@ -7465,6 +7471,7 @@
 </div>
 
 <!-- ============ SETTINGS SHEET ============ -->
+<button class="readall" id="readall" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.200v13.600a1 1 0 0 0 1.500.860l11-6.800a1 1 0 0 0 0-1.720l-11-6.800A1 1 0 0 0 8 5.200z"/></svg>Read all on screen</button>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="settings">
   <div class="sheet-head">
@@ -9430,25 +9437,134 @@ function delWord(id){
 }
 function unhideAll(){ HIDDEN=new Set(); saveDict(); loadDict(); }
 
+/* ---------- the easy spelling ----------
+   The same as src/lib/tools/brahui-easy.ts, which says why. */
+const easyConsonants = { x: "kh", ģ: "gh", ş: "sh", ź: "zh", c: "ch", v: "w", ŧ: "t", đ: "d", ŕ: "r", ń: "n", ļ: "lh" };
+const easyVowels = { a: "a", á: "aa", i: "i", í: "ee", u: "u", ú: "oo", e: "ay", o: "oh", ae: "aey", ao: "ow" };
+const easyIsVowel = (letter = "") => letter in easyVowels;
+
+function easySounds(word) {
+  const letters = [...word];
+  const out = [];
+  for (let at = 0; at < letters.length; at++) {
+    const letter = letters[at], next = letters[at + 1] ?? "", before = out[out.length - 1];
+    if (letter === "x" && next === "u" && /[aá]/.test(letters[at + 2] ?? "")) { out.push({ easy: "khw", say: "khw" }); at++; continue; }
+    if (easyIsVowel(letter)) {
+      // Two vowels together are joined as they are said: juán is juwaan, xaltiá is khaltiyaa.
+      const joint = !before?.vowel || !/[aáeo]/.test(letter) ? "" : /[uú]/.test(letters[at - 1]) ? "w" : /[ií]/.test(letters[at - 1]) ? "y" : "";
+      if (joint) out.push({ easy: joint, say: joint });
+      // beímán is be-eemaan: three in a row cannot be read.
+      else if (before?.vowel && easyVowels[letter][0] === before.easy.at(-1)) out.push({ easy: "-", say: "" });
+      const pair = letter + next;
+      if (next && pair in easyVowels) { out.push({ easy: pair, say: easyVowels[pair], vowel: true }); at++; continue; }
+      out.push({ easy: /[eo]/.test(letter) ? letter : easyVowels[letter], say: easyVowels[letter], vowel: true });
+      continue;
+    }
+    const breath = next === "ʰ" ? "h" : "";
+    if (breath) at++;
+    const plain = easyConsonants[letter] ?? letter;
+    // x and ģ are kh and gh, so a k or g with a breath after it is set apart where the sound is spelled out.
+    const say = breath && /[kg]/.test(letter) ? `${plain}'h` : plain + breath;
+    const easy = plain + breath;
+    // Held longer: cc is cch and şş is ssh, as people write them.
+    if (letter === letters[at + 1] && !breath) out.push({ easy: plain[0], say });
+    // The owner writes illh and mellh for the Brahui l.
+    else out.push({ easy: letter === "ļ" && easyIsVowel(letters[at - 1]) ? "llh" : easy, say });
+  }
+  return out;
+}
+
+const easyEachWord = (text, spell) =>
+  text.normalize("NFC").toLowerCase().replace(/ₐ/g, "a").replace(/[-=ʼ]/g, "").replace(/\.(?=[^\s.”’)])/g, " ").replace(/[a-záíúşŧđŕģļźńʰ]+/g, (word) => spell(word));
+
+/** Where the owner says a word otherwise than its spelling reads: "aag ri", "mach chee". */
+const easyAsHeard = (text) => text.normalize("NFD").replace(/\u0303/g, "").normalize("NFC").replace(/(?<!\S)(agŕí|macci)(?![^\s.,?!])/g, (word) => ({ agŕí: "ágŕí", macci: "maccí" })[word]);
+
+/** xácis is khaachis, tuģ is tugh. */
+const easyLetters = (text) => easyEachWord(easyAsHeard(text), (word) => easySounds(word).map(({ easy }) => easy).join(""));
+
+/** How to say it, in parts: xácis is khaa-chis, guđđíko is gud-dee-koh. */
+const sayLetters = (text) => easyEachWord(easyAsHeard(text), (word) => {
+  const list = easySounds(word);
+  const vowels = list.flatMap((sound, at) => (sound.vowel ? [at] : []));
+  // One consonant begins the next part. Of two or more, the first closes the part before.
+  const breaks = new Set(vowels.slice(1).map((at, index) => { const from = vowels[index] + 1; return at - from > 1 ? from + 1 : from; }));
+  // A double at the end is one sound.
+  return list.map(({ say }, at) => (breaks.has(at) ? "-" : "") + (at === list.length - 1 && at > 0 && !list[at].vowel && list[at - 1].say === say ? "" : say)).join("");
+});
+
 /* ---------- rows ----------
    One row for the A to Z, for what a search finds and for phrases, the same as the site's. */
-const SAYSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>';
+const SAYSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.200v13.600a1 1 0 0 0 1.500.860l11-6.800a1 1 0 0 0 0-1.720l-11-6.800A1 1 0 0 0 8 5.200z"/></svg>';
 const KINDS={'n.':'noun','a.':'adjective','adv.':'adverb','v.':'verb','vt.':'verb','vi.':'verb','conj.':'conjunction','pron.':'pronoun','num.':'number','postp.':'postposition','onom.':'sound word','itj.':'interjection','intj.':'interjection'};
 let URDU={}, SITEPHRASES=[];
 const brOf=w=>saidAs(w.br);
 const enOf=w=>w.en.split(/\s*;\s*/).join(', ');
 const urduOf=w=>(w.slug&&URDU[w.slug])||'';
 function rowInside(say,br,kind,en,script,urdu){
-  return `<button class="rsay" type="button" data-say="${h(say)}" aria-label="Listen to ${h(br)}">${SAYSVG}</button>`
-    +`<button class="rword" type="button"><b lang="brh">${h(br)}</b>${kind?` <small>${kind}</small>`:''}<span>${h(en)}</span></button>`
+  const easy=h(easyLetters(br));
+  return `<button class="rsay" type="button" data-say="${h(say)}" aria-label="Listen to ${easy}">${SAYSVG}</button>`
+    +`<button class="rword" type="button"><b lang="brh">${easy}</b>${kind?` <small>${kind}</small>`:''}<span>${h(en)}</span></button>`
     +`<div class="rscript" dir="rtl"><span class="ur">${h(script)}</span>${urdu?`<small lang="ur">${h(urdu)}</small>`:''}</div>`;
 }
 const wordInside=w=>rowInside(w.br,brOf(w),KINDS[w.pos]||'',enOf(w),urOf(w),urduOf(w));
 function fillRow(w){ w.el.innerHTML=wordInside(w); w.el.classList.add('made'); }
 function sayRow(e){
   const b=e.target.closest('.rsay'); if(!b) return false;
-  speak(line(b.dataset.say,{sukun:false}),b.dataset.say); return true;
+  stopReading(); speak(line(b.dataset.say,{sukun:false}),b.dataset.say); return true;
 }
+/* ---------- the sounds on the screen ----------
+   Only what is on the screen is fetched, once it stands still, so a tap is heard at once. The button
+   reads those words one after another. The site does the same in BrahuiRowSounds.tsx. */
+const SEENSAY=new Set(), FETCHED=new Set();
+let quietTimer=0, READING=0;
+const readBtn=document.getElementById('readall');
+function settleSounds(){
+  clearTimeout(quietTimer);
+  quietTimer=setTimeout(()=>{
+    readBtn.classList.toggle('on',READING>0||SEENSAY.size>2);
+    if(navigator.connection&&navigator.connection.saveData) return;
+    if(document.getElementById('engine').value!=='recorded') return;
+    for(const b of SEENSAY){
+      const key=clipKey(b.dataset.say);
+      if(FETCHED.has(key)||!AUDIOSET.has(key)) continue;
+      FETCHED.add(key);
+      fetch(AUDIO_DIR+key+'.m4a?v='+AUDIOREV).catch(()=>FETCHED.delete(key));
+    }
+  },250);
+}
+const saySeen=new IntersectionObserver(list=>{ for(const e of list) e.isIntersecting?SEENSAY.add(e.target):SEENSAY.delete(e.target); settleSounds(); },{threshold:.6});
+const sayWatched=new Set();
+function watchSounds(){
+  for(const b of sayWatched) if(!b.isConnected){ saySeen.unobserve(b); sayWatched.delete(b); SEENSAY.delete(b); }
+  for(const b of document.querySelectorAll('.lexrow .rsay')) if(!sayWatched.has(b)){ sayWatched.add(b); saySeen.observe(b); }
+  settleSounds();
+}
+let watchTimer=0;
+new MutationObserver(()=>{ cancelAnimationFrame(watchTimer); watchTimer=requestAnimationFrame(watchSounds); }).observe(document.querySelector('main'),{childList:true,subtree:true});
+let readPlayer=null;
+const PLAYICON=readBtn.innerHTML;
+function stopReading(){
+  READING=0; document.querySelectorAll('.rsay.playing').forEach(b=>b.classList.remove('playing'));
+  if(readPlayer){ readPlayer.pause(); readPlayer=null; }
+  readBtn.innerHTML=PLAYICON;
+}
+readBtn.addEventListener('click',async()=>{
+  if(READING) return stopReading();
+  if(clip){ clip.pause(); clip=null; }
+  const mine=READING=Date.now(), a=readPlayer=new Audio(), list=[...document.querySelectorAll('.lexrow .rsay')].filter(b=>SEENSAY.has(b));
+  readBtn.textContent='Stop';
+  for(const b of list){
+    const key=clipKey(b.dataset.say); if(!AUDIOSET.has(key)) continue;
+    document.querySelectorAll('.rsay.playing').forEach(x=>x.classList.remove('playing')); b.classList.add('playing');
+    const well=await new Promise(done=>{ a.onended=()=>done(true); a.onerror=()=>done(false); a.src=AUDIO_DIR+key+'.m4a?v='+AUDIOREV; a.playbackRate=parseFloat(document.getElementById('rate').value)||1; a.preservesPitch=a.webkitPreservesPitch=true; a.play().catch(()=>done(false)); });
+    if(READING!==mine) return;
+    if(!well){ toast('That sound did not play. Please try again.'); break; }
+    await new Promise(next=>setTimeout(next,350));
+    if(READING!==mine) return;
+  }
+  stopReading(); settleSounds();
+});
 /* The Urdu of the words and the everyday phrases come after the app is on the screen. Without them it still works. */
 function loadSite(){
   fetch('/tools/dictionary/brahui-dictionary/app.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
@@ -9462,17 +9578,18 @@ function loadSite(){
 const plain=t=>saidAs(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ŧ/g,'t').replace(/đ/g,'d').replace(/ʰ/g,'h');
 let LETTER='a';
 const letterOf=w=>(plain(w.br).match(/[a-z]/)||[''])[0];
+const letterName=l=>({x:'Kh',c:'Ch',v:'W'})[l]||l.toUpperCase();
 function showLetter(l){
   LETTER=l;
   document.querySelectorAll('.lexrow.on').forEach(el=>el.classList.remove('on'));
   let n=0;
   for(const w of DICT) if(w.el&&letterOf(w)===l){ if(!w.el.classList.contains('made')) fillRow(w); w.el.classList.add('on'); n++; }
   document.querySelectorAll('#letters button').forEach(b=>b.classList.toggle('on',b.dataset.letter===l));
-  document.getElementById('lexhead').textContent=`${n.toLocaleString('en-US')} Brahui words with ${l.toUpperCase()}`;
+  document.getElementById('lexhead').textContent=`${n.toLocaleString('en-US')} Brahui words with ${letterName(l)}`;
 }
 function renderLetters(){
   const have=[...new Set(DICT.map(letterOf))].filter(Boolean).sort();
-  document.getElementById('letters').innerHTML=have.map(l=>`<button type="button" data-letter="${l}">${l.toUpperCase()}</button>`).join('');
+  document.getElementById('letters').innerHTML=[...have].sort((a,b)=>letterName(a).localeCompare(letterName(b))).map(l=>`<button type="button" data-letter="${l}">${letterName(l)}</button>`).join('');
   showLetter(have.includes(LETTER)?LETTER:have[0]);
 }
 document.getElementById('letters').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) showLetter(b.dataset.letter); });
@@ -9513,7 +9630,7 @@ function renderCats(){
    runs only if nothing matched at all. */
 const bare=t=>t.normalize('NFD').replace(/[\u064b-\u065f\u0670\u0300-\u036f]/g,'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').normalize('NFC');
 /* badsha and baadshah both find bádşá. */
-const heard=t=>plain(t).replace(/kh/g,'x').replace(/([a-z])h(?![aeiou])/g,'$1').replace(/([scgz])h/g,'$1').replace(/(.)\1+/g,'$1');
+const heard=t=>plain(t).replace(/e-ee/g,'ei').replace(/[-']/g,'').replace(/ee/g,'i').replace(/oo/g,'u').replace(/w/g,'v').replace(/kkh/g,'kh').replace(/cch/g,'ch').replace(/ssh/g,'sh').replace(/ggh/g,'gh').replace(/khv(?=a)/g,'khu').replace(/uv(?=[aeo])/g,'u').replace(/iy(?=[aeo])/g,'i').replace(/kh/g,'x').replace(/([a-z])h(?![aeiou])/g,'$1').replace(/([scgz])h/g,'$1').replace(/(.)\1+/g,'$1');
 /* 0 is no match. A word whose meaning it is comes before words that only mention it. */
 function score(w,q,arabic){
   if(arabic){
@@ -9521,7 +9638,7 @@ function score(w,q,arabic){
     return s===q?6:all.includes(q)?5:s.startsWith(q)?4:all.some(x=>x.startsWith(q))?3:s.includes(q)||u.includes(q)?1:0;
   }
   const br=w._plain||(w._plain=heard(w.br)), en=w.en.toLowerCase(), all=en.split(/\s*[;,]\s*/), p=heard(q);
-  if(brOf(w).toLowerCase()===q) return 7;
+  if(brOf(w).toLowerCase()===q||easyLetters(brOf(w))===q) return 7;
   if(all.includes(q)||all.includes('to '+q)) return 6;
   if(br===p) return 5.5;
   if(all.some(x=>x.startsWith(q+' ')||x.startsWith('to '+q+' '))) return 4;
@@ -9644,9 +9761,11 @@ document.getElementById('clearq').addEventListener('click',()=>{
    the 28 texts, and real sentences. Build those blocks only when present, so
    seeded entries render exactly as before. */
 function wordFacts(w){
-  const facts=[];
+  const facts=[], easy=easyLetters(brOf(w)), said=sayLetters(brOf(w));
+  if(said!==easy) facts.push(['Say it',`<b>${h(said)}</b>`]);
+  if(brOf(w)!==easy) facts.push(['In the letters of the books',`<span lang="brh">${h(brOf(w))}</span>`]);
   if(w.etym) facts.push(['Borrowed from',h(w.etym.join(', '))]);
-  if(w.gem)  facts.push(['Full form',`<span lang="brh">${h(w.gem)}</span>, as in ${h(w.gem)}e`]);
+  if(w.gem)  facts.push(['Full form',`<span lang="brh">${h(easyLetters(w.gem))}</span>, as in ${h(easyLetters(w.gem+'e'))}`]);
   if(w.form) facts.push(['Changed form',h(w.form)]);
   if(w.sp)   facts.push(['Spelling',h(w.sp)]);
   if(w.xref) facts.push(['See also',w.xref.map(x=>h(x)).join(', ')]);
@@ -9660,7 +9779,7 @@ const SRCSHORT={ILCAA:'Brahui Texts (Ali and Kobayashi, 2024)',BRAY:'Denys Bray,
 function openWord(w){
   const br=brOf(w), say=`${esc(line(w.br,{sukun:false}))}`;
   document.getElementById('sheet-ur').textContent=urOf(w);
-  document.getElementById('sheet-lat').textContent=br;
+  document.getElementById('sheet-lat').textContent=easyLetters(br);
   document.getElementById('sheet-en').innerHTML=`${KINDS[w.pos]?`<span class="note">${KINDS[w.pos]}</span> `:''}${h(enOf(w))}${urduOf(w)?`<div class="note" lang="ur" dir="rtl" style="text-align:left">${h(urduOf(w))}</div>`:''}`;
   document.getElementById('sheet-body').innerHTML=`
     <div class="btnrow">
@@ -9670,7 +9789,7 @@ function openWord(w){
     </div>
     ${w.senses&&w.senses.length>1?`<ol class="senses" style="margin-top:16px">${w.senses.map(x=>`<li>${h(x)}</li>`).join('')}</ol>`:''}
     ${w.ex&&w.ex.length?`<h2 style="margin-top:24px">Sentences</h2>`+w.ex.map(x=>`<div class="ex">
-      <div class="ex-lat" lang="brh">${h(x.b.replace(/[-=]/g,''))}</div>
+      <div class="ex-lat" lang="brh">${h(easyLetters(x.b))}</div>
       <button class="rsay ex-say" type="button" data-br="${h(x.b)}" aria-label="Listen to the sentence">${SAYSVG}</button>
       <div class="ex-br ur">${exUr(x)}</div>
       <div class="ex-en">${h(x.t)} <small>(page ${x.p})</small></div></div>`).join(''):''}
@@ -9973,7 +10092,7 @@ function renderStudy(){
 function renderFlash(w,body){
   const ur=urOf(w);
   body.innerHTML=`<div class="flash">
-      <div class="fq">${h(brOf(w))}</div>
+      <div class="fq">${h(easyLetters(brOf(w)))}</div>
       <div class="fur ur">${ur}</div>
             <div class="btnrow" style="justify-content:center;margin-top:14px">
         <button class="btn" data-say-now>Listen</button></div>
@@ -10008,7 +10127,7 @@ function renderChoice(w,body){
         : `<div class="fq">${h(enOf(w))}</div>`}
     </div>
     <div class="choices">${opts.map(o=>`<button class="choice" data-pick="${h(o.id)}">${
-      listen?h(enOf(o)):`${h(brOf(o))} <span class="ur" style="font-size:20px">${h(urOf(o))}</span>`}</button>`).join('')}</div>`;
+      listen?h(enOf(o)):`${h(easyLetters(brOf(o)))} <span class="ur" style="font-size:20px">${h(urOf(o))}</span>`}</button>`).join('')}</div>`;
   if(listen) speak(line(w.br,{sukun:false}),w.br);
 }
 
