@@ -41,6 +41,14 @@ def heard(name):
     if failed: picture("silent"); raise SystemExit(f"{name}: {failed}")
     print("sound plays:", name)
 
+# A new Android is busy with itself for a while, and says that its own launcher does not answer. Wait until it is quiet.
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+for _ in range(24):
+    load = float(adb("shell", "cat", "/proc/loadavg").split()[0])
+    if load < 4: break
+    time.sleep(5)
+print("the emulator's load before starting:", load)
+if any("isn't responding" in label(n) for n in nodes()): press("^Wait$|^Close app$")
 adb("install", "-r", apk)
 adb("logcat", "-c")
 # The words, the phrases and their sounds must be there with no internet from the first moment.
