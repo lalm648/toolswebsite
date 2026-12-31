@@ -131,6 +131,9 @@ export function oneSound(letters: string[]): { letters: string[]; held: number[]
   return { letters: [...line], held };
 }
 
+/** With an even rhythm the voice hurries a little. This gives it back the pace the owner liked. */
+const PACE = 1.07;
+
 /** The fewest beats of each place, and how much longer than the model would each is held. */
 export function lengths(said: string[], held: number[] = []): { stretch: Float32Array; least: Float32Array } {
   const size = said.length * 2 + 1;
@@ -161,11 +164,11 @@ export function lengths(said: string[], held: number[] = []): { stretch: Float32
     // The vowel before it stays short, or kadd is heard as "kád".
     if (ends && /[aiu]/.test(said[at - 1])) stretch.fill(0.5, at * 2 - 1, at * 2 + 1);
   }
-  return { stretch, least };
+  return { stretch: stretch.map((times) => times * PACE), least };
 }
 
 /** The fewest beats of a word said by itself, by how many vowels it has. */
-const ALONE = [0, 28, 31];
+const ALONE = [0, 28, 31, 42, 54, 64];
 /**
  * A short word by itself was over too soon: đas and laŧ took a third of a second ("also shorter", the owner,
  * 30 December 2026), huf a tenth. Mostly its consonants are slowed: a short vowel
