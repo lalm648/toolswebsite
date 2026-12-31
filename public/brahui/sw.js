@@ -17,7 +17,7 @@
   so a bump is how an update actually reaches an installed app.
 */
 
-const VERSION = "21";
+const VERSION = "22";
 const SHELL = `brahui-shell-v${VERSION}`;
 const AUDIO = `brahui-audio-v${VERSION}`;
 const MINE = new Set([SHELL, AUDIO]);
@@ -169,6 +169,11 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // The Urdu of the words and the phrases, which the site makes at build.
+  if (url.pathname === "/tools/dictionary/brahui-dictionary/app.json") {
+    event.respondWith(staleWhileRevalidate(request, SHELL));
+    return;
+  }
   if (!url.pathname.startsWith("/brahui/")) return;
 
   // Opening the app — from the launcher, a bookmark or a reload. Answer with the
