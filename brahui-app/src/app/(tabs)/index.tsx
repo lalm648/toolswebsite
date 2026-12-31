@@ -10,7 +10,7 @@ import { isArabicScript, type Direction, type Match } from "@site/tools/brahui-t
 import { onAsked } from "@/lib/asked";
 import { clearRecent, keepTranslation, useMine, type Kept } from "@/lib/kept";
 import { soundOf, useSoundState, type Sound } from "@/lib/sound";
-import { rowOf, SITE, spoken, translate, words } from "@/lib/words";
+import { more, rowOf, SITE, spoken, translate, words } from "@/lib/words";
 import { Icon } from "@/ui/Icon";
 import { Card, Chip, CopyButton, Heading, IconButton, Listen, NO_SOUND, Script, StarButton, T, Top } from "@/ui/parts";
 import { openWord, PhraseRow, WordRow } from "@/ui/Rows";
@@ -47,7 +47,7 @@ export default function Translate() {
   const language = LANGUAGES.find((item) => item.id === from)!;
 
   // The screen is drawn first. The translator is made a moment later, before most people have typed a word.
-  useEffect(() => { const wait = setTimeout(() => { translate(); setReady(true); }, 350); return () => clearTimeout(wait); }, []);
+  useEffect(() => { let wait = setTimeout(() => { more(); wait = setTimeout(() => { translate(); setReady(true); }, 30); }, 250); return () => clearTimeout(wait); }, []);
 
   const show = (value: string, direction: Direction) => { setText(value.slice(0, LIMIT)); setFrom(direction); setChosen({}); setOpened(null); page.current?.scrollTo({ y: 0, animated: true }); };
   useEffect(() => onAsked((asked) => show(asked.text, asked.from)), []);

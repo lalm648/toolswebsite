@@ -12,6 +12,7 @@
 */
 import { CALLED, readBack } from "./brahui-back.ts";
 import { NOT_A_NAME, NAMES, plainEnglish, plainOrder } from "./brahui-everyday.ts";
+import { known } from "./brahui-known.ts";
 import { readNumbers } from "./brahui-numbers.ts";
 import { written as readAs } from "../data/brahui-readings.ts";
 import { realWords, sharedWords } from "../data/brahui-real-words.ts";
@@ -128,6 +129,8 @@ const LETTERS: Record<string, string> = {
   ڷ: "ل", ں: "ن", آ: "ا", أ: "ا", إ: "ا", ي: "ی", ى: "ی", ے: "ی", ئ: "ی", ؤ: "و", ع: "", ء: "",
 };
 export function scriptKey(value: string): string {
+  const ready = known.script.get(value);
+  if (ready !== undefined) return ready;
   return [...value.normalize("NFC")]
     .filter((letter) => /[\u0621-\u064a\u0671-\u06d3]/.test(letter))
     .map((letter) => LETTERS[letter] ?? letter)
@@ -136,6 +139,8 @@ export function scriptKey(value: string): string {
 /* Urdu is spelled consistently, so only code-point variants are folded. Folding
    sounds here would merge real Urdu words. */
 export function urduKey(value: string): string {
+  const ready = known.urdu.get(value);
+  if (ready !== undefined) return ready;
   return value.normalize("NFC").replace(/[\u064b-\u065f\u0670\u0640\u200c-\u200f]/g, "")
     .replace(/ك/g, "ک").replace(/[يى]/g, "ی").replace(/ه/g, "ہ").trim();
 }
@@ -149,6 +154,8 @@ export const plainLetters = (value: string) =>
 /* Lets "khal", "xal", "maash" and "mash" find what the dictionary writes with
    letters nobody has on a keyboard. */
 export function latinKey(value: string): string {
+  const ready = known.latin.get(value);
+  if (ready !== undefined) return ready;
   return plainLetters(value.replace(/e-ee/g, "ei").replace(/[-=.']/g, "")).replace(/w/g, "v")
     .replace(/ee/g, "i").replace(/oo/g, "u").replace(/([ckgszl])\1h/g, "$1h").replace(/([ckgszl]h)\1+/g, "$1").replace(/(.)\1+/g, "$1")
     // As brahui-easy.ts writes them: khwash is xuaş, juwaan is juán and khaltiyaa is xaltiá.

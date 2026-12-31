@@ -3,6 +3,7 @@
   whether they have changed, and if so fetches them for the next time the app is opened.
 */
 import type { AppMore, AppWords } from "@site/data/brahui-app-data.ts";
+import { takeMoreKeys, takeWordKeys } from "@site/data/brahui-app-keys.ts";
 import type { DictionaryRow } from "@site/data/brahui-address.ts";
 import { createLookup } from "@site/tools/brahui-lookup.ts";
 import { asSaid, soundKey } from "@site/tools/brahui-sound.ts";
@@ -21,8 +22,8 @@ const forget = () => { for (const name of ["words-state.json", "words.json", "mo
 /** Newer words count only for the app they were fetched by: an update from the store brings its own. */
 const state = readState();
 const newer = Boolean(state && state.inside === inside && state.made !== inside);
-const good = (words: AppWords | null): words is AppWords => words?.shape === SHAPE && words.rows.length > 5000 && words.topics.length > 0;
-const goodMore = (more: AppMore | null): more is AppMore => more?.shape === SHAPE && (more.translator?.entries?.length ?? 0) > 5000;
+const good = (words: AppWords | null): words is AppWords => words?.shape === SHAPE && words.rows.length > 5000 && words.topics.length > 0 && Boolean(words.keys);
+const goodMore = (more: AppMore | null): more is AppMore => more?.shape === SHAPE && (more.translator?.entries?.length ?? 0) > 5000 && Boolean(more.keys);
 
 function read<T>(name: "words" | "more", check: (value: T | null) => value is T): T {
   if (newer) {
@@ -49,8 +50,14 @@ const once = <T,>(make: () => T, name = "") => {
 
 export const words = once(() => read<AppWords>("words", good), "words");
 export const more = once(() => read<AppMore>("more", goodMore), "more");
-export const lookup = once(() => createLookup(words().rows), "search");
-export const translate = once(() => createTranslator(more().translator), "translator");
+export const lookup = once(() => { takeWordKeys(words()); return createLookup(words().rows); }, "search");
+export const translate = once(() => {
+  takeMoreKeys(more());
+  const ready = createTranslator(more().translator);
+  // The first sentence makes a few lists of its own. Better now than while somebody types.
+  ready("where is your house", "en");
+  return ready;
+}, "translator");
 
 export const rowAt = (at: string): DictionaryRow | undefined => placeOf().get(at);
 const placeOf = once(() => new Map(words().rows.map((row) => [row[7], row])));

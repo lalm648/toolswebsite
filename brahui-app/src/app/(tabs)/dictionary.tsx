@@ -38,6 +38,8 @@ export default function Dictionary() {
   const [letter, setLetter] = useState("a");
   const list = useRef<FlashListRef<Item>>(null);
   const found = useMemo(() => (asked ? lookup()(asked, 60) : null), [asked]);
+  // The search gets ready once the words are on the screen.
+  useEffect(() => { const later = setTimeout(lookup, 400); return () => clearTimeout(later); }, []);
   useEffect(() => { list.current?.scrollToOffset({ offset: 0, animated: false }); }, [asked]);
 
   // The sounds of the words on the screen are fetched when it stands still, so that they play at once.

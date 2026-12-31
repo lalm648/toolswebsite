@@ -4,8 +4,11 @@
   Two parts. `words` is all the app needs to open: the dictionary's rows and the phrases. `more` is the translator and
   the sentences of each word, read a moment later. The app and the site make them with this one function.
 */
+import { packKeys } from "../tools/brahui-known.ts";
+import { scriptKey as plainKey, senseKey } from "../tools/brahui-lookup.ts";
 import { CLIP_REV, soundKey, asSaid } from "../tools/brahui-sound.ts";
-import { sayingKey, type TranslatorData } from "../tools/brahui-translate.ts";
+import { latinKey, sayingKey, scriptKey, urduKey, type TranslatorData } from "../tools/brahui-translate.ts";
+import { moreWithKeys, wordsWithKeys } from "./brahui-app-keys.ts";
 import { dictionaryRows, type DictionaryRow } from "./brahui-browse.ts";
 import { resolveEverydayWords } from "./brahui-first-words.ts";
 import { phraseGroups } from "./brahui-topics.ts";
@@ -23,9 +26,11 @@ export type AppWords = {
   shape: number; sounds: string; rows: DictionaryRow[];
   topics: Array<{ id: string; title: string; rows: AppPhrase[] }>;
   first: Array<{ title: string; rows: AppPhrase[] }>;
+  /** brahui-known.ts */
+  keys: { latin: string; plain: string; sense: string };
 };
 export type AppPage = { sentences?: number[]; forms?: VerbRow[]; command?: Written; phrases?: AppPhrase[] };
-export type AppMore = { shape: number; translator: TranslatorData; sentences: AppSentence[]; pages: Record<string, AppPage> };
+export type AppMore = { shape: number; translator: TranslatorData; sentences: AppSentence[]; pages: Record<string, AppPage>; keys: { latin: string; script: string; urdu: string } };
 
 const COUNTED = [...Array.from({ length: 20 }, (_, at) => at + 1), 30, 40, 50, 60, 70, 80, 90, 100];
 
@@ -71,5 +76,8 @@ export function buildAppData(html: string, detail: LexiconDetail, decisions: Rec
     title: heading, rows: list.map((row): AppPhrase => [row.latin, row.script, row.english, row.urdu, clips.get(`${row.latin}|${row.script}`) ?? ""]),
   }));
 
-  return { words: { shape: APP_DATA_SHAPE, sounds: CLIP_REV, rows, topics, first }, more: { shape: APP_DATA_SHAPE, translator, sentences, pages } };
+  const [ofWords, ofMore] = [wordsWithKeys(rows), moreWithKeys(translator)];
+  const wordKeys = { latin: packKeys(ofWords.latin, latinKey), plain: packKeys(ofWords.plain, plainKey), sense: packKeys(ofWords.sense, senseKey) };
+  const moreKeys = { latin: packKeys(ofMore.latin, latinKey), script: packKeys(ofMore.script, scriptKey), urdu: packKeys(ofMore.urdu, urduKey) };
+  return { words: { shape: APP_DATA_SHAPE, sounds: CLIP_REV, rows, topics, first, keys: wordKeys }, more: { shape: APP_DATA_SHAPE, translator, sentences, pages, keys: moreKeys } };
 }

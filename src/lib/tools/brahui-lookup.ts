@@ -3,19 +3,24 @@
   before what merely has the word in it, and a word in use before a rare one.
 */
 import type { DictionaryRow } from "../data/brahui-address.ts";
+import { known } from "./brahui-known.ts";
 import { latinKey } from "./brahui-translate.ts";
 
 /** Script as people type it: no vowel marks, and one form of each letter that has two. */
-export const scriptKey = (value: string) => value.normalize("NFC").replace(/[\u064b-\u065f\u0670\u0640]/g, "").replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[أإٱآ]/g, "ا").replace(/ۂ|ة/g, "ہ").replace(/[۔،؟]/g, " ").replace(/\s+/g, " ").trim();
+export const scriptKey = (value: string) => known.plain.get(value) ?? value.normalize("NFC").replace(/[\u064b-\u065f\u0670\u0640]/g, "").replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/[أإٱآ]/g, "ا").replace(/ۂ|ة/g, "ہ").replace(/[۔،؟]/g, " ").replace(/\s+/g, " ").trim();
 const english = (value: string) => value.toLowerCase().replace(/[^a-z0-9' -]+/g, " ").replace(/\s+/g, " ").trim();
 const withoutTo = (sense: string) => sense.replace(/^(to|a|an|the) (?=.)/, "");
+export const senseKey = (sense: string) => known.sense.get(sense) ?? withoutTo(english(sense));
+/** The parts of a row that are searched, each on its own. */
+export const sensesOf = (row: DictionaryRow) => row[3].split(", ");
+export const urduWordsOf = (row: DictionaryRow) => row[4].split("،");
 
 type Ready = { row: DictionaryRow; latin: string; script: string; senses: string[]; urdu: string[]; more: number };
 
 export function createLookup(rows: DictionaryRow[]) {
   const ready: Ready[] = rows.map((row) => ({
-    row, latin: latinKey(row[0]), script: scriptKey(row[1]), senses: row[3].split(", ").map((sense) => withoutTo(english(sense))),
-    urdu: row[4].split("،").map(scriptKey).filter(Boolean), more: Math.min(9, Math.log2(row[5] + 1)) + (row[7].startsWith("#") ? 0 : 3),
+    row, latin: latinKey(row[0]), script: scriptKey(row[1]), senses: sensesOf(row).map(senseKey),
+    urdu: urduWordsOf(row).map(scriptKey).filter(Boolean), more: Math.min(9, Math.log2(row[5] + 1)) + (row[7].startsWith("#") ? 0 : 3),
   }));
 
   const compare = (whole: string[], asked: string, exact: number) => {
