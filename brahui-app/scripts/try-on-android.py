@@ -1,5 +1,5 @@
 """Installs the app on the running Android, uses it as a person would, and stops with an error when something is missing."""
-import re, subprocess, sys, time
+import atexit, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 apk, out = sys.argv[1], sys.argv[2]
@@ -51,6 +51,7 @@ print("the emulator's load before starting:", load)
 if any("isn't responding" in label(n) for n in nodes()): press("^Wait$|^Close app$")
 adb("install", "-r", apk)
 adb("logcat", "-c")
+atexit.register(lambda: print("\n".join(line[line.index("TIME "):].rstrip("'") for line in adb("logcat", "-d", check=False).splitlines() if "TIME " in line)))
 # The words, the phrases and their sounds must be there with no internet from the first moment.
 adb("shell", "svc", "wifi", "disable"); adb("shell", "svc", "data", "disable")
 for turn in range(4):
@@ -76,7 +77,6 @@ press("^Listen to aab$"); heard("the same word, kept on the phone")
 adb("shell", "cmd", "uimode", "night", "yes"); time.sleep(2); press("^Translate$"); picture("9-dark")
 
 log = adb("logcat", "-d")
-print("\n".join(line for line in log.splitlines() if "TIME " in line))
 bad = [line for line in log.splitlines() if "FATAL EXCEPTION" in line or re.search(r"E ReactNativeJS", line)]
 if bad: raise SystemExit("\n".join(bad[:20]))
 print("All of it works.")

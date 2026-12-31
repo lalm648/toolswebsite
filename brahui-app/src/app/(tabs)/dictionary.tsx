@@ -68,6 +68,8 @@ export default function Dictionary() {
         renderItem={({ item }) => <View style={{ width: "100%", maxWidth: WIDE, alignSelf: "center" }}>{isLetter(item) ? <Letter item={item} /> : <WordRow row={item} />}</View>}
         onViewableItemsChanged={seen} viewabilityConfig={{ itemVisiblePercentThreshold: 40, minimumViewTime: 80 }}
         ListEmptyComponent={<View style={{ padding: 28, gap: 6 }}><T weight="semi" size={18}>{`No word found for “${asked}”`}</T><T color={colors.soft}>Try a shorter form, or its meaning in English or Urdu.</T></View>}
+        // Otherwise the list holds on to the word that was on top, and a new search opens somewhere in its middle.
+        maintainVisibleContentPosition={{ disabled: true }}
         contentContainerStyle={{ paddingBottom: 24 }}
       />
     </View>
