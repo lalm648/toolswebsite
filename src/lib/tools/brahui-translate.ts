@@ -12,6 +12,8 @@
 */
 import { CALLED, readBack } from "./brahui-back.ts";
 import { NOT_A_NAME, NAMES, plainEnglish, plainOrder } from "./brahui-everyday.ts";
+import { easyLetters } from "./brahui-easy.ts";
+import { known } from "./brahui-known.ts";
 import { readNumbers } from "./brahui-numbers.ts";
 import { written as readAs } from "../data/brahui-readings.ts";
 import { realWords, sharedWords } from "../data/brahui-real-words.ts";
@@ -128,6 +130,8 @@ const LETTERS: Record<string, string> = {
   ڷ: "ل", ں: "ن", آ: "ا", أ: "ا", إ: "ا", ي: "ی", ى: "ی", ے: "ی", ئ: "ی", ؤ: "و", ع: "", ء: "",
 };
 export function scriptKey(value: string): string {
+  const ready = known.script.get(value);
+  if (ready !== undefined) return ready;
   return [...value.normalize("NFC")]
     .filter((letter) => /[\u0621-\u064a\u0671-\u06d3]/.test(letter))
     .map((letter) => LETTERS[letter] ?? letter)
@@ -136,6 +140,8 @@ export function scriptKey(value: string): string {
 /* Urdu is spelled consistently, so only code-point variants are folded. Folding
    sounds here would merge real Urdu words. */
 export function urduKey(value: string): string {
+  const ready = known.urdu.get(value);
+  if (ready !== undefined) return ready;
   return value.normalize("NFC").replace(/[\u064b-\u065f\u0670\u0640\u200c-\u200f]/g, "")
     .replace(/ك/g, "ک").replace(/[يى]/g, "ی").replace(/ه/g, "ہ").trim();
 }
@@ -149,6 +155,8 @@ export const plainLetters = (value: string) =>
 /* Lets "khal", "xal", "maash" and "mash" find what the dictionary writes with
    letters nobody has on a keyboard. */
 export function latinKey(value: string): string {
+  const ready = known.latin.get(value);
+  if (ready !== undefined) return ready;
   return plainLetters(value.replace(/e-ee/g, "ei").replace(/[-=.']/g, "")).replace(/w/g, "v")
     .replace(/ee/g, "i").replace(/oo/g, "u").replace(/([ckgszl])\1h/g, "$1h").replace(/([ckgszl]h)\1+/g, "$1").replace(/(.)\1+/g, "$1")
     // As brahui-easy.ts writes them: khwash is xuaş, juwaan is juán and khaltiyaa is xaltiá.
@@ -1132,8 +1140,10 @@ export function createTranslator(data: TranslatorData) {
     }
     // Xalk is خلق, the village, and خلک, struck: what was typed says which.
     const typed = arabic ? strip(chunk) : "";
+    // In the easy spelling length is written too: naa is ná, your, and not na, neither.
+    const easy = new Map(arabic ? [] : [...matches, ...forms].map((match) => [match.latin, Number(easyLetters(match.latin) === exact)]));
     return [...matches, ...forms]
-      .sort((a, b) => (arabic ? Number(strip(b.script) === typed) - Number(strip(a.script) === typed) : 0) || Number(b.latin.toLowerCase() === exact) - Number(a.latin.toLowerCase() === exact)).slice(0, 8);
+      .sort((a, b) => (arabic ? Number(strip(b.script) === typed) - Number(strip(a.script) === typed) : 0) || Number(b.latin.toLowerCase() === exact) - Number(a.latin.toLowerCase() === exact) || (easy.get(b.latin) ?? 0) - (easy.get(a.latin) ?? 0)).slice(0, 8);
   }
 
   /** Which of its meanings a word has where it stands, by what the texts gloss most often there. */

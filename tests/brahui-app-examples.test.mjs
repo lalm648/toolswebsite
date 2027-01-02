@@ -63,6 +63,10 @@ test("xalk with qaf is the home and village, and with kaf is struck", () => {
   assert.match(written("he struck me"), /خَلک$/);
   assert.match(translate("خلق", "brh").words[0].matches[0].english, /village/);
   assert.match(translate("خلک", "brh").words[0].matches[0].english, /struck/);
+  // The easy spelling writes length too: naa is ná, your, and na is neither.
+  assert.equal(translate("naa pin ant e", "brh").words[0].matches[0].latin, "ná");
+  assert.match(translate("naa uraa araarek e", "brh").words[0].matches[0].english, /^your/);
+  assert.equal(translate("na", "brh").words[0].matches[0].latin, "na");
 });
 
 test("in a sentence each xalk is written by what it means there", () => {

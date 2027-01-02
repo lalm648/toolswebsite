@@ -1,0 +1,136 @@
+# The Brahui app (brahui-app/): checks it, builds it, opens it on an Android system and takes pictures of it.
+# What it makes is under "Artifacts" on the run's page:
+#   brahui-apk       to try on a phone
+#   brahui-play      the file Google Play asks for (.aab)
+#   brahui-pictures  the app on Android
+#
+# Signed with ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD (alias "brahui"), as android-apk.yml does. Without
+# them it is signed with a test key, which is fine for trying it but not for the store.
+name: Brahui app
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "brahui-app/**"
+      # The words, the translator and the sounds inside the app come from the website's files.
+      - "src/lib/tools/brahui-*"
+      - "src/lib/data/brahui-*"
+      - "public/brahui/**"
+      - ".github/workflows/brahui-app.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brahui-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPO_NO_TELEMETRY: "1"
+      EXPO_PUBLIC_TIMES: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: brahui-app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install, make the words, check
+        working-directory: brahui-app
+        run: |
+          npm ci --no-audit --no-fund
+          npm run data
+          npm run check
+          npx expo prebuild --platform android --no-install
+      - uses: actions/cache/restore@v4
+        id: gradle
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: brahui-gradle-${{ hashFiles('brahui-app/package-lock.json', 'brahui-app/app.json') }}
+      - name: Build
+        working-directory: brahui-app/android
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          SIGN=()
+          if [ -n "${KEYSTORE_B64:-}" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/brahui.keystore"
+            SIGN=(-Pandroid.injected.signing.store.file="$RUNNER_TEMP/brahui.keystore" -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" -Pandroid.injected.signing.key.alias=brahui -Pandroid.injected.signing.key.password="$KEYSTORE_PASSWORD")
+          else
+            echo "::notice::No keystore secret, so this build has a test key."
+          fi
+          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon --build-cache --console=plain \
+            -PreactNativeArchitectures=armeabi-v7a,arm64-v8a,x86_64 -Pandroid.enableMinifyInReleaseBuilds=true "${SIGN[@]}"
+          mkdir -p "$GITHUB_WORKSPACE/out/apk" "$GITHUB_WORKSPACE/out/play"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/all.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/out/play/brahui.aab"
+          # The one for phones leaves out the part only an emulator needs.
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          cp "$RUNNER_TEMP/all.apk" "$RUNNER_TEMP/phone.apk"
+          zip -q -d "$RUNNER_TEMP/phone.apk" 'lib/x86_64/*' 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/MANIFEST.MF' || true
+          "$BT/zipalign" -f -P 16 4 "$RUNNER_TEMP/phone.apk" "$GITHUB_WORKSPACE/out/apk/brahui.apk"
+          if [ -n "${KEYSTORE_B64:-}" ]; then
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/brahui.keystore" --ks-key-alias brahui --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD "$GITHUB_WORKSPACE/out/apk/brahui.apk"
+          else
+            "$BT/apksigner" sign --ks app/debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android "$GITHUB_WORKSPACE/out/apk/brahui.apk"
+          fi
+          rm -f "$RUNNER_TEMP/brahui.keystore"
+          "$BT/apksigner" verify --print-certs "$GITHUB_WORKSPACE/out/apk/brahui.apk" | grep SHA-256
+          "$BT/aapt" dump badging "$GITHUB_WORKSPACE/out/apk/brahui.apk" | grep -E "^(package|sdkVersion|targetSdkVersion|uses-permission|native-code)"
+          ls -la "$RUNNER_TEMP/all.apk" "$GITHUB_WORKSPACE"/out/*/*
+      - uses: actions/cache/save@v4
+        if: steps.gradle.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle.outputs.cache-primary-key }}
+      - uses: actions/upload-artifact@v4
+        with: { name: brahui-apk, path: out/apk, retention-days: 30 }
+      - uses: actions/upload-artifact@v4
+        with: { name: brahui-play, path: out/play, retention-days: 30 }
+      - uses: actions/upload-artifact@v4
+        with: { name: for-the-emulator, path: "${{ runner.temp }}/all.apk", retention-days: 1 }
+
+  # Apart from the build, so that it can be run again without building again.
+  try:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: brahui-app/scripts }
+      - uses: actions/download-artifact@v4
+        with: { name: for-the-emulator }
+      - name: Let the emulator use the hardware
+        run: |
+          mkdir -p out/pictures
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Open it on Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          script: python3 -u brahui-app/scripts/try-on-android.py all.apk out/pictures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: brahui-pictures, path: out/pictures, retention-days: 30 }
