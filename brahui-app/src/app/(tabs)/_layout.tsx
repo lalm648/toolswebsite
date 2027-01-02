@@ -31,7 +31,8 @@ export default function TabLayout() {
               };
               return (
                 <Pressable key={route.key} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={tab.label} onPress={press} android_ripple={{ color: colors.ripple, borderless: true }} style={{ flex: 1, alignItems: "center", paddingTop: 8, paddingBottom: 8, gap: 2 }}>
-                  <View style={{ paddingHorizontal: 18, paddingVertical: 4, borderRadius: 16, backgroundColor: on ? colors.tint : "transparent" }}><Icon name={tab.icon} color={on ? colors.accent : colors.soft} /></View>
+                  {/* A new one for dark and light: Android forgets the round corners when only the colour changes. */}
+                  <View key={colors.dark ? "dark" : "light"} style={{ paddingHorizontal: 18, paddingVertical: 4, borderRadius: 16, backgroundColor: on ? colors.tint : "transparent" }}><Icon name={tab.icon} color={on ? colors.accent : colors.soft} /></View>
                   <T maxFontSizeMultiplier={1.2} size={12} weight="semi" color={on ? colors.accent : colors.soft}>{tab.label}</T>
                 </Pressable>
               );
