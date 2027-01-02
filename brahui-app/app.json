@@ -7,14 +7,14 @@
     "orientation": "default",
     "scheme": "brahui",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#F4F4F7",
+    "backgroundColor": "#E2EFEF",
     "platforms": ["android", "web"],
     "icon": "./assets/icon.png",
     "android": {
       "package": "com.webutilia.brahuidictionary",
       "versionCode": 3,
       "adaptiveIcon": {
-        "backgroundColor": "#8E1B34",
+        "backgroundColor": "#00696E",
         "foregroundImage": "./assets/icon-front.png",
         "monochromeImage": "./assets/icon-front.png"
       },
@@ -31,12 +31,12 @@
     "plugins": [
       "expo-router",
       ["expo-audio", { "microphonePermission": false, "recordAudioAndroid": false, "enableBackgroundPlayback": false }],
-      ["expo-splash-screen", { "backgroundColor": "#8E1B34", "image": "./assets/splash.png", "imageWidth": 120 }],
+      ["expo-splash-screen", { "backgroundColor": "#00696E", "image": "./assets/splash.png", "imageWidth": 120 }],
       ["expo-font", {
         "fonts": [
-          "node_modules/@expo-google-fonts/figtree/400Regular/Figtree_400Regular.ttf",
-          "node_modules/@expo-google-fonts/figtree/600SemiBold/Figtree_600SemiBold.ttf",
-          "node_modules/@expo-google-fonts/figtree/800ExtraBold/Figtree_800ExtraBold.ttf",
+          "node_modules/@expo-google-fonts/plus-jakarta-sans/400Regular/PlusJakartaSans_400Regular.ttf",
+          "node_modules/@expo-google-fonts/plus-jakarta-sans/600SemiBold/PlusJakartaSans_600SemiBold.ttf",
+          "node_modules/@expo-google-fonts/plus-jakarta-sans/800ExtraBold/PlusJakartaSans_800ExtraBold.ttf",
           "node_modules/@expo-google-fonts/noto-naskh-arabic/400Regular/NotoNaskhArabic_400Regular.ttf",
           "node_modules/@expo-google-fonts/noto-naskh-arabic/600SemiBold/NotoNaskhArabic_600SemiBold.ttf"
         ]

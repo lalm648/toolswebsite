@@ -11,8 +11,8 @@
     "bundle": "npm run data && expo export --platform android"
   },
   "dependencies": {
-    "@expo-google-fonts/figtree": "*",
     "@expo-google-fonts/noto-naskh-arabic": "*",
+    "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@shopify/flash-list": "~2.3.2",
     "expo": "~58.1.5",
     "expo-audio": "~58.0.12",

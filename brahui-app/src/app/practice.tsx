@@ -1,6 +1,6 @@
 /* Ten words, one at a time: hear it, read it, choose what it means. */
 import { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { DictionaryRow } from "@site/data/brahui-address.ts";
@@ -9,6 +9,7 @@ import { setBest, useMine } from "@/lib/kept";
 import { fetchAhead, play, stop } from "@/lib/sound";
 import { rowAt, rowOf, words } from "@/lib/words";
 import { Icon } from "@/ui/Icon";
+import { Pop, Progress, Rise, Tap } from "@/ui/motion";
 import { Button, Card, Leave, List, Listen, Page, Script, Section, T, Top } from "@/ui/parts";
 import { WordRow } from "@/ui/Rows";
 import { space, useColors, WIDE } from "@/ui/theme";
@@ -62,36 +63,38 @@ export default function Practice() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.page }}>
       <Top title={now ? `Word ${at + 1} of ${list.length}` : "Practice"} left={<Leave to="/saved" name="close" label="Leave practice" />}>
-        <View style={{ height: 6, marginHorizontal: space, marginBottom: 14, borderRadius: 3, backgroundColor: "#00000033" }}><View style={{ height: 6, borderRadius: 3, width: `${(at / list.length) * 100}%`, backgroundColor: colors.stitch }} /></View>
+        <View style={{ marginHorizontal: space + 4, marginBottom: 12 }}><Progress part={at / list.length} color={colors.sound} back="#00000033" /></View>
       </Top>
       <Page key={at}>
         {now ? (
           <>
-            <Card style={{ alignItems: "center", paddingVertical: 22, gap: 4 }}>
+            <Rise><Card style={{ alignItems: "center", paddingVertical: 24, gap: 4 }}>
               <Script bold size={40} style={{ textAlign: "center" }}>{now.row[1]}</Script>
               <T weight="bold" size={28} style={{ textAlign: "center" }}>{easyLetters(now.row[0])}</T>
               <View style={{ marginTop: 10 }}><Listen id="practice" sound={{ clip: now.row[6] }} word={easyLetters(now.row[0])} big="Listen again" /></View>
-            </Card>
+            </Card></Rise>
             <T color={colors.soft} style={{ paddingHorizontal: 4 }}>What does it mean?</T>
             {now.choices.map((choice) => {
               const right = chosen !== null && choice === sense(now.row);
               const wrong = chosen === choice && !right;
               return (
-                <Pressable key={choice} accessibilityRole="button" accessibilityState={{ selected: chosen === choice, disabled: chosen !== null }} accessibilityLabel={right ? `${choice}, right` : wrong ? `${choice}, not this one` : choice} disabled={chosen !== null} onPress={() => choose(choice)} android_ripple={{ color: colors.ripple }}
-                  style={{ minHeight: 56, borderRadius: 16, paddingHorizontal: space, flexDirection: "row", alignItems: "center", overflow: "hidden", borderWidth: 2, borderColor: right ? colors.good : wrong ? colors.soft : colors.line, backgroundColor: right ? colors.goodTint : colors.card, opacity: chosen && !right && !wrong ? 0.55 : 1 }}>
-                  <T weight="semi" size={17} style={{ flex: 1 }}>{choice}</T>
+                <Pop wide key={choice} on={right || wrong} shake={wrong}>
+                <Tap accessibilityRole="button" accessibilityState={{ selected: chosen === choice, disabled: chosen !== null }} accessibilityLabel={right ? `${choice}, right` : wrong ? `${choice}, not this one` : choice} disabled={chosen !== null} onPress={() => choose(choice)}
+                  style={{ minHeight: 58, borderRadius: 18, paddingHorizontal: space + 2, flexDirection: "row", alignItems: "center", overflow: "hidden", backgroundColor: right ? colors.goodTint : wrong ? colors.tint : colors.card, boxShadow: colors.rowShadow, opacity: chosen && !right && !wrong ? 0.55 : 1 }}>
+                  <T weight="semi" size={17} color={right ? colors.good : colors.ink} style={{ flex: 1 }}>{choice}</T>
                   {right ? <Icon name="done" color={colors.good} /> : wrong ? <Icon name="close" color={colors.soft} /> : null}
-                </Pressable>
+                </Tap>
+                </Pop>
               );
             })}
           </>
         ) : (
           <>
-            <Card style={{ alignItems: "center", paddingVertical: 28, gap: 6 }}>
+            <Rise><Card style={{ alignItems: "center", paddingVertical: 28, gap: 6 }}>
               <T weight="bold" size={40} color={colors.accent}>{`${list.length - missed.length} of ${list.length}`}</T>
               <T style={{ textAlign: "center" }}>{missed.length ? "The words you missed come back in the next round." : "Every word right."}</T>
-            </Card>
-            {missed.length ? <Section title="Words to practise"><List>{missed.map((row, index) => <WordRow key={row[7]} row={row} last={index === missed.length - 1} />)}</List></Section> : null}
+            </Card></Rise>
+            {missed.length ? <Section title="Words to practise"><List>{missed.map((row, index) => <WordRow key={row[7]} row={row} />)}</List></Section> : null}
             <Button wide onPress={again}>Practise again</Button>
             <Button wide quiet onPress={() => (router.canGoBack() ? router.back() : router.replace("/saved"))}>Done</Button>
           </>
@@ -99,7 +102,7 @@ export default function Practice() {
       </Page>
       {/* Always in view, however long the meanings are. */}
       {now && chosen ? (
-        <View style={{ backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.line, paddingBottom: bottom }}>
+        <View style={{ backgroundColor: colors.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: colors.raised, paddingBottom: bottom }}>
           <View style={{ width: "100%", maxWidth: WIDE, alignSelf: "center", paddingHorizontal: space, paddingVertical: 12 }}><Button wide onPress={next}>{at === list.length - 1 ? "See the result" : "Next word"}</Button></View>
         </View>
       ) : null}

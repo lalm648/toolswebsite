@@ -19,9 +19,9 @@ export default function Layout() {
   const base = colors.dark ? DarkTheme : DefaultTheme;
   return (
     <SafeAreaProvider>
-      <ThemeProvider value={{ ...base, colors: { ...base.colors, background: colors.page, card: colors.card, text: colors.ink, border: colors.line, primary: colors.accent } }}>
+      <ThemeProvider value={{ ...base, colors: { ...base.colors, background: colors.page, card: colors.card, text: colors.ink, border: colors.page, primary: colors.accent } }}>
         <StatusBar style="light" />
-        <Stack screenOptions={{ headerShown: false, animation: "fade_from_bottom", contentStyle: { backgroundColor: colors.page } }} />
+        <Stack screenOptions={{ headerShown: false, animation: "slide_from_right", contentStyle: { backgroundColor: colors.page } }} />
       </ThemeProvider>
     </SafeAreaProvider>
   );

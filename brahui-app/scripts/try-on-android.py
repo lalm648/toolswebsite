@@ -82,6 +82,16 @@ press("^Dictionary$"); find("^aab, "); picture("11-large-dictionary"); press("^a
 press("^Phrases$"); press("^Greetings"); find("^Play all$"); picture("13-large-phrases"); press("^Back$")
 press("^Saved$"); press("^Practise 10 words"); find("What does it mean"); picture("14-large-practice")
 
+# Once more with everything moving, as on most phones. The test above ran with animations off, which the app respects.
+adb("shell", "settings", "put", "system", "font_scale", "1.0")
+for scale in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"): adb("shell", "settings", "put", "global", scale, "1")
+adb("shell", "am", "force-stop", APP); time.sleep(1); adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity"); time.sleep(4)
+press("^From Urdu$"); press("^Swap languages$"); press("^Phrases$"); press("^Greetings, "); picture("15-moving-phrases")
+press("^Listen to salaam alek"); time.sleep(3); press("^Back$")
+press("^Saved$"); press("^Translations"); press("^Words"); press("^Practise 10 words"); find("What does it mean"); time.sleep(3)
+seen = [label(node) for node in nodes() if label(node)]
+press(f"^{re.escape(seen[seen.index('What does it mean?') + 1])}$"); picture("16-moving-answer"); find("^Next word$"); press("^Next word$"); time.sleep(3); find("^Word 2 of 10"); press("^Leave practice$")
+
 log = adb("logcat", "-d")
 bad = [line for line in log.splitlines() if "FATAL EXCEPTION" in line or re.search(r"E ReactNativeJS", line)]
 if bad: raise SystemExit("\n".join(bad[:20]))

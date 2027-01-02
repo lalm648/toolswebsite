@@ -1,6 +1,6 @@
 /* The translator. The rules are the website's own (src/lib/tools/brahui-translate.ts); this is only how it looks on a phone. */
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { Keyboard, Pressable, ScrollView, Share, TextInput, View, type ScrollViewInstance, type TextInputInstance } from "react-native";
+import { Keyboard, ScrollView, Share, TextInput, View, type ScrollViewInstance, type TextInputInstance } from "react-native";
 import { router } from "expo-router";
 import { easyLetters, easyNote } from "@site/tools/brahui-easy.ts";
 import { sharedLink } from "@site/tools/brahui-kept.ts";
@@ -12,7 +12,9 @@ import { clearRecent, keepTranslation, useMine, type Kept } from "@/lib/kept";
 import { soundOf, useSoundState, type Sound } from "@/lib/sound";
 import { more, rowOf, SITE, spoken, translate, words } from "@/lib/words";
 import { Icon } from "@/ui/Icon";
+import { Rise, Tap, Turn } from "@/ui/motion";
 import { Card, Chip, CopyButton, IconButton, List, Listen, NO_SOUND, Page, Script, Section, Segments, StarButton, T, Top } from "@/ui/parts";
+import { pictureOf } from "@/ui/pictures";
 import { Line, openWord, PhraseRow, WordRow } from "@/ui/Rows";
 import { TranslationRow } from "@/ui/TranslationRow";
 import { font, space, useColors } from "@/ui/theme";
@@ -82,7 +84,8 @@ export default function Translate() {
   useEffect(() => { if (!keep) return; const wait = setTimeout(() => keepTranslation(JSON.parse(keep)), 2000); return () => clearTimeout(wait); }, [keep]);
 
   const turned = lines.length && lines.every((line) => line.script && (toBrahui || !line.byWord || !several)) ? lines.map((line) => line.script).join(" ") : "";
-  const swap = () => show(turned, toBrahui ? "brh" : turned ? "ur" : "en");
+  const [turns, setTurns] = useState(0);
+  const swap = () => { setTurns(turns + 1); show(turned, toBrahui ? "brh" : turned ? "ur" : "en"); };
 
   let sound: Sound | null = null;
   if (now) {
@@ -104,9 +107,9 @@ export default function Translate() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.page }}>
       <Top title="Brahui" right={<IconButton name="settings" label="Settings" color={colors.onBrand} onPress={() => router.push("/settings")} />}>
-        <View style={{ flexDirection: "row", alignItems: "center", paddingLeft: space, paddingRight: 4, paddingBottom: 12, gap: 4 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", paddingLeft: space, paddingRight: 4, paddingBottom: 8, gap: 4 }}>
           <Segments onBrand name="Translate from" now={from} choose={(id) => show("", id)} items={LANGUAGES.map(({ id, name }) => ({ id, text: name, script: id === "ur", label: `From ${id === "ur" ? "Urdu" : name}` }))} />
-          <IconButton name="swap" label="Swap languages" color={colors.onBrand} onPress={swap} />
+          <Turn count={turns}><IconButton name="swap" label="Swap languages" color={colors.onBrand} onPress={swap} /></Turn>
         </View>
       </Top>
 
@@ -122,7 +125,7 @@ export default function Translate() {
           />
           {letters ? (
             <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: space, paddingBottom: 8 }}>
-              {LETTERS.map((letter) => <Chip key={letter} onPress={() => insert(letter)} label={`Letter ${letter}`}>{letter}</Chip>)}
+              {LETTERS.map((letter) => <Chip inside key={letter} onPress={() => insert(letter)} label={`Letter ${letter}`}>{letter}</Chip>)}
             </ScrollView>
           ) : null}
           <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 4, paddingBottom: 4 }}>
@@ -132,8 +135,16 @@ export default function Translate() {
             {text ? <IconButton name="close" label="Clear the text" onPress={() => { show("", from); field.current?.focus(); }} /> : null}
           </View>
 
-          {settled.trim() ? (
-            <View accessibilityLiveRegion="polite" style={{ borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 14, paddingHorizontal: space, paddingBottom: 6, gap: 8, backgroundColor: colors.card }}>
+          {settled.trim() ? null : (
+            <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: space, paddingBottom: space }}>
+              {language.examples.map((example) => <Chip inside key={example} onPress={() => show(example, from)}>{from === "ur" ? <Script size={16} style={{ lineHeight: 28 }}>{example}</Script> : example}</Chip>)}
+            </ScrollView>
+          )}
+        </Card>
+
+        {settled.trim() ? (
+          <Rise><Card style={{ paddingTop: 14, paddingBottom: 10 }}>
+            <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
               <T size={13} weight="semi" color={colors.accent}>{toBrahui ? "Brahui" : "Urdu and English"}</T>
               {result?.read ? <T size={14} color={colors.soft}>This is Brahui, so here it is in Urdu and English.</T> : null}
               {!result ? <T color={colors.soft}>Opening the words…</T> : !found.length ? <T>No match yet. Try a simpler word.</T> : lines.map((line, at) => line.latin ? (
@@ -163,45 +174,41 @@ export default function Translate() {
                 </View>
               ) : null}
             </View>
-          ) : (
-            <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: space, paddingBottom: space }}>
-              {language.examples.map((example) => <Chip key={example} onPress={() => show(example, from)}>{from === "ur" ? <Script size={16} style={{ lineHeight: 28 }}>{example}</Script> : example}</Chip>)}
-            </ScrollView>
-          )}
-        </Card>
+          </Card></Rise>
+        ) : null}
 
         {result && found.length && settled.trim() ? (
           several ? (
-            <Section title="Word by word"><List>
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, padding: space, paddingBottom: word ? space : 10 }}>
-                {result.words.map((item, at) => picks[at] ? (
-                  <Chip key={at} on={opened === at} label={`${item.source}: ${easyLetters(picks[at]!.latin)}`} onPress={() => { Keyboard.dismiss(); setOpened(opened === at ? null : at); }}>
-                    <T size={13} color={opened === at ? colors.softOnBrand : colors.soft}>{toBrahui ? item.source : picks[at]!.english.split(/[;,]/)[0]}</T>
-                    <T weight="semi" color={opened === at ? colors.onBrand : colors.ink}>{easyLetters(picks[at]!.latin)}</T>
-                  </Chip>
-                ) : null)}
-              </View>
-              {word && picks[opened!] ? (
-                <View style={{ borderTopWidth: 1, borderTopColor: colors.line }}>
-                  {word.matches.slice(0, 5).map((match, choice) => (
-                    <Meaning key={`${match.id}-${match.latin}-${choice}`} match={match} id={`meaning-${opened}-${choice}`} last={choice === Math.min(word.matches.length, 5) - 1}
-                      on={choice === (chosen[opened!] ?? 0)} use={word.matches.length > 1 ? () => setChosen((before) => ({ ...before, [opened!]: choice })) : undefined} />
-                  ))}
+            <Section title="Word by word" at={1}><List>
+              <Card style={{ gap: 10 }}>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                  {result.words.map((item, at) => picks[at] ? (
+                    <Chip inside key={at} on={opened === at} label={`${item.source}: ${easyLetters(picks[at]!.latin)}`} onPress={() => { Keyboard.dismiss(); setOpened(opened === at ? null : at); }}>
+                      <T size={13} color={opened === at ? colors.softOnBrand : colors.soft}>{toBrahui ? item.source : picks[at]!.english.split(/[;,]/)[0]}</T>
+                      <T weight="semi" color={opened === at ? colors.onBrand : colors.ink}>{easyLetters(picks[at]!.latin)}</T>
+                    </Chip>
+                  ) : null)}
                 </View>
-              ) : <T size={14} color={colors.soft} style={{ paddingHorizontal: space, paddingBottom: space }}>Press a word to hear it, or to choose another meaning.</T>}
+                {word ? null : <T size={14} color={colors.soft}>Press a word to hear it, or to choose another meaning.</T>}
+              </Card>
+              {word && picks[opened!] ? word.matches.slice(0, 5).map((match, choice) => (
+                <Rise key={`${opened}-${match.id}-${match.latin}-${choice}`} at={choice}>
+                  <Meaning match={match} id={`meaning-${opened}-${choice}`} on={choice === (chosen[opened!] ?? 0)} use={word.matches.length > 1 ? () => setChosen((before) => ({ ...before, [opened!]: choice })) : undefined} />
+                </Rise>
+              )) : null}
             </List></Section>
           ) : (
-            <Section title="Meanings"><List>
-              {result.words[0].matches.slice(0, 6).map((match, at, all) => <Meaning key={`${match.id}-${match.latin}-${at}`} match={match} id={`meaning-${at}`} last={at === all.length - 1} />)}
+            <Section title="Meanings" at={1}><List>
+              {result.words[0].matches.slice(0, 6).map((match, at, all) => <Meaning key={`${match.id}-${match.latin}-${at}`} match={match} id={`meaning-${at}`} />)}
             </List></Section>
           )
         ) : null}
 
         {result?.phrases.length && found.length && settled.trim() ? (
-          <Section title="From Brahui stories"><List>
-            {result.phrases.slice(0, 3).map(([english, latin, script], at, all) => {
+          <Section title="From Brahui stories" at={2}><List>
+            {result.phrases.slice(0, 3).map(([english, latin, script], at) => {
               const heard = soundOf(latin);
-              return <PhraseRow key={latin} id={`story-${at}`} last={at === all.length - 1} phrase={[latin, script, english, "", heard && "clip" in heard ? heard.clip : ""]} />;
+              return <PhraseRow key={latin} id={`story-${at}`} phrase={[latin, script, english, "", heard && "clip" in heard ? heard.clip : ""]} />;
             })}
           </List></Section>
         ) : null}
@@ -209,11 +216,11 @@ export default function Translate() {
         {!settled.trim() ? (
           <>
             {today ? (
-              <Section title="Word of the day"><List><WordRow row={today} last /></List></Section>
+              <Section title="Word of the day"><List><WordRow row={today} /></List></Section>
             ) : null}
-            <Section title="Everyday phrases">
+            <Section title="Everyday phrases" at={1}>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-                {words().topics.map((topic) => <Chip key={topic.id} onPress={() => router.push({ pathname: "/topic", params: { id: topic.id } })}>{topic.title}</Chip>)}
+                {words().topics.map((topic) => <Chip key={topic.id} icon={pictureOf(topic.id)} onPress={() => router.push({ pathname: "/topic", params: { id: topic.id } })}>{topic.title}</Chip>)}
               </View>
             </Section>
             <Recent open={(item) => show(item.text, item.from)} />
@@ -224,11 +231,11 @@ export default function Translate() {
   );
 }
 
-function Meaning({ match, id, last, on, use }: { match: Match; id: string; last: boolean; on?: boolean; use?: () => void }) {
+function Meaning({ match, id, on, use }: { match: Match; id: string; on?: boolean; use?: () => void }) {
   const colors = useColors();
   const row = rowOf(match.latin, match.script);
-  return <Line id={id} sound={match.audio ? { clip: match.audio } : null} easy={easyLetters(match.latin)} script={match.script} meaning={match.english} urdu={match.urdu} note={match.note ? easyNote(match.note) : undefined} last={last} onPress={row ? () => openWord(row[7]) : undefined}
-    right={use ? <View style={{ minWidth: 52, alignItems: "center" }}>{on ? <Icon name="done" color={colors.accent} /> : <Chip onPress={use} label={`Use ${easyLetters(match.latin)}`}>Use</Chip>}</View> : undefined} />;
+  return <Line id={id} sound={match.audio ? { clip: match.audio } : null} easy={easyLetters(match.latin)} script={match.script} meaning={match.english} urdu={match.urdu} note={match.note ? easyNote(match.note) : undefined} onPress={row ? () => openWord(row[7]) : undefined}
+    right={use ? <View style={{ minWidth: 52, alignItems: "center" }}>{on ? <Icon name="done" color={colors.accent} /> : <Chip inside onPress={use} label={`Use ${easyLetters(match.latin)}`}>Use</Chip>}</View> : undefined} />;
 }
 
 function Recent({ open }: { open: (item: Kept) => void }) {
@@ -236,9 +243,9 @@ function Recent({ open }: { open: (item: Kept) => void }) {
   const recent = useMine().translations.filter((item) => !item.star).slice(0, 6);
   if (!recent.length) return null;
   return (
-    <Section title="Recent" right={<Pressable accessibilityRole="button" onPress={clearRecent} style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: 8 }}><T weight="semi" size={15} color={colors.accent}>Clear</T></Pressable>}>
+    <Section title="Recent" right={<Tap accessibilityRole="button" onPress={clearRecent} style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: 8 }}><T weight="semi" size={15} color={colors.accent}>Clear</T></Tap>}>
       <List>
-        {recent.map((item, at) => <TranslationRow key={item.from + item.text} item={item} open={() => open(item)} last={at === recent.length - 1} />)}
+        {recent.map((item, at) => <TranslationRow key={item.from + item.text} item={item} open={() => open(item)} />)}
       </List>
     </Section>
   );

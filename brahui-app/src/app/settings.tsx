@@ -5,8 +5,8 @@ import { setLook, useMine } from "@/lib/kept";
 import { isKept, keepSounds } from "@/lib/sound";
 import { SITE, words } from "@/lib/words";
 import { Button, Card, Leave, List, Page, Section, Segments, T, Top } from "@/ui/parts";
-import { OpenRow } from "@/ui/Rows";
-import { space, useColors } from "@/ui/theme";
+import { LinkRow } from "@/ui/Rows";
+import { useColors } from "@/ui/theme";
 
 const LOOKS = [{ id: "auto", text: "Auto", label: "Automatic, like the phone" }, { id: "light", text: "Light" }, { id: "dark", text: "Dark" }] as const;
 const COMMON = 1000;
@@ -33,8 +33,8 @@ export default function Settings() {
   const part = (title: string, children: ReactNode) => <Section title={title}><Card style={{ gap: 12 }}>{children}</Card></Section>;
   const links = (children: ReactNode, list: Array<[title: string, address: string]>) => (
     <List>
-      <View style={{ padding: space, gap: 12, borderBottomWidth: 1, borderBottomColor: colors.line }}>{children}</View>
-      {list.map(([title, address], at) => <OpenRow key={title} out title={title} last={at === list.length - 1} onPress={() => { Linking.openURL(address).catch(() => {}); }} />)}
+      <Card style={{ gap: 12 }}>{children}</Card>
+      {list.map(([title, address]) => <LinkRow key={title} title={title} onPress={() => { Linking.openURL(address).catch(() => {}); }} />)}
     </List>
   );
 

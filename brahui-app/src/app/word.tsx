@@ -11,7 +11,7 @@ import { fetchAhead, useSoundState } from "@/lib/sound";
 import { more, rowAt, SITE, words } from "@/lib/words";
 import { Button, Card, CopyButton, Empty, IconButton, Leave, List, Listen, NO_SOUND, Page, Script, Section, StarButton, T, Top } from "@/ui/parts";
 import { PhraseRow, WordRow } from "@/ui/Rows";
-import { Stitch } from "@/ui/Stitch";
+import { Fill } from "@/ui/Fill";
 import { space, useColors, WIDE } from "@/ui/theme";
 
 export default function Word() {
@@ -45,24 +45,23 @@ export default function Word() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.page }}>
-      <Top plain title={past ? easy : undefined} left={back} right={<View style={{ flexDirection: "row" }}>
+      <Top plain={!past} title={past ? easy : undefined} left={back} right={<View style={{ flexDirection: "row" }}>
         <CopyButton text={`${script} ${easy}`} color={colors.onBrand} />
         <StarButton on={saved} what={easy} color={colors.onBrand} onPress={() => toggleWord(at)} />
         <IconButton name="share" label={`Share ${easy}`} color={colors.onBrand} onPress={share} />
       </View>} />
-      <View style={{ flex: 1 }}>
       <ScrollView scrollEventThrottle={32} onScroll={({ nativeEvent }) => setPast(nativeEvent.contentOffset.y > 120)} contentContainerStyle={{ paddingBottom: 32 + bottom }}>
-        <View style={{ backgroundColor: colors.brand }}>
-        <View style={{ ...wide, paddingHorizontal: 20, paddingBottom: 18 }}>
+        <View style={{ backgroundColor: colors.brandEnd, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: "hidden", boxShadow: colors.raised }}>
+        <Fill down />
+        <View style={{ ...wide, paddingHorizontal: 20, paddingBottom: 24 }}>
           <Script bold size={easy.length > 14 ? 34 : 44} color={colors.onBrand} style={{ textAlign: "left" }}>{script}</Script>
           <T accessibilityRole="header" weight="bold" size={easy.length > 16 ? 26 : 34} color={colors.onBrand}>{easy}</T>
           {said !== easy ? <T color={colors.softOnBrand}>{`Say it: ${said}`}</T> : null}
           {audio ? <View style={{ flexDirection: "row", gap: 10, marginTop: 14 }}>
-            <Listen id="word" sound={{ clip: audio }} word={easy} big="Listen" onBrand />
-            <Listen id="word-slow" sound={{ clip: audio }} word={easy} big="Slow" rate={0.7} onBrand />
+            <Listen id="word" sound={{ clip: audio }} word={easy} big="Listen" />
+            <Listen id="word-slow" sound={{ clip: audio }} word={easy} big="Slow" rate={0.7} quiet />
           </View> : null}
         </View>
-        <Stitch />
         </View>
         <View style={{ ...wide, padding: space, gap: 12 }}>
         {heard === "failed" ? <T>{NO_SOUND}</T> : null}
@@ -72,15 +71,15 @@ export default function Word() {
           {urdu ? <Script size={20}>{urdu}</Script> : null}
         </Card>
 
-        {page.phrases?.length ? <Section title="In everyday speech"><List>{page.phrases.map((phrase, index) => <PhraseRow key={phrase[0]} id={`say-${index}`} phrase={phrase} last={index === page.phrases!.length - 1} />)}</List></Section> : null}
+        {page.phrases?.length ? <Section title="In everyday speech"><List>{page.phrases.map((phrase, index) => <PhraseRow key={phrase[0]} id={`say-${index}`} phrase={phrase} />)}</List></Section> : null}
 
         {page.sentences?.length ? (
           <Section title={`Sentences with ${easy}`}>
             <List>
-              {page.sentences.map((index, order) => {
+              {page.sentences.map((index) => {
                 const [brahui, written, english, , clip] = sentences[index];
                 return (
-                  <View key={index} style={{ flexDirection: "row", paddingLeft: 8, paddingRight: 16, paddingVertical: 12, borderBottomWidth: order === page.sentences!.length - 1 ? 0 : 1, borderBottomColor: colors.line }}>
+                  <View key={index} style={{ flexDirection: "row", paddingLeft: 8, paddingRight: 16, paddingVertical: 12, borderRadius: 20, backgroundColor: colors.card, boxShadow: colors.rowShadow }}>
                     <Listen id={`sentence-${index}`} sound={clip ? { clip } : null} word="the sentence" />
                     <View style={{ flex: 1, paddingLeft: 6, gap: 2 }}>
                       <T selectable weight="semi" size={17}>{easyLetters(brahui)}</T>
@@ -98,9 +97,9 @@ export default function Word() {
           <Section title={`Forms of ${easy}`}>
             <Card>
               {page.command ? <T size={15} color={colors.soft} style={{ marginBottom: 8 }}>To tell one person to do it: <T weight="semi" size={15}>{easyLetters(page.command[0])}</T></T> : null}
-              <View style={{ flexDirection: "row", paddingBottom: 6 }}><View style={{ flex: 0.8 }} />{columns.map(([key, label]) => <T key={key} size={13} color={colors.soft} style={{ flex: 1 }}>{label}</T>)}</View>
-              {page.forms.map((form) => (
-                <View key={form.who} style={{ flexDirection: "row", borderTopWidth: 1, borderTopColor: colors.line, paddingVertical: 8, gap: 6 }}>
+              <View style={{ flexDirection: "row", gap: 6, paddingHorizontal: 4, paddingBottom: 6 }}><View style={{ flex: 0.8 }} />{columns.map(([key, label]) => <T key={key} size={13} color={colors.soft} style={{ flex: 1 }}>{label}</T>)}</View>
+              {page.forms.map((form, order) => (
+                <View key={form.who} style={{ flexDirection: "row", marginHorizontal: -6, paddingHorizontal: 10, paddingVertical: 8, gap: 6, borderRadius: 12, backgroundColor: order % 2 ? undefined : colors.sunk }}>
                   <T size={14} color={colors.soft} style={{ flex: 0.8 }}>{form.who}</T>
                   {columns.map(([key]) => <Form key={key} form={form[key]} />)}
                 </View>
@@ -112,13 +111,11 @@ export default function Word() {
         <Button wide quiet icon="translate" onPress={() => { ask({ text: senses[0], from: "en" }); router.dismissTo("/"); }}>Use it in a sentence</Button>
 
         {[["Same meaning", same], ["Next to it", beside]].map(([title, list]) => (list as typeof rows).length ? (
-          <Section key={title as string} title={title as string}><List>{(list as typeof rows).map((other, index, all) => <WordRow key={other[7]} row={other} last={index === all.length - 1} />)}</List></Section>
+          <Section key={title as string} title={title as string}><List>{(list as typeof rows).map((other) => <WordRow key={other[7]} row={other} />)}</List></Section>
         ) : null)}
         {latin !== easy ? <T size={13} color={colors.soft} style={{ paddingHorizontal: 4 }}>{`In the letters of the books: ${latin}`}</T> : null}
         </View>
       </ScrollView>
-      {past ? <View style={{ position: "absolute", top: 0, left: 0, right: 0, backgroundColor: colors.brand }}><Stitch /></View> : null}
-      </View>
     </View>
   );
 }

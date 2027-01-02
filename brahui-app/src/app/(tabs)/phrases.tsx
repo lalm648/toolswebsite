@@ -1,30 +1,33 @@
 import { View } from "react-native";
 import { router } from "expo-router";
-import { easyLetters } from "@site/tools/brahui-easy.ts";
 import { words } from "@/lib/words";
-import type { IconName } from "@/ui/Icon";
-import { List, Page, Section, T, Top } from "@/ui/parts";
-import { OpenRow } from "@/ui/Rows";
+import { Page, Section, T, Top } from "@/ui/parts";
+import { Rise } from "@/ui/motion";
+import { pictureOf } from "@/ui/pictures";
+import { Tile } from "@/ui/Rows";
 import { useColors } from "@/ui/theme";
 
-/** The website names the lists, so a new one may come that has no picture here yet. */
-const PICTURES: Record<string, IconName> = {
-  greetings: "smile", talking: "speak", people: "people", home: "house", going: "pin", health: "heart", time: "clock", numbers: "number",
-  Family: "people", Body: "body", "Food and water": "cup", Animals: "paw", Nature: "leaf", Time: "clock", Colours: "drop", "Useful words": "list",
-};
+type Entry = { id: string; name: string; title: string; about: string };
+const pairs = (list: Entry[]) => list.flatMap((entry, at) => (at % 2 ? [] : [[entry, list[at + 1] as Entry | undefined] as const]));
 
 export default function Phrases() {
   const colors = useColors();
   const { topics, first } = words();
-  const open = (id: string) => router.push({ pathname: "/topic", params: { id } });
+  const tiles = (list: Entry[]) => (
+    <View style={{ gap: 12 }}>
+      {pairs(list).map(([one, two], at) => (
+        <Rise key={one.id} at={at}><View style={{ flexDirection: "row", gap: 12 }}>
+          {[one, two].map((entry, side) => (entry ? <Tile key={entry.id} icon={pictureOf(entry.name)} title={entry.title} about={entry.about} onPress={() => router.push({ pathname: "/topic", params: { id: entry.id } })} /> : <View key={side} style={{ flex: 1 }} />))}
+        </View></Rise>
+      ))}
+    </View>
+  );
   return (
     <View style={{ flex: 1, backgroundColor: colors.page }}>
-      <Top title="Phrases" right={<T size={14} color={colors.softOnBrand} style={{ paddingRight: 12 }}>Plays without internet</T>} />
+      <Top title="Phrases" right={<T size={14} color={colors.softOnBrand} style={{ paddingRight: 16 }}>Plays without internet</T>} />
       <Page inTabs>
-        <List>{topics.map(({ id, title, rows }, at) => <OpenRow key={id} icon={PICTURES[id] ?? "talk"} title={title} about={id === "numbers" ? "1 to 100" : `${rows[0][2]}, ${rows[1][2]}`} last={at === topics.length - 1} onPress={() => open(id)} />)}</List>
-        <Section title="First words">
-          <List>{first.map(({ title, rows }, at) => <OpenRow key={title} icon={PICTURES[title] ?? "list"} title={title} about={rows.slice(0, 3).map(([latin]) => easyLetters(latin)).join(", ")} last={at === first.length - 1} onPress={() => open(`first-${at}`)} />)}</List>
-        </Section>
+        {tiles(topics.map(({ id, title, rows }) => ({ id, name: id, title, about: id === "numbers" ? "1 to 100" : `${rows.length} phrases` })))}
+        <Section title="First words">{tiles(first.map(({ title, rows }, at) => ({ id: `first-${at}`, name: title, title, about: `${rows.length} words` })))}</Section>
       </Page>
     </View>
   );

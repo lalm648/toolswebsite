@@ -20,11 +20,11 @@ export default function Topic() {
     <View style={{ flex: 1, backgroundColor: colors.page }}>
       <Top title={topic?.title ?? "Phrases"} left={<Leave to="/phrases" />} />
       <Page>
-        {heard.length > 1 ? <Button quiet wide icon={busy ? "stop" : "play"} onPress={() => { if (busy) stop(); else void play(heard); }}>{busy ? "Stop" : "Play all"}</Button> : null}
+        {heard.length > 1 ? <Button sound wide icon={busy ? "stop" : "play"} onPress={() => { if (busy) stop(); else void play(heard); }}>{busy ? "Stop" : "Play all"}</Button> : null}
         {rows.length ? <List>
           {rows.map((phrase, at) => {
             const row = rowOf(phrase[0], phrase[1]);
-            return <PhraseRow key={`${phrase[0]}-${phrase[2]}`} id={`topic-${at}`} phrase={phrase} last={at === rows.length - 1} onPress={row ? () => openWord(row[7]) : undefined} />;
+            return <PhraseRow key={`${phrase[0]}-${phrase[2]}`} id={`topic-${at}`} phrase={phrase} onPress={row ? () => openWord(row[7]) : undefined} />;
           })}
         </List> : <Empty icon="talk" title="This list is not here any more" />}
       </Page>
