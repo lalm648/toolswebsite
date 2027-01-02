@@ -10,6 +10,7 @@ import { Mp3Encoder } from "@breezystack/lamejs";
 import { InferenceSession, Tensor } from "onnxruntime-node";
 import { sideways } from "./brahui-side-l.ts";
 import { steady } from "./brahui-steady.ts";
+import { voiced } from "./brahui-voiced.ts";
 import letters from "../../../brahui-voice/letters.json" with { type: "json" };
 
 const RATE = 16000;
@@ -203,7 +204,9 @@ export function cleanEnd(sound: Float32Array, said: string[], ends: number[]): F
 
 async function say(part: string): Promise<Float32Array> {
   const { letters, held } = oneSound(spelled(part));
-  const said = letters.map((letter) => (({ ḷ: "l", ă: "a" })[letter] ?? letter));
+  // ź comes as z and h. The voice says it as sh, and brahui-voiced.ts adds the throat.
+  letters.forEach((letter, at) => { if (letter === "z" && letters[at + 1] === "h") letters[at] = "ž"; });
+  const said = letters.map((letter) => (({ ḷ: "l", ă: "a", ž: "s" })[letter] ?? letter));
   const size = said.length * 2 + 1;
   const [, speaks] = await voice();
   const line = await read(said);
@@ -271,7 +274,8 @@ async function say(part: string): Promise<Float32Array> {
   const calm = steady(waveform.data as Float32Array, RATE, { keep: 0.65, settle: /\?$/.test(part) ? 0 : 1.5, move: 0 });
   let end = 0;
   const ends = Array.from(beats.data as Float32Array, (count) => (end += Number(count) * BEAT));
-  return finish(sideways(letters[said.findLastIndex((letter) => /[^ .,?!']/.test(letter))] === "ḷ" ? calm : cleanEnd(calm, said, ends), RATE, sides.map(({ at, last }) => ({ from: ends[at * 2], to: ends[at * 2 + 2], quiet: !last ? undefined : /[a-zāīūḍḷṉṛṭ]/.test(letters.slice(at + 1).join("")) ? ends[at * 2 + 3] : Infinity })), SIDE_BREATH));
+  const hums = letters.flatMap((letter, at) => (letter === "ž" ? [{ from: ends[at * 2], to: ends[at * 2 + 4] }] : []));
+  return finish(sideways(letters[said.findLastIndex((letter) => /[^ .,?!']/.test(letter))] === "ḷ" ? calm : voiced(cleanEnd(calm, said, ends), RATE, hums, 0.55, 0.42), RATE, sides.map(({ at, last }) => ({ from: ends[at * 2], to: ends[at * 2 + 2], quiet: !last ? undefined : /[a-zāīūḍḷṉṛṭ]/.test(letters.slice(at + 1).join("")) ? ends[at * 2 + 3] : Infinity })), SIDE_BREATH));
 }
 
 function finish(sound: Float32Array): Float32Array {

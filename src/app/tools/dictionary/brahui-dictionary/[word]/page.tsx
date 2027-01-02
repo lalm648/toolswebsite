@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/Container";
-import BrahuiBar from "@/components/tool/BrahuiBar";
-import { BrahuiPageLinks, BrahuiPath, brahuiCard as card, brahuiHeading as heading } from "@/components/tool/BrahuiPage";
+import { BrahuiPageLinks, BrahuiPath, BrahuiTop, brahuiCard as card, brahuiHeading as heading } from "@/components/tool/BrahuiPage";
 import BrahuiLookup from "@/components/tool/BrahuiLookup";
 import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
 import BrahuiSound from "@/components/tool/BrahuiSound";
@@ -84,18 +83,16 @@ export default async function BrahuiWordPage({ params }: Props) {
   const columns = ([["past", "Past"], ["present", "In general, and “will”"], ["now", "Happening now"]] as const).filter(([key]) => page.forms.some((row) => row[key]));
 
   return (
-    <section className="pb-6 pt-1">
-      <Container className="space-y-5">
-        <BrahuiBar current={`${HOME}/${page.slug}`} />
+    <section className="brahui">
+      <BrahuiTop current={`${HOME}/${page.slug}`} path={<BrahuiPath steps={[["Brahui Dictionary", HOME], [letterName(letter), `${HOME}/letter/${letter}`]]} here={easy} />} />
+      <Container className="brahui-under brahui-rise space-y-6">
         <BrahuiLookup />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-        <BrahuiPath steps={[["Brahui Dictionary", HOME], [letterName(letter), `${HOME}/letter/${letter}`]]} here={easy} />
-
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <article className="min-w-0 space-y-4">
           <header className={card}>
             <div className="flex flex-wrap items-start justify-between gap-4">
-              <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink-900)] sm:text-4xl">
+              <h1 className="text-3xl font-extrabold tracking-tight text-[var(--ink-900)] sm:text-4xl">
                 <span lang="brh">{easy}</span>{" "}
                 <Script className="text-3xl sm:text-4xl">{page.script}</Script>
               </h1>
@@ -117,9 +114,9 @@ export default async function BrahuiWordPage({ params }: Props) {
           <section aria-labelledby="sentences" className={card}>
             <h2 id="sentences" className={heading}>Sentences with {easy}</h2>
             {page.examples.length ? null : <p className="mt-3 text-base leading-7 text-[var(--muted-foreground)]">We have not found a sentence with this meaning yet.</p>}
-            <ul className="mt-4 divide-y divide-[var(--outline-soft)] empty:hidden">
+            <ul className="mt-4 space-y-2 empty:hidden">
               {page.examples.map((example) => (
-                <li key={example.latin} className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2 py-4 first:pt-0 last:pb-0">
+                <li key={example.latin} className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2 rounded-[var(--radius-md)] bg-[var(--surface-panel)] py-3 pl-2 pr-4">
                   {example.audio ? <BrahuiSound small audio={example.audio} word={example.latin} /> : <i />}
                   <div className="space-y-1">
                     <p lang="brh" className="pt-2 text-lg font-bold leading-7 text-[var(--ink-900)]">{easyLetters(example.latin)}</p>
@@ -158,7 +155,7 @@ export default async function BrahuiWordPage({ params }: Props) {
                   <thead className="text-sm text-[var(--muted-foreground)]">
                     <tr><th scope="col" className="py-2 pr-4 font-medium">Who</th>{columns.map(([key, label]) => <th key={key} scope="col" className="py-2 pr-4 font-medium">{label}</th>)}</tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--outline-soft)]">
+                  <tbody>
                     {page.forms.map((row) => (
                       <tr key={row.who}><th scope="row" className="py-2 pr-4 align-top font-medium">{row.who}</th>{columns.map(([key]) => <Cell key={key} form={row[key]} />)}</tr>
                     ))}
@@ -173,7 +170,7 @@ export default async function BrahuiWordPage({ params }: Props) {
             <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {page.related.map((next) => (
                 <li key={next.slug}>
-                  <Link prefetch={false} href={`${HOME}/${next.slug}`} className="block min-h-11 rounded-[var(--radius-sm)] border border-[var(--outline-soft)] bg-[var(--surface-panel)] px-3 py-2 hover:border-[var(--accent-300)]">
+                  <Link prefetch={false} href={`${HOME}/${next.slug}`} className="brahui-chip block min-h-11 px-3 py-2">
                     <b lang="brh" className="block text-[var(--ink-900)]">{easyLetters(next.latin)}</b>
                     <span className="text-sm text-[var(--muted-foreground)]">{next.sense}</span>
                   </Link>
@@ -208,7 +205,7 @@ export default async function BrahuiWordPage({ params }: Props) {
             </ul>
             <Link prefetch={false} href={`${HOME}/letter/${letter}`} className={`${link} mt-2 inline-flex min-h-11 items-center px-2 text-base`}>All words with {letterName(letter)}</Link>
           </nav>
-          <a href={sharedLink("/tools/dictionary/brahui-translator", { from: "en", text: page.senses[0] })} className={`${card} block transition-colors hover:border-[var(--accent-500)]`}>
+          <a href={sharedLink("/tools/dictionary/brahui-translator", { from: "en", text: page.senses[0] })} className={`${card} brahui-press block`}>
             <b className="text-lg text-[var(--ink-900)]">Use it in a sentence</b>
             <span className="mt-1 block text-base leading-7 text-[var(--muted-foreground)]">Open “{page.senses[0]}” in the translator and add to it.</span>
           </a>

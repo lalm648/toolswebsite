@@ -40,7 +40,7 @@ function Open({ href, ...rest }: ComponentProps<"a"> & { href: string }) {
 }
 
 const EXAMPLES = ["water", "to eat", "پانی", "baadshaa"];
-const chip = "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap gap-2 rounded-full border border-[var(--outline-soft)] bg-[var(--surface-card)] px-4 text-base text-[var(--ink-900)] transition-colors hover:border-[var(--accent-500)] hover:text-[var(--accent-700)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring-soft)]";
+const chip = "brahui-chip inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap px-4 text-base";
 
 export default function BrahuiLookup({ main = false }: { main?: boolean }) {
   const [text, setText] = useState("");
@@ -88,8 +88,8 @@ export default function BrahuiLookup({ main = false }: { main?: boolean }) {
       </div>
 
       {found.length ? (
-        <div className="mt-3 rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)] px-3 sm:px-5">
-          <ul ref={list} aria-label="Words found" className="brahui-rows brahui-rows-shown">
+        <div className="mt-4">
+          <ul ref={list} aria-label="Words found" className="brahui-rows brahui-rows-shown brahui-found">
             {found.slice(0, most).map((row) => {
               const [latin, script, kind, meaning, urdu, , audio, at] = row;
               return (
@@ -101,12 +101,12 @@ export default function BrahuiLookup({ main = false }: { main?: boolean }) {
               );
             })}
           </ul>
-          {found.length > most ? <button type="button" onClick={() => setMost(60)} className="min-h-12 w-full border-t border-[var(--outline-soft)] text-base font-semibold text-[var(--accent-700)]">Show more words</button> : null}
+          {found.length > most ? <button type="button" onClick={() => setMost(60)} className="brahui-chip mt-3 min-h-12 w-full text-base font-semibold text-[var(--accent-700)]!">Show more words</button> : null}
         </div>
       ) : null}
 
       {main && !text ? (
-        <div className="-mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+        <div className="-mx-4 -mb-4 flex items-center gap-2 overflow-x-auto px-4 pb-6 pt-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
           <span className="shrink-0 text-sm font-medium text-[var(--muted-foreground)]">{seen.length ? "Opened before" : "Try"}</span>
           {seen.length
             ? seen.map(([latin, meaning, href]) => <Open key={href} href={href} className={chip}><b lang="brh" className="font-semibold">{easyLetters(latin)}</b><span className="text-[var(--muted-foreground)]">{meaning}</span></Open>)

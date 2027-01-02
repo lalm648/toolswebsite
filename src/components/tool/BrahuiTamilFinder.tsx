@@ -36,19 +36,19 @@ export default function BrahuiTamilFinder({ children }: { children: ReactNode })
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <search className="block">
         <BrahuiField label="Find a word in Brahui, Tamil, English or Urdu" placeholder="English, தமிழ், اردو or Brahui" value={query} onType={search} />
         <p role="status" className="mt-3 text-base text-[var(--muted-foreground)] empty:hidden">
           {!asked ? "" : !found.count ? "No word found. Try a simpler word." : found.count > MOST ? `${found.count} words found, the closest ${MOST} shown.` : `${found.count} ${found.count === 1 ? "word" : "words"} found.`}
         </p>
         {asked && found.count ? (
-          <div className="mt-3 rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)] px-3 sm:px-5">
+          <div className="mt-4">
             <ul aria-label="Words found" className={`${tamilRowsClass} brahui-rows-shown`} dangerouslySetInnerHTML={{ __html: found.html }} />
           </div>
         ) : null}
       </search>
-      <div ref={list} className="space-y-5">{children}</div>
+      <div ref={list} className="space-y-8">{children}</div>
     </div>
   );
 }

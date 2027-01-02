@@ -270,8 +270,19 @@ Pushing to `main` updates the live site within a few minutes.
 
 ## One design (2 January 2027)
 
-Every Brahui page has the same parts in the same order: the menu, the search box, the title with
-one line under it, then cards of word rows. The title, the card and the heading are in
-`BrahuiPage.tsx`, the search field is `BrahuiField.tsx`, a row is `.brahui-rows`, and every small play
-button is the green disc on the left. The learning app (`public/brahui/index.html`) copies the site's
-colours, letters, width and menu by hand, so a change to one of them is made in both.
+Every Brahui page has the same parts in the same order: the turquoise top with the menu and the title, the
+search box lying half on it, then word rows, each a card of its own. Give `BrahuiPage` the page's `title`
+and `lead`. The card and the heading are in `BrahuiPage.tsx`, the search field is `BrahuiField.tsx` and a row
+is `.brahui-rows`.
+
+The look is called Feroza, and `src/components/tool/brahui.css` holds its colours, shadows and motion:
+
+- No borders and no lines. A part stands out by its fill and a soft shadow. A part on a card is a tint, not a second card.
+- Saffron means "hear it" and rose means "saved". They are used for nothing else.
+- Nothing loops but the bars of a sound being played, and with reduced motion nothing moves.
+- The learning app (`public/brahui/index.html`) copies the colours and the menu by hand, and `tests/brahui-theme.test.mjs`
+  compares them. The Android app has the same values in `src/ui/theme.ts`, so a change is made in all three.
+
+## ژ (2 January 2027)
+
+The owner chose its sound: soft, as in "measure", not z and not j. `src/lib/server/brahui-voiced.ts` makes it.

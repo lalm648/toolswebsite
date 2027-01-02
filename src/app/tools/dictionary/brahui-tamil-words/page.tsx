@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import BrahuiPage, { BrahuiTitle, brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
+import BrahuiPage, { brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
 import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
 import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
 import BrahuiTamilFinder from "@/components/tool/BrahuiTamilFinder";
@@ -40,29 +40,28 @@ const faq = [
 export default function BrahuiTamilPage() {
   return (
     <BrahuiPage
-      path={PATH} name="Brahui and Tamil words" description={description} faqTitle="Common questions" faq={faq}
+      path={PATH} title="Brahui and Tamil words" lead={`Two Dravidian languages: the words they still share, and ${about} Brahui words with their Tamil meaning.`} name="Brahui and Tamil words" description={description} faqTitle="Common questions" faq={faq}
       about={{ "@type": "LearningResource", name: "Brahui and Tamil words", description, learningResourceType: "Word list", teaches: "Brahui words with their Tamil, English and Urdu meaning", inLanguage: ["en", "brh", "ta", "ur"], isAccessibleForFree: true }}
     >
       <BrahuiTamilFinder>
-        <BrahuiTitle lead={`Two Dravidian languages: the words they still share, and ${about} Brahui words with their Tamil meaning.`}>Brahui and Tamil words</BrahuiTitle>
-        <section id="similar" aria-labelledby="similar-title" className={`${brahuiCard} scroll-mt-24`}>
+        <section id="similar" aria-labelledby="similar-title" className="scroll-mt-24">
           <h2 id="similar-title" className={brahuiHeading}>{`${related.length} similar words with one origin`}</h2>
           <p className="mt-2 max-w-3xl text-base leading-7 text-[var(--muted-foreground)]">Linguists count each pair as one old Dravidian word, even where the sounds have moved apart.</p>
           <ul aria-label="Similar words" className={`${tamilRowsClass} brahui-rows-shown mt-3`} dangerouslySetInnerHTML={{ __html: related.map(tamilRowMarkup).join("") }} />
         </section>
 
-        <section id="words" aria-labelledby="words-title" className={`${brahuiCard} scroll-mt-24`}>
+        <section id="words" aria-labelledby="words-title" className="scroll-mt-24">
           <h2 id="words-title" className={brahuiHeading}>{`${rows.length.toLocaleString("en")} Brahui words in Tamil, A–Z`}</h2>
           <p className="mt-2 max-w-3xl text-base leading-7 text-[var(--muted-foreground)]">These are translations, so most of the pairs are not related. Tamil verbs are given as the bare stem.</p>
           <div className="mt-4 space-y-2">
             {[...letters].map(([letter, group]) => (
               <details key={letter} className="group">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-[var(--radius-sm)] border border-[var(--outline-soft)] bg-[var(--surface-panel)] px-4 hover:border-[var(--accent-500)] [&::-webkit-details-marker]:hidden">
-                  <span aria-hidden="true" className="text-xs text-[var(--accent-700)] group-open:rotate-90">▶</span>
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 brahui-chip px-4 [&::-webkit-details-marker]:hidden">
+                  <span aria-hidden="true" className="text-xs text-[var(--accent-700)] transition-transform group-open:rotate-90">▶</span>
                   <span className="text-lg font-bold text-[var(--ink-900)]">{letter}</span>
                   <span className="text-base text-[var(--muted-foreground)]">{`${group.length} ${group.length === 1 ? "word" : "words"}`}</span>
                 </summary>
-                <ul data-lines aria-label={`Words with ${letter}`} className={`${tamilRowsClass} mt-1 pb-2`} dangerouslySetInnerHTML={{ __html: group.map(tamilRowMarkup).join("") }} />
+                <ul data-lines aria-label={`Words with ${letter}`} className={`${tamilRowsClass} py-3`} dangerouslySetInnerHTML={{ __html: group.map(tamilRowMarkup).join("") }} />
               </details>
             ))}
           </div>

@@ -39,15 +39,15 @@ export default function BrahuiOtherLanguages({ matches }: { matches: Match[] }) 
   ].filter((group) => group.rows.length);
 
   return (
-    <details className="border-t border-[var(--outline-soft)]">
+    <details className="mt-2">
       <summary className="flex min-h-12 cursor-pointer items-center text-base font-semibold text-[var(--ink-900)]">“{result.meaning}” in other languages</summary>
       <div className="mt-3 grid gap-x-8 gap-y-5 sm:grid-cols-2">
         {groups.map((group) => (
           <div key={group.title}>
             <h3 className="text-sm font-semibold text-[var(--muted-foreground)]">{group.title}</h3>
-            <dl className="mt-1 divide-y divide-[var(--outline-soft)]">
+            <dl className="mt-1 space-y-1">
               {group.rows.map((row) => (
-                <div key={row.code} className="flex items-baseline justify-between gap-4 py-2">
+                <div key={row.code} className="flex items-baseline justify-between gap-4 rounded-[var(--radius-sm)] bg-[var(--surface-panel)] px-3 py-2">
                   <dt className="shrink-0 text-sm text-[var(--muted-foreground)]">{row.name}</dt>
                   <dd className="min-w-0 text-right text-[var(--ink-900)]">
                     {row.forms.map(([form, sound]) => (

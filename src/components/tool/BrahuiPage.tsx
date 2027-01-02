@@ -10,17 +10,30 @@ import Container from "@/components/Container";
 import BrahuiBar from "@/components/tool/BrahuiBar";
 import { brahuiPages } from "@/lib/data/brahui-topics";
 import { siteUrl } from "@/lib/seo/metadata";
+import "./brahui.css";
 
 const DICTIONARY = "/tools/dictionary";
-export const brahuiCard = "rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)] p-5 sm:p-7";
+export const brahuiCard = "brahui-card p-5 sm:p-7";
 export const brahuiHeading = "text-xl font-bold tracking-[-0.02em] text-[var(--ink-900)] sm:text-2xl";
 
-export const brahuiTitle = "text-2xl font-semibold tracking-tight text-[var(--ink-900)] sm:text-3xl";
+/* The turquoise top of a page: the menu, where the page stands, and its title. What follows goes in .brahui-under. */
+export function BrahuiTop({ current, title, lead, path }: { current: string; title?: ReactNode; lead?: ReactNode; path?: ReactNode }) {
+  return (
+    <div className="brahui-top">
+      <Container className="space-y-4">
+        <BrahuiBar current={current} />
+        {path}
+        {title ? <header className="space-y-1.5"><h1>{title}</h1>{lead ? <p className="max-w-3xl text-base leading-7">{lead}</p> : null}</header> : null}
+      </Container>
+    </div>
+  );
+}
 
+/* A title lower on the page, for a page that gives none to BrahuiPage. */
 export function BrahuiTitle({ children, lead }: { children: ReactNode; lead?: ReactNode }) {
   return (
     <header className="space-y-1 pt-1">
-      <h1 className={brahuiTitle}>{children}</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink-900)] sm:text-3xl">{children}</h1>
       {lead ? <p className="max-w-3xl text-base leading-7 text-[var(--muted-foreground)]">{lead}</p> : null}
     </header>
   );
@@ -40,7 +53,7 @@ export function BrahuiPageLinks({ current }: { current?: string }) {
   return (
     <nav aria-label="Brahui pages" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {brahuiPages.filter((page) => page.href !== current).map((page) => (
-        <Link key={page.href} href={page.href} className="rounded-[var(--radius-md)] border border-[var(--outline-soft)] bg-[var(--surface-card)] px-4 py-3 transition-colors hover:border-[var(--accent-500)]">
+        <Link key={page.href} href={page.href} className="brahui-card brahui-press px-4 py-3">
           <span className="block text-base font-semibold text-[var(--accent-700)]">{page.label}</span>
           <span dir="auto" className="block text-left text-sm leading-6 text-[var(--muted-foreground)]">{page.about}</span>
         </Link>
@@ -51,6 +64,9 @@ export function BrahuiPageLinks({ current }: { current?: string }) {
 
 type BrahuiPageProps = {
   path: string;
+  /* The title at the top of the page, and the one line under it. */
+  title?: ReactNode;
+  lead?: ReactNode;
   /* The search box, in the same place on every page that has one. */
   search?: ReactNode;
   name: string;
@@ -66,7 +82,7 @@ type BrahuiPageProps = {
   children: ReactNode;
 };
 
-export default function BrahuiPage({ path, search, name, description, language = "en", faqTitle, faq = [], under, about, children }: BrahuiPageProps) {
+export default function BrahuiPage({ path, title, lead, search, name, description, language = "en", faqTitle, faq = [], under, about, children }: BrahuiPageProps) {
   const url = `${siteUrl}${path}`;
   const crumbs = [["Home", siteUrl], ["Dictionary & Language Tools", `${siteUrl}${DICTIONARY}`], ...(under ? [[under[0], `${siteUrl}${under[1]}`]] : []), [name, url]];
   const jsonLd = [
@@ -89,22 +105,21 @@ export default function BrahuiPage({ path, search, name, description, language =
   ];
 
   return (
-    <section className="pb-6 pt-1">
-      <Container className="space-y-5">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-        <BrahuiBar current={path} />
+    <section className="brahui">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <BrahuiTop current={path} title={title} lead={lead} path={under ? <BrahuiPath steps={[under]} here={name} /> : null} />
+      <Container className="brahui-under brahui-rise space-y-8">
         {search}
-        {under ? <BrahuiPath steps={[under]} here={name} /> : null}
         {children}
 
         {faq.length ? <section aria-labelledby="questions" lang={language} dir={language === "ur" ? "rtl" : undefined} className={brahuiCard}>
           <h2 id="questions" className={brahuiHeading}>{faqTitle}</h2>
-          <div className="mt-3 divide-y divide-[var(--outline-soft)]">
+          <div className="mt-4 space-y-2">
             {faq.map((item) => (
-              <details key={item.question} className="group">
+              <details key={item.question} className="group rounded-[var(--radius-md)] bg-[var(--surface-panel)] px-4">
                 <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-2 text-base font-semibold text-[var(--ink-900)] [&::-webkit-details-marker]:hidden">
                   {item.question}
-                  <span aria-hidden="true" className="text-xl font-normal text-[var(--muted-foreground)] group-open:rotate-45">+</span>
+                  <span aria-hidden="true" className="text-xl font-normal text-[var(--accent-700)] transition-transform group-open:rotate-45">+</span>
                 </summary>
                 <p className={`max-w-3xl pb-4 text-base text-[var(--muted-foreground)] ${language === "ur" ? "leading-9" : "leading-7"}`}>{item.answer}</p>
               </details>
