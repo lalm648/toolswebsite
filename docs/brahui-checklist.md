@@ -267,3 +267,11 @@ Pushing to `main` updates the live site within a few minutes.
 
 - The 2021 *Brahui English Dictionary* (Balochi Academy, Quetta) is all rights reserved. Do not copy from it.
 - The three Mozilla Data Collective Brahui collections (Talar magazine, BECO literature, research work) are non-commercial only, and Talar also forbids training language models. Ask the owners first.
+
+## One design (2 January 2027)
+
+Every Brahui page has the same parts in the same order: the menu, the search box, the title with
+one line under it, then cards of word rows. The title, the card and the heading are in
+`BrahuiPage.tsx`, the search field is `BrahuiField.tsx`, a row is `.brahui-rows`, and every small play
+button is the green disc on the left. The learning app (`public/brahui/index.html`) copies the site's
+colours, letters, width and menu by hand, so a change to one of them is made in both.

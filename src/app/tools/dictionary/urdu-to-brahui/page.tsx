@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import BrahuiPage, { brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
+import BrahuiPage, { brahuiCard, brahuiHeading, brahuiTitle } from "@/components/tool/BrahuiPage";
 import BrahuiTranslatorTool from "@/components/tool/BrahuiTranslatorTool";
 import { readTranslatorData } from "@/lib/data/brahui-source";
 import { phraseGroups } from "@/lib/data/brahui-topics";
@@ -39,7 +39,7 @@ export default function UrduToBrahuiPage() {
       <BrahuiTranslatorTool
         from="ur"
         phrases={phrases}
-        heading={<h1 className="flex flex-wrap items-baseline gap-x-3 text-xl font-semibold tracking-tight text-[var(--ink-900)] sm:text-2xl">Urdu to Brahui <span lang="ur" dir="rtl" className="font-normal">اردو سے براہوی ترجمہ</span></h1>}
+        heading={<h1 className={`${brahuiTitle} flex flex-wrap items-baseline gap-x-3`}>Urdu to Brahui <span lang="ur" dir="rtl" className="font-normal">اردو سے براہوی ترجمہ</span></h1>}
       />
 
       <section lang="ur" dir="rtl" aria-labelledby="examples" className={brahuiCard}>

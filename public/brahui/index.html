@@ -53,7 +53,10 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"DefinedTermSet","name":"Brahui–English Dictionary","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary","inLanguage":"brh","description":"6599 Brahui headwords with English glosses: 3126 from Denys Bray, The Brahui Language, Part III (1934), and 3473 from the published glossary of Ali, Liaquat & Masato Kobayashi (2024). Brahui Texts: Glossed and Translated Short Stories and Folktales. Asian and African Lexicon 66. Tokyo: ILCAA, Tokyo University of Foreign Studies. ISBN 978-4-86337-532-1.","hasDefinedTerm":[{"@type":"DefinedTerm","name":"dá","description":"this; he; she; it","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-da-3"},{"@type":"DefinedTerm","name":"kar","description":"deaf","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-kar"},{"@type":"DefinedTerm","name":"e","description":"and","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-e"},{"@type":"DefinedTerm","name":"o","description":"that; he; she; it; those; they","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-o-4"},{"@type":"DefinedTerm","name":"=ta","description":"3SG","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-ta"},{"@type":"DefinedTerm","name":"o","description":"and","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-o-3"},{"@type":"DefinedTerm","name":"bádşá","description":"king; bridegroom; owner","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-badsha"},{"@type":"DefinedTerm","name":"ten-á","description":"self-GEN","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-ten-a"},{"@type":"DefinedTerm","name":"í","description":"I","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-i"},{"@type":"DefinedTerm","name":"kan-á","description":"I-GEN","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-kan-a"},{"@type":"DefinedTerm","name":"hin-ińg","description":"to go","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-hin-ing"},{"@type":"DefinedTerm","name":"ann-ińg","description":"COP; be","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-ann-ing"},{"@type":"DefinedTerm","name":"asi","description":"one","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-asi"},{"@type":"DefinedTerm","name":"=ne","description":"=2SG","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-ne"},{"@type":"DefinedTerm","name":"mann-ińg","description":"to become; be","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-mann-ing"},{"@type":"DefinedTerm","name":"kan-e","description":"I-D/A","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-kan-e"},{"@type":"DefinedTerm","name":"ní","description":"you","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-ni"},{"@type":"DefinedTerm","name":"=ná","description":"=2SG","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-na"},{"@type":"DefinedTerm","name":"xan-ińg","description":"to see","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-xan-ing"},{"@type":"DefinedTerm","name":"xalk","description":"family; village","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-xalk"},{"@type":"DefinedTerm","name":"=ham","description":"too","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-ham"},{"@type":"DefinedTerm","name":"dásá","description":"now","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-dasa"},{"@type":"DefinedTerm","name":"bann-ińg","description":"to come","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-bann-ing"},{"@type":"DefinedTerm","name":"ae","description":"that; they; he; she","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-ae"},{"@type":"DefinedTerm","name":"tamm-ińg","description":"to fall; stay outdoors; be pregnant","inLanguage":"brh","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary#w-tamm-ing"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Brahui lexicon (ILCAA glossary extraction)","url":"https://www.webutilia.com/tools/dictionary/brahui-dictionary","description":"3473 Brahui entries with parts of speech, senses, loanword sources and 4648 glossed example sentences.","license":"https://creativecommons.org/licenses/by/4.0/","inLanguage":["brh","en"],"creator":{"@type":"Organization","name":"ILCAA, Tokyo University of Foreign Studies"}}</script>
 <!--SEOHEAD:END-->
+<link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* The site's own letters (licence beside the file). */
+  @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/plus-jakarta-sans.woff2) format("woff2")}
   /* ---------- palette ----------
      Every value here is one of Webutilia's design tokens, copied out of the
      site's globals.css so the app reads as part of the site rather than as a
@@ -75,24 +78,24 @@
     --ink-3:#64748b;              /* --muted-foreground */
     --line:#dde3ec;               /* --outline-soft */
     --line-2:#c2cbd8;             /* --outline-strong */
-    --accent:#047857;             /* --accent-500 / --action-bg */
-    --accent-hover:#036249;       /* --action-bg-hover */
+    --accent:#0a8659;             /* --accent-600 */
+    --accent-hover:#067a52;       /* --accent-700 */
     --accent-ink:#ffffff;         /* --action-fg */
-    --accent-soft:#ecfdf5;        /* --accent-50 */
-    --accent-soft-2:#d1fae5;      /* --accent-100 */
-    --accent-strong:#024c39;      /* --accent-700 */
-    --ring:rgba(5,150,105,.28);   /* --ring-soft */
-    --teal:#4d7c0f;               /* --brand-700, the site's lime edge */
-    --teal-soft:#f7fee7;          /* --brand-50 */
+    --accent-soft:#e9fff7;        /* --accent-50 */
+    --accent-soft-2:#c9ffe9;      /* --accent-100 */
+    --accent-strong:#067a52;      /* --accent-700 */
+    --ring:rgba(0,231,160,.32);   /* --ring-soft */
+    --teal:#3f6b00;               /* --brand-700, the site's lime edge */
+    --teal-soft:#f7ffe6;          /* --brand-50 */
     --warn:#92590c;               /* --warning-foreground */
     --warn-soft:#fffbeb;          /* --warning-surface */
     --danger:#b91c1c;             /* --error-foreground */
     --danger-soft:#fef2f2;        /* --error-surface */
     --shadow:0 1px 2px rgba(15,23,42,.05),0 6px 16px -10px rgba(15,23,42,.1);   /* --shadow-soft */
     --shadow-lg:0 4px 8px rgba(15,23,42,.08),0 24px 48px -24px rgba(15,23,42,.32); /* --shadow-overlay */
-    --page-glow:rgba(5,150,105,.065);
-    --r:12px;                     /* --radius-md */
-    --r-sm:9px;                   /* --radius-sm */
+    --page-glow:rgba(0,231,160,.07);
+    --r:14px;                     /* --radius-md */
+    --r-sm:10px;                   /* --radius-sm */
     --nav-h:58px;
   }
   html[data-theme="dark"]{
@@ -106,22 +109,22 @@
     --ink-3:#9aa7b8;
     --line:rgba(255,255,255,.1);
     --line-2:rgba(255,255,255,.2);
-    --accent:#34d399;
-    --accent-hover:#6ee7b7;
+    --accent:#00e7a0;
+    --accent-hover:#47f170;
     --accent-ink:#052e21;
-    --accent-soft:rgba(52,211,153,.12);
-    --accent-soft-2:rgba(52,211,153,.18);
-    --accent-strong:#a7f3d0;
-    --ring:rgba(52,211,153,.3);
-    --teal:#bef264;
-    --teal-soft:rgba(190,242,100,.16);
+    --accent-soft:rgba(0,231,160,.12);
+    --accent-soft-2:rgba(0,231,160,.18);
+    --accent-strong:#93f9d1;
+    --ring:rgba(0,231,160,.34);
+    --teal:#e4fc6b;
+    --teal-soft:rgba(211,250,5,.1);
     --warn:#fcd34d;
     --warn-soft:rgba(252,211,77,.12);
     --danger:#fca5a5;
     --danger-soft:rgba(248,113,113,.12);
     --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 18px -12px rgba(0,0,0,.55);
     --shadow-lg:0 4px 10px rgba(0,0,0,.45),0 28px 56px -28px rgba(0,0,0,.8);
-    --page-glow:rgba(52,211,153,.045);
+    --page-glow:rgba(0,231,160,.05);
   }
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -167,9 +170,6 @@
     border-bottom:1px solid var(--line);
     padding:calc(8px + env(safe-area-inset-top)) 14px 8px;
   }
-  .tosite{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font-size:14px;font-weight:600;color:var(--teal);text-decoration:none}
-  .tosite:hover{text-decoration:underline;text-underline-offset:3px}
-  @media (max-width:420px){ .tosite:first-of-type{display:none} }
   .lexrow{content-visibility:auto;contain-intrinsic-size:auto 58px}
   .appbar-in{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:10px}
   .brand{display:flex;align-items:center;gap:10px;min-width:0}
@@ -537,28 +537,41 @@
   /* ---------- the site's dictionary, in the app (31 December 2026) ----------
      Same menu, same rows, same sizes as /tools/dictionary/brahui-dictionary. */
   body{font-size:16px}
-  main,.appbar-in{max-width:1080px}
-  main{padding:18px 16px 36px}
-  .appbar{padding-left:16px;padding-right:16px;padding-bottom:0}
-  .brand{text-decoration:none;color:inherit}
+  /* The width and the sides of every page of the site (Container.tsx). */
+  :root{--side:16px}
+  @media(min-width:640px){:root{--side:24px}}
+  @media(min-width:1024px){:root{--side:32px}}
+  main,.appbar-in,.sites,.ptitle{max-width:1280px;margin-left:auto;margin-right:auto}
+  main{padding:20px var(--side) 36px}
+  .appbar{padding:calc(10px + env(safe-area-inset-top)) var(--side) 10px}
+  .appbar-in{max-width:calc(1280px - 2*var(--side));gap:8px}
+  .brand{text-decoration:none;color:inherit;gap:10px}
+  .brand img{width:40px;height:40px}
   .brand b{font-size:18px;font-weight:700;letter-spacing:-.02em}
-  .appbar-in{flex-wrap:wrap;gap:0 10px}
-  .appbar .icon{border-radius:999px;margin-bottom:8px;font-size:20px}
-  .appbar .brand{margin-bottom:8px}
-  .sites{order:9;flex:1 0 100%;display:none;margin:0 -8px;overflow-x:auto;scrollbar-width:none}
-  .sites a,.tosite{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;font-size:16px;font-weight:600;
+  .appbar .icon{border-radius:999px}
+  .appbar .icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  /* In the browser this is a page of Webutilia. Installed, it is the Brahui app. */
+  .brand.own{display:none}
+  @media(display-mode:standalone),(display-mode:minimal-ui){.brand.own{display:flex}.brand.home{display:none}}
+  .sites{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);padding:0 8px;margin-top:4px}
+  .sites::-webkit-scrollbar{display:none}
+  .sites a{display:inline-flex;align-items:center;flex:0 0 auto;min-height:44px;padding:0 8px;font-size:15.2px;font-weight:600;
     color:var(--ink-3);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
   .sites a:hover{color:var(--ink);border-color:var(--line-2)}
   .sites a[aria-current]{color:var(--accent-strong);border-color:var(--accent-strong)}
-  .sites a:last-child{margin-left:auto}
-  .tosite{color:var(--accent-strong);padding:0 6px;margin-bottom:8px}
+  @media(min-width:640px){
+    .sites{max-width:calc(1280px - 2*var(--side));margin-left:max(var(--side),calc(50% - 640px + var(--side)));margin-right:max(var(--side),calc(50% - 640px + var(--side)));padding:0}
+    .sites a{padding:0 16px;font-size:16px}
+    .sites a:last-child{margin-left:auto}
+  }
+  .ptitle{font-size:24px;font-weight:600;letter-spacing:-.025em;line-height:1.35;color:var(--ink);padding:24px var(--side) 0;margin-top:0;margin-bottom:0}
+  @media(min-width:640px){.ptitle{font-size:30px;line-height:1.2}}
+  @media(max-width:759px){body:not(:has(#tab-learn.on)) .ptitle{display:none}}
   .nav button{font-size:12px;letter-spacing:0;color:var(--ink-3)}
   .nav button.on{color:var(--accent-strong)}
   .nav button svg{width:22px;height:22px}
   @media(min-width:760px){
-    .sites{display:flex}
-    .tosite{display:none}
-    .nav{max-width:1080px;margin:14px auto 0;padding:0 16px;gap:8px;border-bottom:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;position:static}
+    .nav{max-width:1280px;margin:16px auto 0;padding:0 var(--side);gap:8px;border-bottom:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;position:static}
     .nav button{font-size:15px;padding:0 18px;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--surface);margin:0}
     .nav button.on{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--surface)}
     .nav button.on:hover{background:var(--accent-strong);color:var(--surface)}
@@ -573,11 +586,14 @@
   input,textarea,select{font-size:16px}
   .btn{font-size:15px;border-radius:999px;padding:10px 20px}
   .searchwrap{margin-bottom:12px}
-  .searchwrap input{height:56px;font-size:19px;border-width:2px;border-color:var(--line-2);border-radius:18px;padding-left:50px}
-  .searchwrap svg{left:16px;width:23px;height:23px}
+  .searchwrap input{height:52px;font-size:18px;border-width:2px;border-color:var(--line-2);border-radius:18px;padding-left:50px}
+  .searchwrap input:focus{border-color:var(--accent-strong);box-shadow:none}
+  .searchwrap svg{left:18px;width:20px;height:20px}
+  .clearq{font-size:24px;border-radius:999px}
+  .clearq:hover{background:var(--accent-soft)}
   .chip{font-size:15px;color:var(--ink)}
   .letters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-  .letters button{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:600 17px/1 inherit;font-family:inherit;cursor:pointer}
+  .letters button{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:17px;font-weight:600;cursor:pointer}
   .letters button:hover{border-color:var(--accent)}
   .letters button.on{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--surface)}
   @media(max-width:759px){.letters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 10px;padding:0 16px}.letters button{flex:0 0 44px}.chips{margin:0 -16px;padding:1px 16px 8px}}
@@ -599,7 +615,9 @@
   .js .lexrow.on,.lexrow.made{grid-template-columns:44px minmax(0,1fr) minmax(0,max-content)}
   .rsay{width:44px;height:44px;border:4px solid transparent;border-radius:999px;background:var(--accent-strong) padding-box;color:var(--surface);cursor:pointer;display:grid;place-items:center;padding:0}
   .rsay:hover{background-color:var(--accent)}
-  .rsay svg{width:20px;height:20px;fill:currentColor}
+  .play{border:4px solid transparent;background:var(--accent-strong) padding-box;color:var(--surface)}
+  .play:hover{background:var(--accent) padding-box;border-color:transparent;color:var(--surface)}
+  .rsay svg,.play svg{width:20px;height:20px;fill:currentColor}
   .rsay.playing{box-shadow:0 0 0 4px var(--accent-soft)}
   .lexrow:has(.rsay.playing){background:var(--accent-soft)}
   .readall{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;display:none;align-items:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:999px;background:var(--accent-strong);color:var(--surface);font-family:inherit;font-size:16px;font-weight:600;cursor:pointer;box-shadow:var(--shadow-lg)}
@@ -616,8 +634,11 @@
   .rscript small{display:block;font-size:14px;line-height:1.9;color:var(--ink-3)}
   @media(min-width:640px){.rscript{max-width:16rem}}
   .stat{font-size:15px;margin-bottom:8px}
+  /* Two rows side by side on a wide screen, as on the dictionary's first page. */
+  @media(min-width:900px){.js body:not(.searching) .lexlist,#dgrid:not(:empty){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px;padding:4px 24px}
+    .plist{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.plist .panel{margin:0}.plist .panel:last-child:nth-child(odd){grid-column:1/-1}}
 
-  .lgrid,.pracrow{gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+  .lgrid,.pracrow{gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
   #l-topics{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   .lcard,.praccard{border-radius:18px;padding:16px;box-shadow:none}
   .lcard:hover,.praccard:hover{transform:none;box-shadow:none}
@@ -670,21 +691,23 @@
 
 <div class="appbar">
   <div class="appbar-in">
-    <a class="brand" href="/tools/dictionary/brahui-dictionary"><span class="mark">ب</span><b>Brahui</b></a>
+    <a class="brand home" href="/"><img src="icons/webutilia.png" width="40" height="40" alt=""><b>Webutilia</b></a>
+    <a class="brand own" href="/tools/dictionary/brahui-dictionary"><span class="mark">ب</span><b>Brahui</b></a>
     <div class="spacer"></div>
-    <a class="tosite" href="/tools/dictionary/brahui-translator">Translator</a>
-    <button class="icon" id="themebtn" title="Light or dark" aria-label="Light or dark">◐</button>
-    <button class="icon" id="setbtn" title="Voice and speed" aria-label="Voice and speed">⚙</button>
-    <!-- The menu of every Brahui page of the site (BrahuiBar.tsx). -->
-    <nav class="sites" aria-label="Brahui">
-      <a href="/tools/dictionary/brahui-translator">Translator</a>
-      <a href="/tools/dictionary/brahui-dictionary">Dictionary</a>
-      <a href="/tools/dictionary/brahui-phrases">Phrases</a>
-      <a href="/tools/dictionary/brahui-tamil-words">Tamil</a>
-      <a href="#learn" aria-current="page">Learn</a>
-    </nav>
+    <button class="icon" id="themebtn" title="Light or dark" aria-label="Light or dark"><svg viewBox="0 0 24 24"><path d="M20 15.3A8.5 8.5 0 0 1 8.7 4 8.5 8.5 0 1 0 20 15.3z"/></svg></button>
+    <button class="icon" id="setbtn" title="Voice and speed" aria-label="Voice and speed"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
   </div>
 </div>
+
+<!-- The menu of every Brahui page of the site (BrahuiBar.tsx). -->
+<nav class="sites" aria-label="Brahui">
+  <a href="/tools/dictionary/brahui-translator">Translator</a>
+  <a href="/tools/dictionary/brahui-dictionary">Dictionary</a>
+  <a href="/tools/dictionary/brahui-phrases">Phrases</a>
+  <a href="/tools/dictionary/brahui-tamil-words">Tamil</a>
+  <a href="#learn" aria-current="page">Learn</a>
+</nav>
+<h1 class="ptitle">Learn Brahui</h1>
 
 <nav class="nav" id="nav" aria-label="This app">
   <button data-tab="learn"><svg viewBox="0 0 24 24"><path d="M12 4 2 9l10 5 10-5z"/><path d="M6 11.5V17c0 1.1 2.7 2.5 6 2.5s6-1.4 6-2.5v-5.5"/></svg>Lessons</button>
@@ -10200,7 +10223,7 @@ document.getElementById('nav').addEventListener('click',e=>{
    visitor's choice under 'theme' and reads it in a blocking script in <head>, so
    sharing the key means this app opens in whatever theme the rest of the site is
    already in — no flash of the wrong one, no second preference to keep in step.
-   The resolution order below is unchanged: stored choice, else the OS setting. */
+   Light unless chosen, as on the site (layout.tsx). */
 const THEMEKEY='theme';
 function applyTheme(t){
   document.documentElement.setAttribute('data-theme',t);
@@ -10209,7 +10232,7 @@ function applyTheme(t){
   try{ localStorage.setItem(THEMEKEY,t); }catch(e){}
 }
 applyTheme((()=>{ try{ return localStorage.getItem(THEMEKEY); }catch(e){ return null; } })()
-  || (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+  || 'light');
 document.getElementById('themebtn').addEventListener('click',()=>{
   applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
 });
