@@ -125,8 +125,8 @@ export default function BrahuiRowSounds() {
     <div className="pointer-events-none fixed inset-x-4 bottom-4 z-40 flex flex-col items-end gap-2">
       <p role="status" className="mx-auto max-w-md rounded-[var(--radius-md)] bg-[var(--surface-inverse)] px-4 py-3 text-center text-base text-[var(--background)] empty:hidden">{failed ? "That sound did not play. Please try again." : ""}</p>
       {several || reading ? (
-        <button type="button" onClick={() => read.current()} className="pointer-events-auto inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--accent-700)] px-5 text-base font-semibold text-[var(--surface-card)] shadow-[var(--shadow-lift)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring-soft)]">
-          <span aria-hidden="true" className={reading ? "brahui-stop" : "brahui-say"} />{reading ? "Stop" : "Read all on screen"}
+        <button type="button" onClick={() => read.current()} className="brahui-listen pointer-events-auto inline-flex min-h-12 items-center gap-2 px-5 text-base font-bold">
+          <span aria-hidden="true" className={reading ? "brahui-bars" : "brahui-say"} />{reading ? "Stop" : "Read all on screen"}
         </button>
       ) : null}
     </div>

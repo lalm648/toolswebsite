@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BrahuiLetters from "@/components/tool/BrahuiLetters";
 import BrahuiLookup from "@/components/tool/BrahuiLookup";
-import BrahuiPage, { BrahuiTitle, brahuiCard } from "@/components/tool/BrahuiPage";
+import BrahuiPage from "@/components/tool/BrahuiPage";
 import BrahuiRows from "@/components/tool/BrahuiRows";
 import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
 import { byLetter, DICTIONARY_HOME, letterName } from "@/lib/data/brahui-browse";
@@ -38,19 +38,16 @@ export default async function BrahuiLetterPage({ params }: Props) {
   if (at < 0) notFound();
   const { rows } = groups[at];
   const name = `Brahui words starting with ${letterName(letter)}`;
-  const step = "flex min-h-11 items-center rounded-full border border-[var(--outline-soft)] bg-[var(--surface-card)] px-5 text-base font-semibold text-[var(--accent-700)] hover:border-[var(--accent-500)]";
+  const step = "brahui-chip flex min-h-11 items-center px-5 text-base font-semibold text-[var(--accent-700)]!";
 
   return (
     <BrahuiPage
-      path={`${DICTIONARY_HOME}/letter/${letter}`} search={<BrahuiLookup />} name={name} under={["Brahui Dictionary", DICTIONARY_HOME]}
+      path={`${DICTIONARY_HOME}/letter/${letter}`} title={name} lead={`${rows.length.toLocaleString("en-US")} words. A word in turquoise has a page of its own.`} search={<BrahuiLookup />} name={name} under={["Brahui Dictionary", DICTIONARY_HOME]}
       description={`${rows.length} Brahui words with ${letterName(letter)}, with their meanings.`}
       about={{ "@type": "DefinedTermSet", name, inLanguage: "brh", isAccessibleForFree: true }}
     >
-      <BrahuiTitle lead={`${rows.length.toLocaleString("en-US")} words. A word in green has a page of its own.`}>{name}</BrahuiTitle>
       <BrahuiLetters letters={letters} current={letter} />
-      <section aria-label={name} className={`${brahuiCard} px-3! py-2! sm:px-5!`}>
-        <BrahuiRows rows={rows} label={name} className="brahui-rows-wide" />
-      </section>
+      <BrahuiRows rows={rows} label={name} className="brahui-rows-wide" />
       <nav aria-label="Next letters" className="flex justify-between gap-3">
         {at ? <Link prefetch={false} className={step} href={`${DICTIONARY_HOME}/letter/${letters[at - 1]}`}>← {letterName(letters[at - 1])}</Link> : <span />}
         {letters[at + 1] ? <Link prefetch={false} className={step} href={`${DICTIONARY_HOME}/letter/${letters[at + 1]}`}>{letterName(letters[at + 1])} →</Link> : null}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import BrahuiLetters from "@/components/tool/BrahuiLetters";
 import BrahuiLookup from "@/components/tool/BrahuiLookup";
-import BrahuiPage, { BrahuiTitle, brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
+import BrahuiPage, { brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
 import BrahuiRows from "@/components/tool/BrahuiRows";
 import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
 import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
@@ -30,31 +30,29 @@ const common = rows.filter((row) => !row[7].startsWith("#") && row[7] !== "kar-d
 export default function BrahuiDictionaryPage() {
   return (
     <BrahuiPage
-      path={tool.href} search={<BrahuiLookup main />} name={tool.title} description={tool.description} faqTitle="Questions about the Brahui dictionary" faq={content.faq}
+      path={tool.href} title="Brahui Dictionary" lead="6,599 words in English, Urdu and Brahui, with sound and sentences." search={<BrahuiLookup main />} name={tool.title} description={tool.description} faqTitle="Questions about the Brahui dictionary" faq={content.faq}
       about={{
         "@type": "DefinedTermSet", name: "Brahui Dictionary", description: tool.description, inLanguage: ["brh", "en", "ur"], isAccessibleForFree: true,
         hasDefinedTerm: common.map(([latin, script, , meaning, , , , slug]) => ({ "@type": "DefinedTerm", "@id": `https://www.webutilia.com${DICTIONARY_HOME}/${slug}#term`, name: easyLetters(latin), alternateName: [script, latin], description: meaning, inLanguage: "brh" })),
       }}
     >
-      <BrahuiTitle lead="6,599 words in English, Urdu and Brahui, with sound and sentences.">Brahui Dictionary</BrahuiTitle>
-
       <section aria-labelledby="letters" className="space-y-3">
         <h2 id="letters" className={brahuiHeading}>Brahui words A to Z</h2>
         <BrahuiLetters letters={letters} />
       </section>
 
-      <section aria-labelledby="common" className={brahuiCard}>
+      <section aria-labelledby="common">
         <h2 id="common" className={brahuiHeading}>Common Brahui words</h2>
-        <BrahuiRows rows={common} label="Common Brahui words" className="brahui-rows-shown mt-3 grid lg:grid-cols-2 lg:gap-x-10" />
+        <BrahuiRows rows={common} label="Common Brahui words" className="brahui-rows-shown mt-4 lg:grid-cols-2" />
       </section>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <a href="/brahui/index.html#learn" className={`${brahuiCard} block transition-colors hover:border-[var(--accent-500)]`}>
+        <a href="/brahui/index.html#learn" className={`${brahuiCard} brahui-press block`}>
           <h2 className={brahuiHeading}>Learn Brahui</h2>
           <p className="mt-2 text-base leading-7 text-[var(--muted-foreground)]">Lessons, flashcards and practice, starting with the words used most. You can install it on your phone and use it without internet.</p>
           <span className="mt-3 block text-base font-semibold text-[var(--accent-700)]">Open the learning app →</span>
         </a>
-        <Link href="/tools/dictionary/brahui-translator" className={`${brahuiCard} block transition-colors hover:border-[var(--accent-500)]`}>
+        <Link href="/tools/dictionary/brahui-translator" className={`${brahuiCard} brahui-press block`}>
           <h2 className={brahuiHeading}>Translate a sentence</h2>
           <p className="mt-2 text-base leading-7 text-[var(--muted-foreground)]">Write English or Urdu and get Brahui in both scripts, with the sound of the whole sentence.</p>
           <span className="mt-3 block text-base font-semibold text-[var(--accent-700)]">Open the translator →</span>

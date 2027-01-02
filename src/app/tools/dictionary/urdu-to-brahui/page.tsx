@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import BrahuiPage, { brahuiCard, brahuiHeading, brahuiTitle } from "@/components/tool/BrahuiPage";
+import BrahuiPage, { brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
 import BrahuiTranslatorTool from "@/components/tool/BrahuiTranslatorTool";
 import { readTranslatorData } from "@/lib/data/brahui-source";
 import { phraseGroups } from "@/lib/data/brahui-topics";
@@ -33,21 +33,20 @@ const faq = [
 export default function UrduToBrahuiPage() {
   return (
     <BrahuiPage
-      path={PATH} name="Urdu to Brahui translation" description={description} language="ur" faqTitle="عام سوالات" faq={faq}
+      path={PATH} title={<span className="flex flex-wrap items-baseline gap-x-3">Urdu to Brahui <span lang="ur" dir="rtl" className="font-normal">اردو سے براہوی ترجمہ</span></span>} name="Urdu to Brahui translation" description={description} language="ur" faqTitle="عام سوالات" faq={faq}
       about={{ "@type": "WebApplication", name: "Urdu to Brahui Translator", alternateName: "اردو سے براہوی ترجمہ", applicationCategory: "EducationalApplication", operatingSystem: "Any", browserRequirements: "Requires JavaScript", inLanguage: ["ur", "brh", "en"], isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "USD" } }}
     >
       <BrahuiTranslatorTool
         from="ur"
         phrases={phrases}
-        heading={<h1 className={`${brahuiTitle} flex flex-wrap items-baseline gap-x-3`}>Urdu to Brahui <span lang="ur" dir="rtl" className="font-normal">اردو سے براہوی ترجمہ</span></h1>}
       />
 
       <section lang="ur" dir="rtl" aria-labelledby="examples" className={brahuiCard}>
         <h2 id="examples" className={brahuiHeading}>اردو جملے اور ان کا براہوی ترجمہ</h2>
         <p className="mt-3 max-w-3xl text-base leading-9 text-[var(--muted-foreground)]">براہوی میں فعل آخر میں آتا ہے، جیسے اردو میں۔ لیکن «میں»، «سے»، «کے ساتھ» اور «کے لیے» الگ لفظ نہیں، بلکہ اسم کے آخر میں جڑ جاتے ہیں۔</p>
-        <ul className="mt-3 grid gap-x-8 md:grid-cols-2">
+        <ul className="mt-3 grid gap-2 md:grid-cols-2">
           {examples.map((item) => (
-            <li key={item.urdu} className="border-t border-[var(--outline-soft)] py-3">
+            <li key={item.urdu} className="rounded-[var(--radius-md)] bg-[var(--surface-panel)] px-4 py-3">
               <span className="block text-base leading-8 text-[var(--muted-foreground)]">{item.urdu}</span>
               <span lang="brh" className="block text-xl leading-10 text-[var(--ink-900)]">{item.script}</span>
               <b lang="brh" dir="ltr" className="block text-right text-base font-semibold text-[var(--ink-900)]">{item.latin}</b>

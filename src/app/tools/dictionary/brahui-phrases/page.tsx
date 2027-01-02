@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import BrahuiLookup from "@/components/tool/BrahuiLookup";
-import BrahuiPage, { BrahuiTitle, brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
+import BrahuiPage, { brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
 import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
 import BrahuiSound from "@/components/tool/BrahuiSound";
 import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
@@ -35,21 +35,20 @@ const faq = [
 export default function BrahuiPhrasesPage() {
   return (
     <BrahuiPage
-      path={PATH} search={<BrahuiLookup />} name="Brahui phrases and numbers" description={description} faqTitle="Common questions" faq={faq}
+      path={PATH} title="Brahui language words, phrases and numbers" lead="Everyday Brahui, settled with a Brahui speaker, with the meaning in English and Urdu." search={<BrahuiLookup />} name="Brahui phrases and numbers" description={description} faqTitle="Common questions" faq={faq}
       about={{ "@type": "LearningResource", name: "Brahui phrases and numbers", description, learningResourceType: "Phrase list", teaches: "Everyday Brahui phrases, words and numbers", inLanguage: ["en", "ur", "brh"], isAccessibleForFree: true }}
     >
-      <BrahuiTitle lead="Everyday Brahui, settled with a Brahui speaker, with the meaning in English and Urdu.">Brahui language words, phrases and numbers</BrahuiTitle>
-        <nav aria-label="On this page" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+        <nav aria-label="On this page" className="-mx-4 -mt-4 mb-1 flex gap-2 overflow-x-auto px-4 pb-6 pt-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
           {[...groups.map(({ id, title }) => [id, title]), ["numbers", "Numbers"], ["everyday-brahui", "First words"]].map(([id, title]) => (
-            <a key={id} href={`#${id}`} className="flex min-h-11 shrink-0 items-center rounded-full border border-[var(--outline-soft)] bg-[var(--surface-card)] px-4 text-base font-medium text-[var(--ink-900)] hover:border-[var(--accent-500)]">{title}</a>
+            <a key={id} href={`#${id}`} className="brahui-chip flex min-h-11 shrink-0 items-center px-4 text-base font-medium">{title}</a>
           ))}
         </nav>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-x-6 gap-y-8 lg:grid-cols-2">
         {groups.map((group) => (
-          <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className={`${brahuiCard} scroll-mt-24`}>
+          <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className="scroll-mt-24">
             <h2 id={`${group.id}-title`} className={brahuiHeading}>{group.title}</h2>
-            <ul className="brahui-rows brahui-rows-shown mt-2">
+            <ul className="brahui-rows brahui-rows-shown mt-3">
               {group.rows.map((row) => (
                 <li key={row.typed}>
                   {row.audio ? <BrahuiSound small audio={row.audio} word={row.brahui[0][0]} /> : <i />}

@@ -106,7 +106,7 @@ test("the rows are sent once, as text, and ship no JavaScript of their own", () 
   assert.match(component, /dangerouslySetInnerHTML/);
   assert.doesNotMatch(component, /"use client"|useState|useEffect|onClick/);
   assert.doesNotMatch(source("src/lib/tools/brahui-row.ts"), /class=/, "a row's look is in globals.css, not repeated in every row");
-  assert.match(source("src/app/globals.css"), /\.brahui-rows > li \{[^}]*content-visibility: auto/, "a row off the screen is not laid out");
+  assert.match(source("src/components/tool/brahui.css"), /\.brahui-rows > li \{[^}]*content-visibility: auto/, "a row off the screen is not laid out");
 });
 
 test("only the word and its script are declared Brahui, never the English meaning", () => {

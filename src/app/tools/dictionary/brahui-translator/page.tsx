@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import BrahuiPage, { brahuiCard, brahuiHeading, brahuiTitle } from "@/components/tool/BrahuiPage";
+import BrahuiPage, { brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
 import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
 import BrahuiTranslatorTool from "@/components/tool/BrahuiTranslatorTool";
 import { readTranslatorData, readWordPages } from "@/lib/data/brahui-source";
@@ -28,6 +28,8 @@ export default function BrahuiTranslatorPage() {
   return (
     <BrahuiPage
       path={tool.href}
+      title="Brahui Translator"
+      lead="English and Urdu to Brahui, and back, with the sound."
       name={tool.title}
       description={tool.description}
       faqTitle="Questions about the Brahui translator"
@@ -40,7 +42,6 @@ export default function BrahuiTranslatorPage() {
     >
       <BrahuiTranslatorTool
         phrases={phrases}
-        heading={<h1 className={brahuiTitle}>Brahui Translator</h1>}
       />
 
       <section aria-labelledby="popular" className="space-y-3 pt-2">
@@ -48,7 +49,7 @@ export default function BrahuiTranslatorPage() {
         <ul className="flex flex-wrap gap-2">
           {popular.map(({ english, page }) => (
             <li key={page.slug}>
-              <Link prefetch={false} href={`/tools/dictionary/brahui-dictionary/${page.slug}`} className="flex min-h-11 items-center gap-2 rounded-full border border-[var(--outline-soft)] bg-[var(--surface-card)] px-4 text-base text-[var(--muted-foreground)] transition-colors hover:border-[var(--accent-500)]">
+              <Link prefetch={false} href={`/tools/dictionary/brahui-dictionary/${page.slug}`} className="brahui-chip flex min-h-11 items-center gap-2 px-4 text-base">
                 {english} <b lang="brh" className="font-semibold text-[var(--ink-900)]">{easyLetters(page.latin)}</b>
               </Link>
             </li>
