@@ -163,6 +163,11 @@ The owner asked for the first two on 24 December. Both are built.
   - BrahuiSpeech-70H-V2 (real speakers) was tried too: 578 words could be cut out cleanly. Not used: uneven, and its page leaves the rights to the source media open.
   - No speaker has listened to all of them.
 
+- [x] **Grammar page** (the owner, 2 January 2027: parts of speech and tenses, English with Brahui in the next column), at `/tools/dictionary/brahui-grammar`. `src/lib/data/brahui-grammar.ts` holds the English only; the translator gives the Brahui, so correct a form there and the page follows.
+  - A star marks a form made by the regular endings, or from the 2020 paper, that no speaker has read. Once the owner confirms one, add it to `confirmedForms`.
+  - Gaps, to ask the owner: "I will be eating", "I will have eaten", "I will have been eating". "I have been eating" and "I had been eating" are given as the plain continuous, with a star.
+  - Its sounds are in `src/lib/data/brahui-grammar-voice.json`, not in `AUDIOKEYS`. Run `node scripts/say-brahui-grammar.mjs` after a row changes, and with `--again` after the voice changes. Nobody has checked them by ear.
+
 ## Waiting for the owner
 
 - [ ] **243 more of Bray's words**, in `data/brahui-bray-1934-waiting.json`, each with why it waits: 114 perhaps borrowed (Bray does not say), 55 where the two readings of the scan differ, 41 grammar words, 27 whose origin could not be read, 6 coarse.

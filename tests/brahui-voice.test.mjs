@@ -28,7 +28,7 @@ test("the voice is credited and called an AI voice wherever its sounds are offer
   const credit = readFileSync(path.join(root, "src/components/tool/BrahuiVoiceCredit.tsx"), "utf8");
   assert.match(credit, /AI voice, not a recording of a person/);
   assert.match(credit, /CC BY-NC 4\.0/);
-  for (const page of ["brahui-translator", "brahui-tamil-words", "brahui-phrases", "brahui-dictionary/[word]"]) assert.match(readFileSync(path.join(root, "src/app/tools/dictionary", page, "page.tsx"), "utf8"), /<BrahuiVoiceCredit \/>/, page);
+  for (const page of ["brahui-translator", "brahui-tamil-words", "brahui-phrases", "brahui-grammar", "brahui-dictionary/[word]"]) assert.match(readFileSync(path.join(root, "src/app/tools/dictionary", page, "page.tsx"), "utf8"), /<BrahuiVoiceCredit \/>/, page);
   assert.match(readFileSync(clip("x").replace("x.m4a", "CREDITS.txt"), "utf8"), /qkhawaja/);
 });
 

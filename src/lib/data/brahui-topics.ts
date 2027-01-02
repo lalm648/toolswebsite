@@ -39,6 +39,7 @@ export const brahuiPages = [
   { href: `${base}/brahui-translator`, label: "Brahui translator", about: "English and Urdu to Brahui, and back" },
   { href: `${base}/urdu-to-brahui`, label: "Urdu to Brahui", about: "اردو سے براہوی ترجمہ" },
   { href: `${base}/brahui-phrases`, label: "Brahui phrases and numbers", about: "Greetings, questions, counting, first words" },
+  { href: `${base}/brahui-grammar`, label: "Brahui grammar", about: "Parts of speech and tenses, beside English" },
   { href: `${base}/brahui-tamil-words`, label: "Brahui and Tamil words", about: "Similar words, and thousands with Tamil meaning" },
   { href: `${base}/brahui-dictionary`, label: "Brahui dictionary", about: "6,599 words with sound and sentences" },
 ] as const;
