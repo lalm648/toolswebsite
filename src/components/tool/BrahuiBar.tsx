@@ -6,6 +6,7 @@ const places = [
   ["Translator", `${base}/brahui-translator`, [`${base}/urdu-to-brahui`]],
   ["Dictionary", `${base}/brahui-dictionary`, []],
   ["Phrases", `${base}/brahui-phrases`, []],
+  ["Grammar", `${base}/brahui-grammar`, []],
   ["Tamil", `${base}/brahui-tamil-words`, []],
 ] as const;
 
