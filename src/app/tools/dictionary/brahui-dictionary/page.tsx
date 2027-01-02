@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import BrahuiLetters from "@/components/tool/BrahuiLetters";
 import BrahuiLookup from "@/components/tool/BrahuiLookup";
-import BrahuiPage, { brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
+import BrahuiPage, { BrahuiTitle, brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
 import BrahuiRows from "@/components/tool/BrahuiRows";
 import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
 import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
@@ -30,19 +30,13 @@ const common = rows.filter((row) => !row[7].startsWith("#") && row[7] !== "kar-d
 export default function BrahuiDictionaryPage() {
   return (
     <BrahuiPage
-      path={tool.href} name={tool.title} description={tool.description} faqTitle="Questions about the Brahui dictionary" faq={content.faq}
+      path={tool.href} search={<BrahuiLookup main />} name={tool.title} description={tool.description} faqTitle="Questions about the Brahui dictionary" faq={content.faq}
       about={{
         "@type": "DefinedTermSet", name: "Brahui Dictionary", description: tool.description, inLanguage: ["brh", "en", "ur"], isAccessibleForFree: true,
         hasDefinedTerm: common.map(([latin, script, , meaning, , , , slug]) => ({ "@type": "DefinedTerm", "@id": `https://www.webutilia.com${DICTIONARY_HOME}/${slug}#term`, name: easyLetters(latin), alternateName: [script, latin], description: meaning, inLanguage: "brh" })),
       }}
     >
-      <header className="mx-auto max-w-4xl space-y-4 pt-2 sm:pt-6">
-        <div className="space-y-1 sm:text-center">
-          <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink-900)] sm:text-4xl">Brahui Dictionary</h1>
-          <p className="text-base leading-7 text-[var(--muted-foreground)] sm:text-lg">6,599 words in English, Urdu and Brahui, with sound and sentences</p>
-        </div>
-        <BrahuiLookup main />
-      </header>
+      <BrahuiTitle lead="6,599 words in English, Urdu and Brahui, with sound and sentences.">Brahui Dictionary</BrahuiTitle>
 
       <section aria-labelledby="letters" className="space-y-3">
         <h2 id="letters" className={brahuiHeading}>Brahui words A to Z</h2>

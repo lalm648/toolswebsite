@@ -1,9 +1,10 @@
 /*
-  The frame of the Brahui pages that open on a tool or a table: a small path, the links
-  between the pages, the questions and the structured data. The heading is the page's own,
-  so the translator can stand beside its tabs instead of under a title block.
+  The frame of every Brahui page, so that nothing moves from one to the next: the menu, the
+  search box, the title with one line under it, then the page itself, the questions, the links
+  to the other pages and the structured data. The translator has no search box above it,
+  because its own box is one.
 */
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import Container from "@/components/Container";
 import BrahuiBar from "@/components/tool/BrahuiBar";
@@ -13,6 +14,27 @@ import { siteUrl } from "@/lib/seo/metadata";
 const DICTIONARY = "/tools/dictionary";
 export const brahuiCard = "rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)] p-5 sm:p-7";
 export const brahuiHeading = "text-xl font-bold tracking-[-0.02em] text-[var(--ink-900)] sm:text-2xl";
+
+export const brahuiTitle = "text-2xl font-semibold tracking-tight text-[var(--ink-900)] sm:text-3xl";
+
+export function BrahuiTitle({ children, lead }: { children: ReactNode; lead?: ReactNode }) {
+  return (
+    <header className="space-y-1 pt-1">
+      <h1 className={brahuiTitle}>{children}</h1>
+      {lead ? <p className="max-w-3xl text-base leading-7 text-[var(--muted-foreground)]">{lead}</p> : null}
+    </header>
+  );
+}
+
+/* Where a page inside the dictionary stands. */
+export function BrahuiPath({ steps, here }: { steps: Array<[name: string, path: string]>; here: string }) {
+  return (
+    <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-[var(--muted-foreground)]">
+      {steps.map(([name, path]) => <Fragment key={path}><Link prefetch={false} href={path} className="hover:text-[var(--accent-700)]">{name}</Link><span aria-hidden="true">›</span></Fragment>)}
+      <span className="font-medium text-[var(--ink-900)]">{here}</span>
+    </nav>
+  );
+}
 
 export function BrahuiPageLinks({ current }: { current?: string }) {
   return (
@@ -29,6 +51,8 @@ export function BrahuiPageLinks({ current }: { current?: string }) {
 
 type BrahuiPageProps = {
   path: string;
+  /* The search box, in the same place on every page that has one. */
+  search?: ReactNode;
   name: string;
   description: string;
   /* The language the page is written in. */
@@ -42,7 +66,7 @@ type BrahuiPageProps = {
   children: ReactNode;
 };
 
-export default function BrahuiPage({ path, name, description, language = "en", faqTitle, faq = [], under, about, children }: BrahuiPageProps) {
+export default function BrahuiPage({ path, search, name, description, language = "en", faqTitle, faq = [], under, about, children }: BrahuiPageProps) {
   const url = `${siteUrl}${path}`;
   const crumbs = [["Home", siteUrl], ["Dictionary & Language Tools", `${siteUrl}${DICTIONARY}`], ...(under ? [[under[0], `${siteUrl}${under[1]}`]] : []), [name, url]];
   const jsonLd = [
@@ -69,6 +93,8 @@ export default function BrahuiPage({ path, name, description, language = "en", f
       <Container className="space-y-5">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <BrahuiBar current={path} />
+        {search}
+        {under ? <BrahuiPath steps={[under]} here={name} /> : null}
         {children}
 
         {faq.length ? <section aria-labelledby="questions" lang={language} dir={language === "ur" ? "rtl" : undefined} className={brahuiCard}>
@@ -88,12 +114,7 @@ export default function BrahuiPage({ path, name, description, language = "en", f
 
         <BrahuiPageLinks current={path} />
 
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-[var(--muted-foreground)]">
-          <Link href="/" className="hover:text-[var(--accent-700)]">Home</Link><span aria-hidden="true">›</span>
-          <Link href={DICTIONARY} className="hover:text-[var(--accent-700)]">Dictionary &amp; Language Tools</Link><span aria-hidden="true">›</span>
-          {under ? <><Link href={under[1]} className="hover:text-[var(--accent-700)]">{under[0]}</Link><span aria-hidden="true">›</span></> : null}
-          <span className="font-medium text-[var(--ink-900)]">{name}</span>
-        </nav>
+        {under ? null : <BrahuiPath steps={[["Home", "/"], ["Dictionary & Language Tools", DICTIONARY]]} here={name} />}
       </Container>
     </section>
   );

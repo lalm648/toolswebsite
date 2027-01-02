@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import BrahuiPage, { brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
+import BrahuiLookup from "@/components/tool/BrahuiLookup";
+import BrahuiPage, { BrahuiTitle, brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
 import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
 import BrahuiSound from "@/components/tool/BrahuiSound";
 import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
@@ -35,36 +35,26 @@ const faq = [
 export default function BrahuiPhrasesPage() {
   return (
     <BrahuiPage
-      path={PATH} name="Brahui phrases and numbers" description={description} faqTitle="Common questions" faq={faq}
+      path={PATH} search={<BrahuiLookup />} name="Brahui phrases and numbers" description={description} faqTitle="Common questions" faq={faq}
       about={{ "@type": "LearningResource", name: "Brahui phrases and numbers", description, learningResourceType: "Phrase list", teaches: "Everyday Brahui phrases, words and numbers", inLanguage: ["en", "ur", "brh"], isAccessibleForFree: true }}
     >
-      <header className="space-y-3 pt-2">
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink-900)] sm:text-3xl">Brahui language words, phrases and numbers</h1>
-        <p className="max-w-3xl text-base leading-7 text-[var(--muted-foreground)]">
-          The phrases were settled with a Brahui speaker. Each has its meaning in English and Urdu. The sound is an <BrahuiVoiceCredit /> For anything else, use the{" "}
-          <Link href="/tools/dictionary/brahui-translator" className="font-semibold text-[var(--accent-700)] underline underline-offset-2">Brahui translator</Link>.
-        </p>
-        <nav aria-label="On this page" className="flex flex-wrap gap-2">
+      <BrahuiTitle lead="Everyday Brahui, settled with a Brahui speaker, with the meaning in English and Urdu.">Brahui language words, phrases and numbers</BrahuiTitle>
+        <nav aria-label="On this page" className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
           {[...groups.map(({ id, title }) => [id, title]), ["numbers", "Numbers"], ["everyday-brahui", "First words"]].map(([id, title]) => (
-            <a key={id} href={`#${id}`} className="flex min-h-11 items-center rounded-full border border-[var(--outline-soft)] bg-[var(--surface-card)] px-4 text-base font-medium text-[var(--ink-900)] hover:border-[var(--accent-500)]">{title}</a>
+            <a key={id} href={`#${id}`} className="flex min-h-11 shrink-0 items-center rounded-full border border-[var(--outline-soft)] bg-[var(--surface-card)] px-4 text-base font-medium text-[var(--ink-900)] hover:border-[var(--accent-500)]">{title}</a>
           ))}
         </nav>
-      </header>
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
         {groups.map((group) => (
           <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className={`${brahuiCard} scroll-mt-24`}>
             <h2 id={`${group.id}-title`} className={brahuiHeading}>{group.title}</h2>
-            <ul className="mt-2 divide-y divide-[var(--outline-soft)]">
+            <ul className="brahui-rows brahui-rows-shown mt-2">
               {group.rows.map((row) => (
-                <li key={row.typed} className="flex items-center gap-2 py-3">
-                  {row.audio ? <BrahuiSound small audio={row.audio} word={row.brahui[0][0]} /> : null}
-                  <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-4">
-                  <b lang="brh" className="text-lg font-semibold text-[var(--ink-900)]">{row.brahui.map(([latin]) => easyLetters(latin)).join(" / ")}</b>
-                  <span lang="brh" dir="rtl" className="text-xl leading-9 text-[var(--ink-900)]">{row.brahui[0][1]}</span>
-                  <span className="text-base text-[var(--muted-foreground)]">{row.english}</span>
-                  <span lang="ur" dir="rtl" className="text-base text-[var(--muted-foreground)]">{row.urdu}</span>
-                  </div>
+                <li key={row.typed}>
+                  {row.audio ? <BrahuiSound small audio={row.audio} word={row.brahui[0][0]} /> : <i />}
+                  <p><b lang="brh">{row.brahui.map(([latin]) => easyLetters(latin)).join(" / ")}</b><span>{row.english}</span></p>
+                  <p dir="rtl"><span lang="brh-Arab">{row.brahui[0][1]}</span><small lang="ur">{row.urdu}</small></p>
                 </li>
               ))}
             </ul>
@@ -89,6 +79,7 @@ export default function BrahuiPhrasesPage() {
       </section>
 
       <BrahuiPhrasebook data={data} pages={readWordPages()} />
+      <p className="max-w-3xl px-1 text-sm leading-6 text-[var(--muted-foreground)]">The sound is an <BrahuiVoiceCredit /></p>
       <BrahuiRowSounds />
     </BrahuiPage>
   );

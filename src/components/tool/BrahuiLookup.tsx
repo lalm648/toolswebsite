@@ -5,7 +5,8 @@
   someone goes to the box, or when the page has nothing else to do, so they never hold the page up.
 */
 import Link from "next/link";
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type FormEvent } from "react";
+import BrahuiField from "@/components/tool/BrahuiField";
 import { DICTIONARY_HOME, rowAddress, type DictionaryRow } from "@/lib/data/brahui-address";
 import { easyLetters } from "@/lib/tools/brahui-easy";
 import { createLookup } from "@/lib/tools/brahui-lookup";
@@ -39,16 +40,14 @@ function Open({ href, ...rest }: ComponentProps<"a"> & { href: string }) {
 }
 
 const EXAMPLES = ["water", "to eat", "پانی", "baadshaa"];
-const chip = "inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--outline-soft)] bg-[var(--surface-card)] px-4 text-base text-[var(--ink-900)] transition-colors hover:border-[var(--accent-500)] hover:text-[var(--accent-700)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring-soft)]";
+const chip = "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap gap-2 rounded-full border border-[var(--outline-soft)] bg-[var(--surface-card)] px-4 text-base text-[var(--ink-900)] transition-colors hover:border-[var(--accent-500)] hover:text-[var(--accent-700)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring-soft)]";
 
 export default function BrahuiLookup({ main = false }: { main?: boolean }) {
   const [text, setText] = useState("");
   const [look, setLook] = useState<Look>();
   const [failed, setFailed] = useState(false);
   const [most, setMost] = useState(12);
-  const field = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const id = useId();
   const seenText = useSyncExternalStore(subscribe, readSeen, () => "");
   const seen = useMemo(() => parseSeen(seenText), [seenText]);
 
@@ -76,14 +75,7 @@ export default function BrahuiLookup({ main = false }: { main?: boolean }) {
 
   return (
     <search className="block">
-      <form onSubmit={go} className={`flex items-center gap-2 rounded-[var(--radius-lg)] border-2 border-[var(--outline-strong)] bg-[var(--surface-card)] pl-4 pr-2 focus-within:border-[var(--accent-700)] ${main ? "shadow-[var(--shadow-lift)]" : ""}`}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 shrink-0 fill-none stroke-[var(--muted-foreground)] stroke-2 [stroke-linecap:round]"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500 20 20" /></svg>
-        <label htmlFor={id} className="sr-only">Search the Brahui dictionary</label>
-        <input id={id} ref={field} type="text" inputMode="search" enterKeyHint="search" autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={80} dir="auto" value={text} placeholder="English, اردو or Brahui"
-          onFocus={load} onChange={(event) => type(event.target.value)}
-          className={`min-w-0 flex-1 border-0 bg-transparent text-[var(--ink-900)] placeholder:text-[var(--muted-foreground)] outline-none! ${main ? "h-14 text-xl" : "h-12 text-lg"}`} />
-        {text ? <button type="button" onClick={() => { type(""); field.current?.focus(); }} aria-label="Clear the search" className="size-11 shrink-0 rounded-full text-2xl leading-none text-[var(--muted-foreground)] hover:bg-[var(--accent-50)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring-soft)]">×</button> : null}
-      </form>
+      <form onSubmit={go}><BrahuiField label="Search the Brahui dictionary" placeholder="English, اردو or Brahui" value={text} onFocus={load} onType={type} /></form>
 
       <div aria-live="polite">
         {!text.trim() ? null : failed ? (
@@ -114,8 +106,8 @@ export default function BrahuiLookup({ main = false }: { main?: boolean }) {
       ) : null}
 
       {main && !text ? (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-[var(--muted-foreground)]">{seen.length ? "Opened before" : "Try"}</span>
+        <div className="-mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+          <span className="shrink-0 text-sm font-medium text-[var(--muted-foreground)]">{seen.length ? "Opened before" : "Try"}</span>
           {seen.length
             ? seen.map(([latin, meaning, href]) => <Open key={href} href={href} className={chip}><b lang="brh" className="font-semibold">{easyLetters(latin)}</b><span className="text-[var(--muted-foreground)]">{meaning}</span></Open>)
             : EXAMPLES.map((example) => <button key={example} type="button" dir="auto" onClick={() => type(example)} className={chip}>{example}</button>)}
