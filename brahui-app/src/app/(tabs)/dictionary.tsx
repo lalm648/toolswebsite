@@ -6,7 +6,7 @@ import { isArabicScript } from "@site/tools/brahui-translate.ts";
 import { fetchAhead } from "@/lib/sound";
 import { lookup, words } from "@/lib/words";
 import { Icon } from "@/ui/Icon";
-import { IconButton, T, Top } from "@/ui/parts";
+import { Empty, IconButton, T, Top } from "@/ui/parts";
 import { WordRow } from "@/ui/Rows";
 import { font, space, useColors, WIDE } from "@/ui/theme";
 
@@ -69,7 +69,7 @@ export default function Dictionary() {
         keyExtractor={(item) => (isLetter(item) ? `letter-${item.letter}` : item[7])} getItemType={(item) => (isLetter(item) ? "letter" : "word")}
         renderItem={({ item }) => <View style={{ width: "100%", maxWidth: WIDE, alignSelf: "center" }}>{isLetter(item) ? <Letter item={item} /> : <WordRow row={item} />}</View>}
         onViewableItemsChanged={seen} viewabilityConfig={{ itemVisiblePercentThreshold: 40, minimumViewTime: 80 }}
-        ListEmptyComponent={<View style={{ padding: 28, gap: 6 }}><T weight="semi" size={18}>{`No word found for “${asked}”`}</T><T color={colors.soft}>Try a shorter form, or its meaning in English or Urdu.</T></View>}
+        ListEmptyComponent={<View style={{ padding: space, width: "100%", maxWidth: WIDE, alignSelf: "center" }}><Empty icon="search" title={`No word found for “${asked}”`}>Try a shorter form, or its meaning in English or Urdu.</Empty></View>}
         // Otherwise the list holds on to the word that was on top, and a new search opens somewhere in its middle.
         maintainVisibleContentPosition={{ disabled: true }}
         contentContainerStyle={{ paddingBottom: 24 }}

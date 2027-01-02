@@ -75,6 +75,12 @@ press("^Dictionary$"); press("^Clear the search$"); press("^Listen to aab$"); he
 adb("shell", "svc", "wifi", "disable"); adb("shell", "svc", "data", "disable"); time.sleep(2)
 press("^Listen to aab$"); heard("the same word, kept on the phone")
 adb("shell", "cmd", "uimode", "night", "yes"); time.sleep(2); press("^Translate$"); picture("9-dark")
+# For people who have made the phone's letters large.
+adb("shell", "cmd", "uimode", "night", "no"); adb("shell", "settings", "put", "system", "font_scale", "1.5"); time.sleep(4)
+find("^Translate$"); picture("10-large-translate")
+press("^Dictionary$"); find("^aab, "); picture("11-large-dictionary"); press("^aab, "); time.sleep(1); picture("12-large-word"); press("^Back$")
+press("^Phrases$"); press("^Greetings"); find("^Play all$"); picture("13-large-phrases"); press("^Back$")
+press("^Saved$"); press("^Practise 10 words"); find("What does it mean"); picture("14-large-practice")
 
 log = adb("logcat", "-d")
 bad = [line for line in log.splitlines() if "FATAL EXCEPTION" in line or re.search(r"E ReactNativeJS", line)]

@@ -12,6 +12,7 @@
 */
 import { CALLED, readBack } from "./brahui-back.ts";
 import { NOT_A_NAME, NAMES, plainEnglish, plainOrder } from "./brahui-everyday.ts";
+import { easyLetters } from "./brahui-easy.ts";
 import { known } from "./brahui-known.ts";
 import { readNumbers } from "./brahui-numbers.ts";
 import { written as readAs } from "../data/brahui-readings.ts";
@@ -1139,8 +1140,10 @@ export function createTranslator(data: TranslatorData) {
     }
     // Xalk is خلق, the village, and خلک, struck: what was typed says which.
     const typed = arabic ? strip(chunk) : "";
+    // In the easy spelling length is written too: naa is ná, your, and not na, neither.
+    const easy = new Map(arabic ? [] : [...matches, ...forms].map((match) => [match.latin, Number(easyLetters(match.latin) === exact)]));
     return [...matches, ...forms]
-      .sort((a, b) => (arabic ? Number(strip(b.script) === typed) - Number(strip(a.script) === typed) : 0) || Number(b.latin.toLowerCase() === exact) - Number(a.latin.toLowerCase() === exact)).slice(0, 8);
+      .sort((a, b) => (arabic ? Number(strip(b.script) === typed) - Number(strip(a.script) === typed) : 0) || Number(b.latin.toLowerCase() === exact) - Number(a.latin.toLowerCase() === exact) || (easy.get(b.latin) ?? 0) - (easy.get(a.latin) ?? 0)).slice(0, 8);
   }
 
   /** Which of its meanings a word has where it stands, by what the texts gloss most often there. */

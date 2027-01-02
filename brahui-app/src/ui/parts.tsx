@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Pressable, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import { Pressable, ScrollView, Text, View, type StyleProp, type TextProps, type ScrollViewInstance, type ScrollViewProps, type TextStyle, type ViewStyle } from "react-native";
+import { router, type Href } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { play, stop, useSoundState, type Sound } from "@/lib/sound";
@@ -22,6 +23,27 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
   const colors = useColors();
   return <View style={[{ backgroundColor: colors.card, borderRadius: 20, padding: space, borderWidth: colors.dark ? 1 : 0, borderColor: colors.line }, style]}>{children}</View>;
 }
+/** Rows in one card, edge to edge. Every list of words, phrases and links is this. */
+export const List = ({ children }: { children: ReactNode }) => <Card style={{ padding: 0, overflow: "hidden" }}>{children}</Card>;
+/** What stands in a list's place when there is nothing in it. */
+export function Empty({ icon, title, children }: { icon: IconName; title: string; children?: string }) {
+  const colors = useColors();
+  return (
+    <Card style={{ alignItems: "center", gap: 6, paddingVertical: 32 }}>
+      <View style={{ width: 64, height: 64, borderRadius: 32, marginBottom: 6, alignItems: "center", justifyContent: "center", backgroundColor: colors.tint }}><Icon name={icon} size={30} color={colors.accent} /></View>
+      <T weight="semi" size={18} style={{ textAlign: "center" }}>{title}</T>
+      {children ? <T color={colors.soft} style={{ textAlign: "center", maxWidth: 290 }}>{children}</T> : null}
+    </Card>
+  );
+}
+/** What is under a screen's red top. Every screen has the same margins. */
+export function Page({ children, inTabs, ...rest }: { children: ReactNode; inTabs?: boolean } & Omit<ScrollViewProps, "contentContainerStyle"> & { ref?: Ref<ScrollViewInstance> }) {
+  const { bottom } = useSafeAreaInsets();
+  return <ScrollView keyboardShouldPersistTaps="handled" {...rest} contentContainerStyle={{ padding: space, paddingBottom: 32 + (inTabs ? 0 : bottom), gap: 12, width: "100%", maxWidth: WIDE, alignSelf: "center" }}>{children}</ScrollView>;
+}
+/** A part of a screen with its name above it. */
+export const Section = ({ title, right, children }: { title: string; right?: ReactNode; children: ReactNode }) => <View><Heading right={right}>{title}</Heading>{children}</View>;
+
 export function Heading({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return <View style={{ flexDirection: "row", alignItems: "center", minHeight: 48, paddingHorizontal: 4 }}><T accessibilityRole="header" weight="bold" size={18} style={{ flex: 1 }}>{children}</T>{right}</View>;
 }
@@ -55,14 +77,32 @@ export function Chip({ children, on, onPress, label }: { children: ReactNode; on
     </Pressable>
   );
 }
+/** One of two or three. On the red top of a screen, or in a card. */
+export function Segments<Id extends string>({ items, now, choose, onBrand, name }: { items: ReadonlyArray<{ id: Id; text: string; script?: boolean; label?: string }>; now: Id; choose: (id: Id) => void; onBrand?: boolean; name: string }) {
+  const colors = useColors();
+  const ink = (on: boolean) => (onBrand ? (on ? "#8E1B34" : colors.onBrand) : on ? colors.onBrand : colors.ink);
+  return (
+    <View accessibilityLabel={name} style={{ flexGrow: 1, flexShrink: 1, flexDirection: "row", backgroundColor: onBrand ? "#00000033" : colors.sunk, borderRadius: 16, padding: 4 }}>
+      {items.map(({ id, text, script, label }) => {
+        const on = id === now;
+        return (
+          <Pressable key={id} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={label} onPress={() => { if (!on) choose(id); }}
+            style={{ flex: 1, minHeight: 44, borderRadius: 12, paddingHorizontal: 4, alignItems: "center", justifyContent: "center", backgroundColor: on ? (onBrand ? "#FFFFFF" : colors.brand) : "transparent" }}>
+            {script ? <Script size={17} bold={on} style={{ lineHeight: 30, textAlign: "center" }} color={ink(on)}>{text}</Script> : <T weight="semi" maxFontSizeMultiplier={1.25} numberOfLines={1} color={ink(on)}>{text}</T>}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 export function Button({ children, onPress, icon, quiet, wide }: { children: string; onPress: () => void; icon?: IconName; quiet?: boolean; wide?: boolean }) {
   const colors = useColors();
   const ink = quiet ? colors.accent : colors.onBrand;
   return (
     <Pressable accessibilityRole="button" onPress={onPress} android_ripple={{ color: colors.ripple }}
-      style={{ minHeight: 48, borderRadius: 16, paddingHorizontal: 20, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", overflow: "hidden", alignSelf: wide ? "stretch" : "flex-start", backgroundColor: quiet ? colors.tint : colors.brand }}>
+      style={{ minHeight: 48, borderRadius: 16, paddingHorizontal: 20, paddingVertical: 8, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", overflow: "hidden", alignSelf: wide ? "stretch" : "flex-start", backgroundColor: quiet ? colors.tint : colors.brand }}>
       {icon ? <Icon name={icon} color={ink} size={20} filled={icon === "play" || icon === "stop"} /> : null}
-      <T weight="semi" color={ink}>{children}</T>
+      <T weight="semi" color={ink} style={{ flexShrink: 1, textAlign: "center" }}>{children}</T>
     </Pressable>
   );
 }
@@ -79,9 +119,9 @@ export function Listen({ id, sound, word, big, rate, onBrand }: { id: string; so
     const ink = onBrand ? "#8E1B34" : colors.onBrand;
     return (
       <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={press} android_ripple={{ color: colors.ripple }}
-        style={{ minHeight: 48, borderRadius: 16, paddingLeft: 14, paddingRight: 20, flexDirection: "row", gap: 6, alignItems: "center", overflow: "hidden", backgroundColor: onBrand ? "#FFFFFF" : colors.brand, opacity: state === "making" ? 0.75 : 1 }}>
+        style={{ minHeight: 48, minWidth: 108, borderRadius: 16, paddingLeft: 14, paddingRight: 20, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: onBrand ? "#FFFFFF" : colors.brand, opacity: state === "making" ? 0.75 : 1 }}>
         <Icon name={busy ? "stop" : "play"} filled color={ink} size={22} />
-        <T weight="semi" color={ink}>{state === "failed" ? "Try again" : big}</T>
+        <T weight="semi" color={ink}>{state === "failed" ? "Try again" : busy ? "Stop" : big}</T>
       </Pressable>
     );
   }
@@ -95,6 +135,12 @@ export function Listen({ id, sound, word, big, rate, onBrand }: { id: string; so
 }
 /** Said once under a screen's sounds, when the last one did not come. */
 export const NO_SOUND = "That sound is not on your phone yet. Connect to the internet and press play again.";
+
+/** Leaves a screen that stands on top of another one. */
+export function Leave({ to, name = "back", label = "Back" }: { to: Href; name?: IconName; label?: string }) {
+  const colors = useColors();
+  return <IconButton name={name} label={label} color={colors.onBrand} onPress={() => (router.canGoBack() ? router.back() : router.replace(to))} />;
+}
 
 /** The red top of a screen. */
 export function Top({ title, children, left, right, plain }: { plain?: boolean; title?: ReactNode; children?: ReactNode; left?: ReactNode; right?: ReactNode }) {

@@ -12,10 +12,10 @@ import { clearRecent, keepTranslation, useMine, type Kept } from "@/lib/kept";
 import { soundOf, useSoundState, type Sound } from "@/lib/sound";
 import { more, rowOf, SITE, spoken, translate, words } from "@/lib/words";
 import { Icon } from "@/ui/Icon";
-import { Card, Chip, CopyButton, Heading, IconButton, Listen, NO_SOUND, Script, StarButton, T, Top } from "@/ui/parts";
-import { openWord, PhraseRow, WordRow } from "@/ui/Rows";
+import { Card, Chip, CopyButton, IconButton, List, Listen, NO_SOUND, Page, Script, Section, Segments, StarButton, T, Top } from "@/ui/parts";
+import { Line, openWord, PhraseRow, WordRow } from "@/ui/Rows";
 import { TranslationRow } from "@/ui/TranslationRow";
-import { font, space, useColors, WIDE } from "@/ui/theme";
+import { font, space, useColors } from "@/ui/theme";
 
 const LANGUAGES: Array<{ id: Direction; name: string; hint: string; examples: string[] }> = [
   { id: "en", name: "English", hint: "Type in English", examples: ["where is your house", "I was not ill"] },
@@ -105,37 +105,27 @@ export default function Translate() {
     <View style={{ flex: 1, backgroundColor: colors.page }}>
       <Top title="Brahui" right={<IconButton name="settings" label="Settings" color={colors.onBrand} onPress={() => router.push("/settings")} />}>
         <View style={{ flexDirection: "row", alignItems: "center", paddingLeft: space, paddingRight: 4, paddingBottom: 12, gap: 4 }}>
-          <View accessibilityLabel="Translate from" style={{ flex: 1, flexDirection: "row", backgroundColor: "#00000033", borderRadius: 16, padding: 4 }}>
-            {LANGUAGES.map((item) => {
-              const on = item.id === from;
-              return (
-                <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`From ${item.id === "ur" ? "Urdu" : item.name}`} onPress={() => { if (!on) show("", item.id); }}
-                  style={{ flex: 1, minHeight: 44, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#FFFFFF" : "transparent" }}>
-                  {item.id === "ur" ? <Script size={17} bold={on} style={{ lineHeight: 30, textAlign: "center" }} color={on ? "#8E1B34" : colors.onBrand}>{item.name}</Script> : <T weight="semi" color={on ? "#8E1B34" : colors.onBrand}>{item.name}</T>}
-                </Pressable>
-              );
-            })}
-          </View>
+          <Segments onBrand name="Translate from" now={from} choose={(id) => show("", id)} items={LANGUAGES.map(({ id, name }) => ({ id, text: name, script: id === "ur", label: `From ${id === "ur" ? "Urdu" : name}` }))} />
           <IconButton name="swap" label="Swap languages" color={colors.onBrand} onPress={swap} />
         </View>
       </Top>
 
-      <ScrollView ref={page} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 12, paddingBottom: 32, gap: 12, width: "100%", maxWidth: WIDE, alignSelf: "center" }}>
+      <Page inTabs ref={page}>
         <Card style={{ padding: 0, overflow: "hidden" }}>
           <TextInput
             ref={field} value={text} onChangeText={type} multiline maxLength={LIMIT} accessibilityLabel={`${from === "ur" ? "Urdu" : language.name} text`}
             onSelectionChange={({ nativeEvent }) => { cursor.current = nativeEvent.selection; }}
             placeholder={language.hint} placeholderTextColor={colors.soft} autoCapitalize="none" autoCorrect={false} spellCheck={false} selectionColor={colors.accent}
             maxFontSizeMultiplier={1.3}
-            style={[{ minHeight: 104, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 4, color: colors.ink, textAlignVertical: "top" },
+            style={[{ minHeight: 104, paddingHorizontal: space, paddingTop: 16, paddingBottom: 4, color: colors.ink, textAlignVertical: "top" },
               isArabicScript(text) || (!text && from === "ur") ? { fontFamily: font.script, fontSize: 24, lineHeight: 44, textAlign: "right", writingDirection: "rtl" } : { fontFamily: font.text, fontSize: 24, lineHeight: 33, textAlign: "left" }]}
           />
           {letters ? (
-            <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 14, paddingBottom: 8 }}>
+            <ScrollView horizontal keyboardShouldPersistTaps="always" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: space, paddingBottom: 8 }}>
               {LETTERS.map((letter) => <Chip key={letter} onPress={() => insert(letter)} label={`Letter ${letter}`}>{letter}</Chip>)}
             </ScrollView>
           ) : null}
-          <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingBottom: 4 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 4, paddingBottom: 4 }}>
             <IconButton name="keys" label="Brahui letters" selected={letters} color={letters ? colors.accent : undefined} onPress={() => setLetters(!letters)} />
             <View style={{ flex: 1 }} />
             {text.length > LIMIT - 60 ? <T size={13} color={colors.soft}>{`${text.length} of ${LIMIT}`}</T> : null}
@@ -143,7 +133,7 @@ export default function Translate() {
           </View>
 
           {settled.trim() ? (
-            <View accessibilityLiveRegion="polite" style={{ borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 14, paddingHorizontal: 18, paddingBottom: 6, gap: 8, backgroundColor: colors.card }}>
+            <View accessibilityLiveRegion="polite" style={{ borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 14, paddingHorizontal: space, paddingBottom: 6, gap: 8, backgroundColor: colors.card }}>
               <T size={13} weight="semi" color={colors.accent}>{toBrahui ? "Brahui" : "Urdu and English"}</T>
               {result?.read ? <T size={14} color={colors.soft}>This is Brahui, so here it is in Urdu and English.</T> : null}
               {!result ? <T color={colors.soft}>Opening the words…</T> : !found.length ? <T>No match yet. Try a simpler word.</T> : lines.map((line, at) => line.latin ? (
@@ -174,7 +164,7 @@ export default function Translate() {
               ) : null}
             </View>
           ) : (
-            <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 14, paddingBottom: 14 }}>
+            <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: space, paddingBottom: space }}>
               {language.examples.map((example) => <Chip key={example} onPress={() => show(example, from)}>{from === "ur" ? <Script size={16} style={{ lineHeight: 28 }}>{example}</Script> : example}</Chip>)}
             </ScrollView>
           )}
@@ -182,9 +172,8 @@ export default function Translate() {
 
         {result && found.length && settled.trim() ? (
           several ? (
-            <Card style={{ paddingTop: 4 }}>
-              <Heading>Word by word</Heading>
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <Section title="Word by word"><List>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, padding: space, paddingBottom: word ? space : 10 }}>
                 {result.words.map((item, at) => picks[at] ? (
                   <Chip key={at} on={opened === at} label={`${item.source}: ${easyLetters(picks[at]!.latin)}`} onPress={() => { Keyboard.dismiss(); setOpened(opened === at ? null : at); }}>
                     <T size={13} color={opened === at ? colors.softOnBrand : colors.soft}>{toBrahui ? item.source : picks[at]!.english.split(/[;,]/)[0]}</T>
@@ -193,50 +182,44 @@ export default function Translate() {
                 ) : null)}
               </View>
               {word && picks[opened!] ? (
-                <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: colors.line }}>
+                <View style={{ borderTopWidth: 1, borderTopColor: colors.line }}>
                   {word.matches.slice(0, 5).map((match, choice) => (
                     <Meaning key={`${match.id}-${match.latin}-${choice}`} match={match} id={`meaning-${opened}-${choice}`} last={choice === Math.min(word.matches.length, 5) - 1}
                       on={choice === (chosen[opened!] ?? 0)} use={word.matches.length > 1 ? () => setChosen((before) => ({ ...before, [opened!]: choice })) : undefined} />
                   ))}
                 </View>
-              ) : <T size={14} color={colors.soft} style={{ marginTop: 10 }}>Press a word to hear it, or to choose another meaning.</T>}
-            </Card>
+              ) : <T size={14} color={colors.soft} style={{ paddingHorizontal: space, paddingBottom: space }}>Press a word to hear it, or to choose another meaning.</T>}
+            </List></Section>
           ) : (
-            <Card style={{ paddingTop: 4 }}>
-              <Heading>Meanings</Heading>
+            <Section title="Meanings"><List>
               {result.words[0].matches.slice(0, 6).map((match, at, all) => <Meaning key={`${match.id}-${match.latin}-${at}`} match={match} id={`meaning-${at}`} last={at === all.length - 1} />)}
-            </Card>
+            </List></Section>
           )
         ) : null}
 
         {result?.phrases.length && found.length && settled.trim() ? (
-          <Card style={{ paddingTop: 4, paddingHorizontal: 0, paddingBottom: 4 }}>
-            <View style={{ paddingHorizontal: space }}><Heading>From Brahui stories</Heading></View>
+          <Section title="From Brahui stories"><List>
             {result.phrases.slice(0, 3).map(([english, latin, script], at, all) => {
               const heard = soundOf(latin);
               return <PhraseRow key={latin} id={`story-${at}`} last={at === all.length - 1} phrase={[latin, script, english, "", heard && "clip" in heard ? heard.clip : ""]} />;
             })}
-          </Card>
+          </List></Section>
         ) : null}
 
         {!settled.trim() ? (
           <>
             {today ? (
-              <View>
-                <Heading>Word of the day</Heading>
-                <View style={{ borderRadius: 20, overflow: "hidden" }}><WordRow row={today} last /></View>
-              </View>
+              <Section title="Word of the day"><List><WordRow row={today} last /></List></Section>
             ) : null}
-            <View>
-              <Heading>Everyday phrases</Heading>
+            <Section title="Everyday phrases">
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                 {words().topics.map((topic) => <Chip key={topic.id} onPress={() => router.push({ pathname: "/topic", params: { id: topic.id } })}>{topic.title}</Chip>)}
               </View>
-            </View>
+            </Section>
             <Recent open={(item) => show(item.text, item.from)} />
           </>
         ) : null}
-      </ScrollView>
+      </Page>
     </View>
   );
 }
@@ -244,22 +227,8 @@ export default function Translate() {
 function Meaning({ match, id, last, on, use }: { match: Match; id: string; last: boolean; on?: boolean; use?: () => void }) {
   const colors = useColors();
   const row = rowOf(match.latin, match.script);
-  const sound = match.audio ? { clip: match.audio } : null;
-  return (
-    <View style={{ flexDirection: "row", alignItems: "center", borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.line, marginLeft: -10 }}>
-      <Listen id={id} sound={sound} word={easyLetters(match.latin)} />
-      <Pressable disabled={!row} accessibilityRole={row ? "button" : undefined} onPress={() => { if (row) openWord(row[7]); }} style={{ flex: 1, paddingVertical: 10, paddingLeft: 6 }}>
-        <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
-          <T weight="semi" size={17} style={{ flexShrink: 1, flexGrow: 1 }}>{easyLetters(match.latin)}</T>
-          <Script size={18}>{match.script}</Script>
-        </View>
-        <T size={15} color={colors.soft}>{match.english}</T>
-        {match.urdu ? <Script size={14} color={colors.soft} style={{ textAlign: "left" }}>{match.urdu}</Script> : null}
-        {match.note ? <T size={13} color={colors.soft}>{easyNote(match.note)}</T> : null}
-      </Pressable>
-      {use ? <View style={{ paddingLeft: 10 }}>{on ? <Icon name="done" color={colors.accent} /> : <Chip onPress={use} label={`Use ${easyLetters(match.latin)}`}>Use</Chip>}</View> : row ? <Icon name="next" size={18} color={colors.soft} /> : null}
-    </View>
-  );
+  return <Line id={id} sound={match.audio ? { clip: match.audio } : null} easy={easyLetters(match.latin)} script={match.script} meaning={match.english} urdu={match.urdu} note={match.note ? easyNote(match.note) : undefined} last={last} onPress={row ? () => openWord(row[7]) : undefined}
+    right={use ? <View style={{ minWidth: 52, alignItems: "center" }}>{on ? <Icon name="done" color={colors.accent} /> : <Chip onPress={use} label={`Use ${easyLetters(match.latin)}`}>Use</Chip>}</View> : undefined} />;
 }
 
 function Recent({ open }: { open: (item: Kept) => void }) {
@@ -267,11 +236,10 @@ function Recent({ open }: { open: (item: Kept) => void }) {
   const recent = useMine().translations.filter((item) => !item.star).slice(0, 6);
   if (!recent.length) return null;
   return (
-    <View>
-      <Heading right={<Pressable accessibilityRole="button" onPress={clearRecent} style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: 8 }}><T weight="semi" size={15} color={colors.accent}>Clear</T></Pressable>}>Recent</Heading>
-      <Card style={{ padding: 0, overflow: "hidden" }}>
+    <Section title="Recent" right={<Pressable accessibilityRole="button" onPress={clearRecent} style={{ minHeight: 48, justifyContent: "center", paddingHorizontal: 8 }}><T weight="semi" size={15} color={colors.accent}>Clear</T></Pressable>}>
+      <List>
         {recent.map((item, at) => <TranslationRow key={item.from + item.text} item={item} open={() => open(item)} last={at === recent.length - 1} />)}
-      </Card>
-    </View>
+      </List>
+    </Section>
   );
 }

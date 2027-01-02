@@ -10,7 +10,7 @@ export function TranslationRow({ item, open, last }: { item: Kept; open: () => v
   const urdu = isArabicScript(item.text);
   return (
     <View style={{ flexDirection: "row", alignItems: "center", borderBottomWidth: last ? 0 : 1, borderBottomColor: colors.line, paddingRight: 4 }}>
-      <Pressable accessibilityRole="button" onPress={open} android_ripple={{ color: colors.ripple }} style={{ flex: 1, minHeight: 68, justifyContent: "center", paddingVertical: 10, paddingLeft: 18, paddingRight: 8 }}>
+      <Pressable accessibilityRole="button" onPress={open} android_ripple={{ color: colors.ripple }} style={{ flex: 1, minHeight: 76, justifyContent: "center", paddingVertical: 8, paddingLeft: 16, paddingRight: 8 }}>
         {urdu ? <Script size={15} color={colors.soft} numberOfLines={1} style={{ textAlign: "left" }}>{item.text}</Script> : <T size={15} color={colors.soft} numberOfLines={1}>{item.text}</T>}
         <T weight="semi" size={17} numberOfLines={2}>{item.from === "brh" ? item.latin : easyLetters(item.latin)}</T>
       </Pressable>
