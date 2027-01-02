@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import BrahuiField from "@/components/tool/BrahuiField";
+import { tamilRowsClass } from "@/lib/tools/brahui-tamil-row";
 import { plainLatin } from "@/lib/tools/brahui-plain";
 
 const MOST = 60;
@@ -10,7 +12,7 @@ type Line = { html: string; text: string; words: string[]; english: string };
   Search for the word list. The lines are read from the page itself the first
   time someone searches, so the list is not sent twice.
 */
-export default function BrahuiTamilFinder({ total, listClass, children }: { total: number; listClass: string; children: ReactNode }) {
+export default function BrahuiTamilFinder({ children }: { children: ReactNode }) {
   const list = useRef<HTMLDivElement>(null);
   const lines = useRef<Line[] | null>(null);
   const [query, setQuery] = useState("");
@@ -21,10 +23,11 @@ export default function BrahuiTamilFinder({ total, listClass, children }: { tota
     setQuery(value);
     const wanted = plainLatin(value).trim();
     if (!wanted) return;
-    lines.current ??= [...(list.current?.querySelectorAll("[data-lines] > p") ?? [])].map((line) => {
+    lines.current ??= [...(list.current?.querySelectorAll("[data-lines] > li") ?? [])].map((line) => {
       const html = line.outerHTML;
+      const english = line.querySelector("p > span")?.textContent ?? "";
       const text = plainLatin(`${line.textContent ?? ""} ${line.querySelector<HTMLElement>("[data-b]")?.dataset.b ?? ""}`).replace(/[\u2066-\u2069]/g, "");
-      return { html, text, words: text.split(/[^\p{L}\p{M}']+/u), english: (text.split("—")[1] ?? "").replace(/[\u0600-\u06ff].*/, "").trim() };
+      return { html, text, words: text.split(/[^\p{L}\p{M}']+/u), english: plainLatin(english).trim() };
     });
     const hits = lines.current.filter(({ text }) => text.includes(wanted));
     const rank = ({ words, english }: Line) => (english === wanted || words[0] === wanted ? -1 : words.includes(wanted) ? 0 : words.some((word) => word.startsWith(wanted)) ? 1 : 2);
@@ -33,19 +36,19 @@ export default function BrahuiTamilFinder({ total, listClass, children }: { tota
   };
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)] p-4 sm:p-6">
-        <label htmlFor="tamil-search" className="block text-base font-semibold text-[var(--ink-900)]">Find a word in Brahui, Tamil, English or Urdu</label>
-        <input
-          id="tamil-search" type="search" value={query} onChange={(event) => search(event.target.value)} placeholder="water, deer, நீர், پانی" autoComplete="off" spellCheck={false} dir="auto"
-          className="mt-2 min-h-12 w-full rounded-[var(--radius-md)] border border-[var(--outline-soft)] bg-[var(--surface-panel)] px-4 text-lg text-[var(--ink-900)] focus-visible:border-[var(--accent-500)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring-soft)]"
-        />
-        <p role="status" className="mt-2 text-base text-[var(--muted-foreground)]">
-          {!asked ? `${total.toLocaleString("en")} words. Tap the green button to hear a word.` : !found.count ? "No word found. Try a simpler word." : found.count > MOST ? `${found.count} words found, the closest ${MOST} shown.` : `${found.count} ${found.count === 1 ? "word" : "words"} found.`}
+    <div className="space-y-5">
+      <search className="block">
+        <BrahuiField label="Find a word in Brahui, Tamil, English or Urdu" placeholder="English, தமிழ், اردو or Brahui" value={query} onType={search} />
+        <p role="status" className="mt-3 text-base text-[var(--muted-foreground)] empty:hidden">
+          {!asked ? "" : !found.count ? "No word found. Try a simpler word." : found.count > MOST ? `${found.count} words found, the closest ${MOST} shown.` : `${found.count} ${found.count === 1 ? "word" : "words"} found.`}
         </p>
-        {asked && found.count ? <div className={`${listClass} mt-3 max-h-[60vh] overflow-y-auto`} dangerouslySetInnerHTML={{ __html: found.html }} /> : null}
-      </div>
-      <div ref={list} className="space-y-6">{children}</div>
+        {asked && found.count ? (
+          <div className="mt-3 rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)] px-3 sm:px-5">
+            <ul aria-label="Words found" className={`${tamilRowsClass} brahui-rows-shown`} dangerouslySetInnerHTML={{ __html: found.html }} />
+          </div>
+        ) : null}
+      </search>
+      <div ref={list} className="space-y-5">{children}</div>
     </div>
   );
 }

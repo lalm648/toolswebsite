@@ -17,7 +17,7 @@
   so a bump is how an update actually reaches an installed app.
 */
 
-const VERSION = "25";
+const VERSION = "28";
 const SHELL = `brahui-shell-v${VERSION}`;
 const AUDIO = `brahui-audio-v${VERSION}`;
 const MINE = new Set([SHELL, AUDIO]);
@@ -32,6 +32,8 @@ const REQUIRED = "./index.html";
 const OPTIONAL = [
   "./lexdetail.5ba086835ccb.json",
   "./manifest.webmanifest",
+  "./fonts/plus-jakarta-sans.woff2",
+  "./icons/webutilia.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-192.png",

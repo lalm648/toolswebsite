@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Container from "@/components/Container";
 import BrahuiBar from "@/components/tool/BrahuiBar";
+import { BrahuiPageLinks, BrahuiPath, brahuiCard as card, brahuiHeading as heading } from "@/components/tool/BrahuiPage";
 import BrahuiLookup from "@/components/tool/BrahuiLookup";
 import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
 import BrahuiSound from "@/components/tool/BrahuiSound";
@@ -15,8 +16,6 @@ import type { WordPage, Written } from "@/lib/data/brahui-word-pages";
 import { buildMetadata, siteUrl } from "@/lib/seo/metadata";
 
 const HOME = "/tools/dictionary/brahui-dictionary";
-const card = "rounded-[var(--radius-lg)] border border-[var(--outline-soft)] bg-[var(--surface-card)] p-5 shadow-[var(--shadow-soft)] sm:p-7";
-const heading = "text-xl font-bold tracking-[-0.02em] text-[var(--ink-900)] sm:text-2xl";
 const link = "font-semibold text-[var(--accent-700)] underline underline-offset-2";
 
 type Props = { params: Promise<{ word: string }> };
@@ -86,15 +85,11 @@ export default async function BrahuiWordPage({ params }: Props) {
 
   return (
     <section className="pb-6 pt-1">
-      <Container className="space-y-4">
+      <Container className="space-y-5">
         <BrahuiBar current={`${HOME}/${page.slug}`} />
         <BrahuiLookup />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-[var(--muted-foreground)]">
-          <Link href={HOME} className="hover:text-[var(--accent-700)]">Brahui Dictionary</Link><span aria-hidden="true">›</span>
-          <Link prefetch={false} href={`${HOME}/letter/${letter}`} className="hover:text-[var(--accent-700)]">{letterName(letter)}</Link><span aria-hidden="true">›</span>
-          <span className="font-medium text-[var(--ink-900)]">{easy}</span>
-        </nav>
+        <BrahuiPath steps={[["Brahui Dictionary", HOME], [letterName(letter), `${HOME}/letter/${letter}`]]} here={easy} />
 
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <article className="min-w-0 space-y-4">
@@ -124,13 +119,13 @@ export default async function BrahuiWordPage({ params }: Props) {
             {page.examples.length ? null : <p className="mt-3 text-base leading-7 text-[var(--muted-foreground)]">We have not found a sentence with this meaning yet.</p>}
             <ul className="mt-4 divide-y divide-[var(--outline-soft)] empty:hidden">
               {page.examples.map((example) => (
-                <li key={example.latin} className="space-y-1 py-4 first:pt-0 last:pb-0">
-                  <div className="flex items-start justify-between gap-3">
-                    <p lang="brh" className="pt-2 text-lg font-semibold leading-7 text-[var(--ink-900)]">{easyLetters(example.latin)}</p>
-                    {example.audio ? <BrahuiSound small audio={example.audio} word={example.latin} /> : null}
+                <li key={example.latin} className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-2 py-4 first:pt-0 last:pb-0">
+                  {example.audio ? <BrahuiSound small audio={example.audio} word={example.latin} /> : <i />}
+                  <div className="space-y-1">
+                    <p lang="brh" className="pt-2 text-lg font-bold leading-7 text-[var(--ink-900)]">{easyLetters(example.latin)}</p>
+                    <p lang="brh-Arab" dir="rtl" className="text-xl leading-10 text-[var(--ink-900)]">{example.script}</p>
+                    <p className="text-base leading-7 text-[var(--ink-900)]">{example.english} <span className="whitespace-nowrap text-sm text-[var(--muted-foreground)]">(page {example.page})</span></p>
                   </div>
-                  <p lang="brh-Arab" dir="rtl" className="text-lg leading-9 text-[var(--ink-900)]">{example.script}</p>
-                  <p className="text-base leading-7 text-[var(--muted-foreground)]">{example.english} <span className="whitespace-nowrap text-sm">(page {example.page})</span></p>
                 </li>
               ))}
             </ul>
@@ -139,14 +134,12 @@ export default async function BrahuiWordPage({ params }: Props) {
           {page.phrases.length ? (
             <section aria-labelledby="everyday" className={card}>
               <h2 id="everyday" className={heading}>In everyday speech</h2>
-              <ul className="mt-4 space-y-3">
+              <ul className="brahui-rows brahui-rows-shown mt-2">
                 {page.phrases.map((phrase) => (
-                  <li key={phrase.latin} className="flex items-start justify-between gap-3 text-lg leading-8 text-[var(--ink-900)]">
-                    <div>
-                      <b lang="brh">{easyLetters(phrase.latin)}</b> <Script>{phrase.script}</Script>
-                      <span className="block text-base text-[var(--muted-foreground)]">{phrase.english} · <span lang="ur" dir="rtl">{phrase.urdu}</span></span>
-                    </div>
-                    {phrase.audio ? <BrahuiSound small audio={phrase.audio} word={phrase.latin} /> : null}
+                  <li key={phrase.latin}>
+                    {phrase.audio ? <BrahuiSound small audio={phrase.audio} word={phrase.latin} /> : <i />}
+                    <p><b lang="brh">{easyLetters(phrase.latin)}</b><span>{phrase.english}</span></p>
+                    <p dir="rtl"><span lang="brh-Arab">{phrase.script}</span><small lang="ur">{phrase.urdu}</small></p>
                   </li>
                 ))}
               </ul>
@@ -202,7 +195,7 @@ export default async function BrahuiWordPage({ params }: Props) {
 
         <aside className="space-y-4 lg:sticky lg:top-20">
           <nav aria-labelledby="near" className={card}>
-            <h2 id="near" className="text-lg font-bold text-[var(--ink-900)]">Next to it in the dictionary</h2>
+            <h2 id="near" className="text-lg font-bold tracking-[-0.02em] text-[var(--ink-900)]">Next to it in the dictionary</h2>
             <ul className="mt-2">
               {near.map((row) => (
                 <li key={row[7]}>
@@ -221,6 +214,7 @@ export default async function BrahuiWordPage({ params }: Props) {
           </a>
         </aside>
         </div>
+        <BrahuiPageLinks current={HOME} />
         <BrahuiRowSounds />
       </Container>
     </section>

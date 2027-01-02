@@ -35,7 +35,6 @@ const ICONS = {
   clear: "M6 6l12 12M18 6 6 18",
   copy: "M9 9h11v11H9zM5 15H4V4h11v1",
   done: "m5 13 4 4L19 7",
-  play: "M4 10v4h4l5 4V6l-5 4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11",
   star: "m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z",
   share: "M12 15V4m-4 4 4-4 4 4M5 13v6h14v-6",
   keys: "M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8",
@@ -400,7 +399,7 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
                   <li key={latin} className="px-4 py-3 text-base leading-7 md:px-6">
                     <p lang="brh" dir="rtl" className="text-xl leading-10 text-[var(--ink-900)]">{script}</p>
                     <p lang="brh" className="flex items-center gap-1 font-semibold text-[var(--ink-900)]">
-                      {soundOf(latin) ? <button type="button" onClick={() => play([soundOf(latin)])} aria-label={`Listen to ${easyLetters(latin)}`} title="Listen" className={`${ICON_BUTTON} -ml-2.5`}><Icon name="play" /></button> : null}
+                      {soundOf(latin) ? <button type="button" onClick={() => play([soundOf(latin)])} aria-label={`Listen to ${easyLetters(latin)}`} title="Listen" className="brahui-play shrink-0" /> : null}
                       {easyLetters(latin)}
                     </p>
                     <p className="text-[var(--muted-foreground)]">{english}</p>
@@ -435,7 +434,7 @@ export default function BrahuiTranslatorTool({ heading, from = "en", phrases }: 
             <li key={row.english} className="flex items-center border-b border-[var(--outline-soft)]">
               {row.audio ? <button type="button" data-say={row.audio} aria-label={`Listen to ${easyLetters(row.brahui[0][0])}`} title="Listen" className="ml-2 shrink-0 md:ml-4" /> : null}
               <button type="button" onClick={() => { show(row.typed, "en"); field.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={`grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-4 px-4 py-3 text-left hover:bg-[var(--accent-50)] md:px-6 ${FOCUS}`}>
-                <b lang="brh" className="text-lg font-semibold text-[var(--ink-900)]">{easyLetters(row.brahui[0][0])}</b>
+                <b lang="brh" className="text-lg font-bold text-[var(--ink-900)]">{easyLetters(row.brahui[0][0])}</b>
                 <span lang="brh" dir="rtl" className="text-xl leading-9 text-[var(--ink-900)]">{row.brahui[0][1]}</span>
                 <span className="text-base text-[var(--muted-foreground)]">{row.english}</span>
                 <span lang="ur" dir="rtl" className="text-base text-[var(--muted-foreground)]">{row.urdu}</span>
@@ -458,7 +457,7 @@ function KeptList({ items, open, star, play }: { items: Kept[]; open: (item: Kep
             <span dir="auto" className="block truncate text-sm text-[var(--muted-foreground)]">{item.text}</span>
             <span className="block truncate text-base font-semibold">{item.from === "brh" ? item.latin : easyLetters(item.latin)}</span>
           </button>
-          {item.from !== "brh" && voiceLetters(item.latin) ? <button type="button" onClick={() => play(item.latin)} aria-label={`Listen to ${easyLetters(item.latin)}`} title="Listen" className={ICON_BUTTON}><Icon name="play" /></button> : null}
+          {item.from !== "brh" && voiceLetters(item.latin) ? <button type="button" onClick={() => play(item.latin)} aria-label={`Listen to ${easyLetters(item.latin)}`} title="Listen" className="brahui-play shrink-0" /> : null}
           <button type="button" aria-pressed={item.star} onClick={() => star(item)} aria-label={item.star ? `Stop saving ${item.text}` : `Save ${item.text}`} className={`${ICON_BUTTON} aria-pressed:text-[var(--accent-700)]`}><Icon name="star" filled={item.star} /></button>
         </li>
       ))}
@@ -471,8 +470,8 @@ function Word({ match, play }: { match: Match; play: (addresses: string[]) => vo
   return (
     <>
       <div className="flex items-center gap-2">
-        {address ? <button type="button" onClick={() => play([address])} aria-label={`Listen to ${easyLetters(match.latin)}`} title="Listen" className={`${ICON_BUTTON} -my-1.5 -ml-2.5`}><Icon name="play" /></button> : null}
-        {match.latin === match.script ? null : <b lang="brh" className="min-w-0 break-words text-lg font-semibold text-[var(--ink-900)]">{easyLetters(match.latin)}</b>}
+        {address ? <button type="button" onClick={() => play([address])} aria-label={`Listen to ${easyLetters(match.latin)}`} title="Listen" className="brahui-play shrink-0" /> : null}
+        {match.latin === match.script ? null : <b lang="brh" className="min-w-0 break-words text-lg font-bold text-[var(--ink-900)]">{easyLetters(match.latin)}</b>}
         <span lang="brh" dir="rtl" className="ml-auto text-xl leading-9 text-[var(--ink-900)]">{match.script}</span>
       </div>
       <p className="break-words text-base leading-7 text-[var(--ink-900)]">{match.english}{match.urdu ? <> · <span lang="ur" dir="rtl">{match.urdu}</span></> : null}</p>

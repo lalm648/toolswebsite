@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import BrahuiPage, { brahuiCard, brahuiHeading } from "@/components/tool/BrahuiPage";
+import BrahuiPage, { brahuiCard, brahuiHeading, brahuiTitle } from "@/components/tool/BrahuiPage";
 import BrahuiVoiceCredit from "@/components/tool/BrahuiVoiceCredit";
 import BrahuiTranslatorTool from "@/components/tool/BrahuiTranslatorTool";
 import { readTranslatorData, readWordPages } from "@/lib/data/brahui-source";
@@ -40,7 +40,7 @@ export default function BrahuiTranslatorPage() {
     >
       <BrahuiTranslatorTool
         phrases={phrases}
-        heading={<h1 className="text-xl font-semibold tracking-tight text-[var(--ink-900)] sm:text-2xl">Brahui Translator</h1>}
+        heading={<h1 className={brahuiTitle}>Brahui Translator</h1>}
       />
 
       <section aria-labelledby="popular" className="space-y-3 pt-2">

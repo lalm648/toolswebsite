@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BrahuiLetters from "@/components/tool/BrahuiLetters";
 import BrahuiLookup from "@/components/tool/BrahuiLookup";
-import BrahuiPage, { brahuiCard } from "@/components/tool/BrahuiPage";
+import BrahuiPage, { BrahuiTitle, brahuiCard } from "@/components/tool/BrahuiPage";
 import BrahuiRows from "@/components/tool/BrahuiRows";
 import BrahuiRowSounds from "@/components/tool/BrahuiRowSounds";
 import { byLetter, DICTIONARY_HOME, letterName } from "@/lib/data/brahui-browse";
@@ -42,17 +42,13 @@ export default async function BrahuiLetterPage({ params }: Props) {
 
   return (
     <BrahuiPage
-      path={`${DICTIONARY_HOME}/letter/${letter}`} name={name} under={["Brahui Dictionary", DICTIONARY_HOME]}
+      path={`${DICTIONARY_HOME}/letter/${letter}`} search={<BrahuiLookup />} name={name} under={["Brahui Dictionary", DICTIONARY_HOME]}
       description={`${rows.length} Brahui words with ${letterName(letter)}, with their meanings.`}
       about={{ "@type": "DefinedTermSet", name, inLanguage: "brh", isAccessibleForFree: true }}
     >
-      <header className="space-y-4">
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink-900)] sm:text-3xl">{name}</h1>
-        <BrahuiLookup />
-        <BrahuiLetters letters={letters} current={letter} />
-      </header>
+      <BrahuiTitle lead={`${rows.length.toLocaleString("en-US")} words. A word in green has a page of its own.`}>{name}</BrahuiTitle>
+      <BrahuiLetters letters={letters} current={letter} />
       <section aria-label={name} className={`${brahuiCard} px-3! py-2! sm:px-5!`}>
-        <p className="px-1 py-2 text-sm text-[var(--muted-foreground)]">{`${rows.length.toLocaleString("en-US")} words. A word in green has a page of its own.`}</p>
         <BrahuiRows rows={rows} label={name} className="brahui-rows-wide" />
       </section>
       <nav aria-label="Next letters" className="flex justify-between gap-3">
